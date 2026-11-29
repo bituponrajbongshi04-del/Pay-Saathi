@@ -1,12 +1,15 @@
 {
-  "version": "1.2.6",
-  "title": "PaySaathi 1.2.6 — Business calculator and brand preview",
+  "version": "1.2.7",
+  "title": "PaySaathi 1.2.7 — Business enquiry brief builder",
   "date": "2026-11-29",
   "notes": [
+    "Added a business enquiry brief builder for owners to prepare a structured setup request and copy it into the contact page.",
+    "Enquiry brief stays in the browser and is not submitted, stored, treated as an order, or used to activate a subscription.",
+    "Retained the business earnings estimator and interactive local brand preview.",
+    "Updated PWA cache version to 1.2.7.",
     "Added a business earnings estimator using owner-entered assumptions; all results are illustrative and are not an income guarantee.",
     "Added an interactive white-label branding preview with editable business name, tagline and primary colour. It is a local demo and does not save or apply tenant settings.",
     "Bumped the PWA cache version for the latest business-owner demo updates.",
-    "Added an interactive business earnings estimator with editable customer volume, transaction frequency, per-transaction net earning and monthly costs. Estimates are illustrative only and are not a promise of income.",
     "Bumped the PWA cache version so the updated business guide can be fetched after deployment.",
     "Added a dedicated public business-owner guide explaining workspace capabilities, purchase enquiry and onboarding steps.",
     "Added a For Business entry point and business-owner information section to the existing homepage.",
