@@ -1,8 +1,10 @@
 {
-  "version": "1.2.4",
-  "title": "PaySaathi 1.2.4 — Business owner guide",
+  "version": "1.2.5",
+  "title": "PaySaathi 1.2.5 — Business earnings estimator",
   "date": "2026-11-29",
   "notes": [
+    "Added an interactive business earnings estimator with editable customer volume, transaction frequency, per-transaction net earning and monthly costs. Estimates are illustrative only and are not a promise of income.",
+    "Bumped the PWA cache version so the updated business guide can be fetched after deployment.",
     "Added a dedicated public business-owner guide explaining workspace capabilities, purchase enquiry and onboarding steps.",
     "Added a For Business entry point and business-owner information section to the existing homepage.",
     "Explained supported branding controls including business name, logo, colours, team roles and custom-domain verification.",
