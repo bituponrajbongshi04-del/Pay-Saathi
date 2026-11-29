@@ -1,8 +1,12 @@
 {
-  "version": "1.2.3",
-  "title": "PaySaathi 1.2.3 — Business team support desk",
-  "date": "2026-11-28",
+  "version": "1.2.4",
+  "title": "PaySaathi 1.2.4 — Business owner guide",
+  "date": "2026-11-29",
   "notes": [
+    "Added a dedicated public business-owner guide explaining workspace capabilities, purchase enquiry and onboarding steps.",
+    "Added a For Business entry point and business-owner information section to the existing homepage.",
+    "Explained supported branding controls including business name, logo, colours, team roles and custom-domain verification.",
+    "Clarified that online subscription checkout, automated activation, invoicing, renewals, custom-domain routing/SSL and provider integrations are not yet live.",
     "Added a tenant-scoped Business Admin workspace with workspace switching, plan status and member management.",
     "Added a tenant Support Desk for staff. Staff see only tickets assigned to them, can reply to customers and update ticket status.",
     "Business owners and administrators can review their workspace tickets and assign them to active staff members.",
