@@ -36,3 +36,8 @@ Do not enable paid white-label customer onboarding or real-money multi-tenant us
 - Financial balances and payment success must be controlled by trusted server-side logic and verified provider callbacks.
 - Keep KYC and regulated financial features disabled until the appropriate licensed provider and compliance controls are configured.
 - Enable Supabase leaked-password protection and review remaining SECURITY DEFINER/RLS advisor findings before production launch.
+
+
+## Platform business control centre
+
+Platform administrators can open `platform-businesses.html` from the main admin navigation to review business workspaces and manage subscription metadata. Access is checked server-side. This does not process payments or automatically activate paid subscriptions.
