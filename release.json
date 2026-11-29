@@ -1,8 +1,10 @@
 {
-  "version": "1.3.6",
-  "title": "PaySaathi 1.3.6 — Admin-managed home banner",
+  "version": "1.3.7",
+  "title": "PaySaathi 1.3.7 — App install guide",
   "date": "2026-11-29",
   "notes": [
+    "Added an official mobile-friendly app installation page with the latest PWA version and Android installation steps.",
+    "Updated the offline app shell to cache the app download page.",
     "Added a working admin-managed customer dashboard home banner with editable message, optional image upload or public image URL, preview and publish confirmation.",
     "Extended secure admin-only site-setting RPCs and public dashboard status with banner fields; original homepage remains unchanged.",
     "Updated PWA cache version to 1.3.6.",
