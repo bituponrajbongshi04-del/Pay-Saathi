@@ -155,11 +155,12 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PaySaathi">
 <link rel="icon" type="image/svg+xml" href="./assets/paysaathi-app.svg">
+<link rel="stylesheet" href="./brand-system.css">
 </head>
 <body>
 
 <header><div class="wrap nav">
-<a class="brand" href="index.html" aria-label="PaySaathi home"><span class="logo">PS</span><span class="brand-name">Pay<span>Saathi</span></span></a>
+<a class="brand" href="index.html" aria-label="PaySaathi home"><span class="logo ps-logo">PS</span><span class="brand-name">Pay<span>Saathi</span></span></a>
 <nav class="links" aria-label="Main navigation"><a href="index.html#services">Services</a><a href="index.html#preview">Dashboard preview</a><a href="index.html#why">Why PaySaathi</a><a href="index.html#how">How it works</a><a href="contact-support.html">Support</a></nav>
 <div class="actions"><a class="btn ghost" href="login.html">Log in</a><a class="btn primary" href="signup.html">Get started <span>↗</span></a><button class="menu" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">☰</button></div></div>
 <div class="wrap mobile-nav" id="mobileNav"><a href="index.html#services">Services</a><a href="index.html#preview">Dashboard preview</a><a href="index.html#why">Why PaySaathi</a><a href="index.html#how">How it works</a><a href="contact-support.html">Support</a><a href="login.html">Log in</a><a href="signup.html">Register</a></div></header>
@@ -205,7 +206,7 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 </article>
 </div></div></section>
 </main>
-<footer><div class="wrap"><div class="foot"><div><a class="brand" href="index.html" style="color:#fff"><span class="logo">PS</span><span class="brand-name">Pay<span>Saathi</span></span></a><p style="max-width:380px;margin-top:14px">A convenient digital platform for discovering everyday financial and utility services.</p></div><div><h4>Quick links</h4><div class="footlinks"><a href="index.html#services">Services</a><a href="index.html#preview">Dashboard preview</a><a href="login.html">Login</a><a href="signup.html">Register</a></div></div><div><h4>Information</h4><div class="footlinks"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a><a href="refund-policy.html">Refund Policy</a><a id="footerSupportLink" href="contact-support.html">Contact support</a></div></div></div><div class="copy">© <span id="year"></span> PaySaathi. All rights reserved. Service availability is subject to provider integration.</div></div></footer>
+<footer><div class="wrap"><div class="foot"><div><a class="brand" href="index.html" style="color:#fff"><span class="logo ps-logo">PS</span><span class="brand-name">Pay<span>Saathi</span></span></a><p style="max-width:380px;margin-top:14px">A convenient digital platform for discovering everyday financial and utility services.</p></div><div><h4>Quick links</h4><div class="footlinks"><a href="index.html#services">Services</a><a href="index.html#preview">Dashboard preview</a><a href="login.html">Login</a><a href="signup.html">Register</a></div></div><div><h4>Information</h4><div class="footlinks"><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a><a href="refund-policy.html">Refund Policy</a><a id="footerSupportLink" href="contact-support.html">Contact support</a></div></div></div><div class="copy">© <span id="year"></span> PaySaathi. All rights reserved. Service availability is subject to provider integration.</div></div></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const menuBtn=document.getElementById('menuBtn'),mobileNav=document.getElementById('mobileNav');
