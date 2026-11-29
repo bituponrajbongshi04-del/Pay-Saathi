@@ -107,7 +107,7 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 <section class="form-panel">
 <h2 id="loginHeading">Customer login</h2><p class="sub" id="loginSub">Choose how you want to sign in. Your existing email login will continue to work.</p>
 <div id="message" class="message" role="status" aria-live="polite"></div>
-<div class="login-methods" role="group" aria-label="Choose login method">
+<div class="login-methods" id="loginMethods" role="group aria-label="Choose login method">
 <button class="login-method" id="emailMethod" type="button" aria-pressed="true">✉️ Email login</button>
 <button class="login-method" id="phoneMethod" type="button" aria-pressed="false">📱 Mobile login</button>
 </div>
@@ -124,7 +124,7 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 </div>
 <div class="sep">NEW TO PAYSAATHI?</div>
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
-<div class="note"><span>🔒</span><span>Two-step verification: password first, then email OTP. Never share your OTP with anyone.</span></div>
+<div class="note"><span>🔒</span><span>Two-step verification: password first, then a code by email or SMS. Mobile login works after your number is verified and linked to your account. Never share your OTP.</span></div>
 </section></div></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
 <script type="module">
@@ -174,6 +174,7 @@ const identifierHelp = document.getElementById('identifierHelp');
 const loginSub = document.getElementById('loginSub');
 const emailMethod = document.getElementById('emailMethod');
 const phoneMethod = document.getElementById('phoneMethod');
+const loginMethods = document.getElementById('loginMethods');
 function setLoginMethod(method) {
   loginMethod = method === 'phone' ? 'phone' : 'email';
   const isPhone = loginMethod === 'phone';
@@ -320,6 +321,7 @@ async function requestPasswordOtp() {
     : await supabase.auth.signInWithOtp({ email: pendingEmail, options: { shouldCreateUser: false } });
   if (otpRequest.error) throw otpRequest.error;
   passwordForm.style.display = 'none';
+  loginMethods.style.display = 'none';
   otpPanel.classList.add('show');
   const destination = loginMethod === 'phone' ? pendingPhone : pendingEmail;
   document.getElementById('otpHint').textContent = `Password verified. Enter the 6-digit OTP sent to ${destination}.`;
@@ -436,6 +438,7 @@ changeButton.addEventListener('click', async () => {
   challengeId = '';
   lastPassword = '';
   otpPanel.classList.remove('show');
+  loginMethods.style.display = '';
   passwordForm.style.display = '';
   otpCode.value = '';
   message.className = 'message';
