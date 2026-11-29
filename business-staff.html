@@ -17,9 +17,10 @@ main{width:min(980px,calc(100% - 28px));margin:24px auto 50px}.hero{background:l
 .reply{display:grid;gap:9px;margin-top:12px}.reply textarea{min-height:76px;resize:vertical}.reply-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.status-row{display:flex;gap:8px;align-items:center;margin-top:12px}.status-row select{max-width:190px}
 @media(max-width:600px){header{padding:11px}.hero{padding:19px}.top{display:block}.pill{margin-top:7px}.status-row{align-items:stretch;flex-direction:column}.status-row select{max-width:none}}
 </style>
+<link rel="stylesheet" href="./brand-system.css">
 </head>
 <body>
-<header><div class="brand"><span class="mark">PS</span><span data-brand-name>Team Support Desk</span></div><nav><a href="./dashboard.html">Customer app</a><button class="btn secondary" id="logout">Log out</button></nav></header>
+<header><div class="brand"><span class="mark ps-logo">PS</span><span data-brand-name>Team Support Desk</span></div><nav><a href="./dashboard.html">Customer app</a><button class="btn secondary" id="logout">Log out</button></nav></header>
 <main>
 <section class="hero"><h1>Support Desk</h1><p>Handle customer requests assigned to your business workspace. Ticket access is limited to your active workspace.</p></section>
 <section class="card"><div class="field"><label for="workspace">Business workspace</label><select id="workspace"><option>Loading…</option></select></div><div id="notice" class="notice"></div><div class="reply-actions"><button class="btn secondary" id="refresh">Refresh tickets</button><span class="muted" id="count"></span></div></section>
