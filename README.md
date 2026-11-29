@@ -13,7 +13,7 @@ PaySaathi is evolving from a single-business recharge and bill-payment app into 
 - Custom domain ownership can be verified through a server-side DNS TXT challenge. Automatic hostname routing and SSL provisioning are not yet enabled.
 - The original public homepage (index.html) remains a separately maintained public marketing page and is intentionally preserved.
 
-## Current architecture
+## Business owner discovery\n- The public homepage links to `business.html`, a detailed guide covering business workspace capabilities, onboarding, branding and purchase enquiries.\n- The guide clearly states that online subscription checkout, payment-verified activation, invoices, renewals and automatic custom-domain hosting/SSL are not yet live.\n\n## Current architecture
 - Static web frontend: HTML, CSS and JavaScript
 - Authentication, database and storage: Supabase
 - PWA install/update shell and Android project
