@@ -204,6 +204,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
     <div class="settings-grid">
       <article class="setting"><h4>Maintenance mode</h4><p>Turn maintenance mode on only when customer services must be temporarily unavailable.</p><select id="maintenanceMode"><option value="false">Off · Website available</option><option value="true">On · Maintenance notice</option></select><div class="setting-actions"><button class="btn primary" data-save="maintenance_mode">Save maintenance status</button></div></article>
       <article class="setting"><h4>Maintenance message</h4><p>Message shown while maintenance mode is enabled.</p><textarea id="maintenanceMessage" maxlength="500" placeholder="PaySaathi is under maintenance. Please check back shortly."></textarea><div class="setting-actions"><button class="btn primary" data-save="maintenance_message">Save message</button></div></article>
+      <article class="setting" style="grid-column:1/-1"><h4>Home banner · image and message</h4><p>Control the blue banner shown on the customer dashboard. Choose a PNG, JPG or WebP image up to 3 MB, or paste a public image URL. The banner is saved only after you press Publish banner.</p><label for="dashboardBannerText">Banner message</label><textarea id="dashboardBannerText" maxlength="500" placeholder="Explore your available services and check announcements for the latest updates."></textarea><label for="dashboardBannerFile">Banner image (optional)</label><input id="dashboardBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="dashboardBannerImageUrl">Or public image URL</label><input id="dashboardBannerImageUrl" type="url" maxlength="500" placeholder="https://example.com/banner.jpg"><div id="dashboardBannerPreviewWrap" style="display:none;margin-top:10px"><img id="dashboardBannerPreview" alt="Dashboard banner preview" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div><div class="setting-actions"><button class="btn primary" id="publishDashboardBanner">Publish banner</button></div><div class="notice" id="dashboardBannerNotice" role="status" aria-live="polite"></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Latest announcement</h4><p>Show a prominent announcement banner on the customer dashboard home tab.</p><textarea id="siteAnnouncement" maxlength="500" placeholder="Example: New services and improvements are now available on PaySaathi."></textarea><div class="setting-actions"><button class="btn primary" data-save="site_announcement">Publish announcement</button></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Important site notification</h4><p>Publish a highlighted notice below the dashboard announcement banner.</p><select id="notificationEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select><label for="notificationTitle">Notification title</label><input id="notificationTitle" maxlength="100" placeholder="Important update"><label for="notificationMessage">Notification message</label><textarea id="notificationMessage" maxlength="400" placeholder="Write the important information for customers."></textarea><div class="setting-actions"><button class="btn primary" data-save="notification_message">Save & publish notification</button></div></article>
     </div>
@@ -615,6 +616,9 @@ async function loadSettings(){
   $('maintenanceMode').value=String(site.maintenance_mode??false);
   $('maintenanceMessage').value=String(site.maintenance_message??'PaySaathi is under maintenance. Please check back shortly.');
   $('siteAnnouncement').value=String(site.site_announcement??'');
+  $('dashboardBannerText').value=String(site.dashboard_banner_text??'Explore your available services and check announcements for the latest updates.');
+  $('dashboardBannerImageUrl').value=String(site.dashboard_banner_image_url??'');
+  updateDashboardBannerPreview($('dashboardBannerImageUrl').value);
   const raw=String(site.site_notification??'');
   const split=raw.indexOf(' — ');
   $('notificationEnabled').value=String(!!raw.trim());
@@ -622,6 +626,52 @@ async function loadSettings(){
   $('notificationMessage').value=split>=0?raw.slice(split+3):raw;
   try{await loadSupportBranding();}catch(e){notify('Support contact editor could not load: '+e.message,'error','settingsNotice');}
 }
+function updateDashboardBannerPreview(url){
+  const wrap=$('dashboardBannerPreviewWrap'),img=$('dashboardBannerPreview');
+  if(!wrap||!img)return;
+  if(url){img.src=url;wrap.style.display='block';}else{img.removeAttribute('src');wrap.style.display='none';}
+}
+$('dashboardBannerImageUrl')?.addEventListener('input',()=>updateDashboardBannerPreview($('dashboardBannerImageUrl').value.trim()));
+$('dashboardBannerFile')?.addEventListener('change',()=>{
+  const file=$('dashboardBannerFile').files?.[0];
+  if(!file){updateDashboardBannerPreview($('dashboardBannerImageUrl').value.trim());return;}
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){
+    $('dashboardBannerFile').value='';
+    notify('Choose a PNG, JPG or WebP image up to 3 MB.','error','dashboardBannerNotice');
+    return;
+  }
+  updateDashboardBannerPreview(URL.createObjectURL(file));
+});
+$('publishDashboardBanner')?.addEventListener('click',async()=>{
+  const button=$('publishDashboardBanner'),notice=$('dashboardBannerNotice');
+  const message=$('dashboardBannerText').value.trim(),file=$('dashboardBannerFile').files?.[0]||null;
+  let imageUrl=$('dashboardBannerImageUrl').value.trim();
+  if(!message){notice.className='notice show error';notice.textContent='Enter a banner message before publishing.';return;}
+  if(imageUrl){try{const u=new URL(imageUrl);if(!['https:','http:'].includes(u.protocol))throw new Error();}catch{notice.className='notice show error';notice.textContent='Enter a valid public image URL or clear the URL field.';return;}}
+  if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024)){notice.className='notice show error';notice.textContent='Choose a PNG, JPG or WebP image up to 3 MB.';return;}
+  button.disabled=true;button.textContent='Publishing…';notice.className='notice';notice.textContent='';
+  try{
+    if(file){
+      const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+      const key='banners/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;
+      const {error}=await supabase.storage.from('paysaathi-branding').upload(key,file,{contentType:file.type,upsert:false,cacheControl:'3600'});
+      if(error)throw error;
+      imageUrl=supabase.storage.from('paysaathi-branding').getPublicUrl(key).data.publicUrl;
+    }
+    await syncPublicSetting('dashboard_banner_text',message);
+    await syncPublicSetting('dashboard_banner_image_url',imageUrl);
+    $('dashboardBannerImageUrl').value=imageUrl;
+    $('dashboardBannerFile').value='';
+    updateDashboardBannerPreview(imageUrl);
+    notice.className='notice show ok';notice.textContent='Banner published. Refresh the customer dashboard to see the latest version.';
+  }catch(e){
+    const msg=String(e?.message||e);
+    notice.className='notice show error';
+    notice.textContent=(msg.includes('Failed to fetch')||msg.includes('fetch failed'))
+      ?'Upload connection failed before Supabase returned a response. Check the network or use a publicly accessible image URL, then publish again.'
+      :'Banner was not published: '+msg;
+  }finally{button.disabled=false;button.textContent='Publish banner';}
+});
 async function syncPublicSetting(key,value){
   if(key==='notification_enabled'||key==='notification_title'||key==='notification_message'){
     const enabled=$('notificationEnabled').value==='true';
