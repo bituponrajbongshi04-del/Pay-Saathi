@@ -1,8 +1,11 @@
 {
-  "version": "1.3.1",
-  "title": "PaySaathi 1.3.1 — Business quotation fix",
+  "version": "1.3.2",
+  "title": "PaySaathi 1.3.2 — Video Tutorial Centre",
   "date": "2026-11-29",
   "notes": [
+    "Added an admin-managed YouTube Tutorial Centre with customer and business categories, draft/publish controls and display ordering.",
+    "Added the Tutorial Centre link to the customer dashboard and business guide; included the page in the offline app shell.",
+    "Updated PWA cache version to 1.3.2.",
     "Fixed the enquiry-table action so platform admins can open the printable business quotation generator.",
     "Added an admin-only printable business quotation generator with manually entered amount, GST rate and validity.",
     "Quotation clearly states it is not an invoice, payment receipt or service activation; it is not automatically saved or emailed.",
