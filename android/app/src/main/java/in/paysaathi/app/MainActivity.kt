@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -117,6 +120,7 @@ class Api(context:Context){
  suspend fun verify(email:String,code:String,type:String){val o=obj("/auth/v1/verify","POST",JSONObject().put("email",email).put("token",code).put("type",type).toString(),null);prefs.edit().putString("access",o.getString("access_token")).putString("refresh",o.optString("refresh_token")).putString("uid",o.getJSONObject("user").getString("id")).apply()}
  fun hasSession()=!prefs.getString("access",null).isNullOrBlank()
  private fun uid()=prefs.getString("uid","")?: ""
+ suspend fun publicSiteStatus():JSONObject=obj("/rest/v1/rpc/paysaathi_get_public_site_status","POST","{}")
  suspend fun wallet():String{val a=JSONArray(raw("/rest/v1/ps_wallets?select=balance&user_id=eq."+uid()));return if(a.length()>0)a.optJSONObject(0)?.optString("balance","0")?:"0" else "0"}
  suspend fun kyc():JSONObject{val a=JSONArray(raw("/rest/v1/paysaathi_kyc_profiles?select=*&user_id=eq."+uid()));if(a.length()>0)return a.optJSONObject(0)?:JSONObject();val inserted=raw("/rest/v1/paysaathi_kyc_profiles","POST",JSONObject().put("user_id",uid()).put("status","draft").toString());return JSONObject().put("status","draft")}
  suspend fun upload(uri:Uri,ctx:Context,doc:String){
@@ -146,7 +150,7 @@ class Api(context:Context){
  var email by remember{mutableStateOf("")};var password by remember{mutableStateOf("")};var name by remember{mutableStateOf("")};var phone by remember{mutableStateOf("")};var code by remember{mutableStateOf("")}
  var signup by remember{mutableStateOf(false)};var waiting by remember{mutableStateOf(false)};var error by remember{mutableStateOf("")}
  var updateInfo by remember{mutableStateOf<AppUpdate?>(null)};var updateMessage by remember{mutableStateOf("")};var downloadedApk by remember{mutableStateOf<File?>(null)}
- var status by remember{mutableStateOf("not_started")};var balance by remember{mutableStateOf("0.00")};var legalName by remember{mutableStateOf("")};var docType by remember{mutableStateOf("pan")};var picked by remember{mutableStateOf<Uri?>(null)}
+ var status by remember{mutableStateOf("not_started")};var homeBannerText by remember{mutableStateOf("")};var homeBannerImage by remember{mutableStateOf("")};var balance by remember{mutableStateOf("0.00")};var legalName by remember{mutableStateOf("")};var docType by remember{mutableStateOf("pan")};var picked by remember{mutableStateOf<Uri?>(null)}
  var serviceKey by remember{mutableStateOf("")};var serviceLabel by remember{mutableStateOf("")};var serviceInput by remember{mutableStateOf("")};var serviceAmount by remember{mutableStateOf("")};var serviceOperator by remember{mutableStateOf("")};var operatorMenuOpen by remember{mutableStateOf(false)}
  var receipt by remember{mutableStateOf<JSONObject?>(null)}
  var notificationItems by remember{mutableStateOf(JSONArray())};var notificationCount by remember{mutableIntStateOf(0)}
@@ -155,7 +159,7 @@ class Api(context:Context){
  fun runTask(block:suspend()->Unit){scope.launch{waiting=true;error="";try{block()}catch(e:Exception){error=e.message?:"Something went wrong"}finally{waiting=false}}}
  LaunchedEffect(Unit){runCatching{api.checkUpdate()}.onSuccess{updateInfo=it}}
  fun install(){val file=downloadedApk?:return;if(Build.VERSION.SDK_INT>=26&&!ctx.packageManager.canRequestPackageInstalls()){(ctx as? android.app.Activity)?.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+ctx.packageName)));updateMessage="Allow installation permission, then tap Install again.";return};val uri=FileProvider.getUriForFile(ctx,ctx.packageName+".fileprovider",file);ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))}
- LaunchedEffect(page){if(page=="home"){runTask{balance=api.wallet();val k=api.kyc();status=k.optString("status","draft");legalName=k.optString("legal_name","");notificationItems=api.notifications();notificationCount=(0 until notificationItems.length()).count{!notificationItems.optJSONObject(it).optBoolean("is_read",false)}}}}
+ LaunchedEffect(page){if(page=="home"){runTask{val publicStatus=api.publicSiteStatus();homeBannerText=publicStatus.optString("dashboard_banner_text","").trim();homeBannerImage=publicStatus.optString("dashboard_banner_image_url","").trim();balance=api.wallet();val k=api.kyc();status=k.optString("status","draft");legalName=k.optString("legal_name","");notificationItems=api.notifications();notificationCount=(0 until notificationItems.length()).count{!notificationItems.optJSONObject(it).optBoolean("is_read",false)}}}}
  BackHandler(enabled=history.isNotEmpty()){back()}
  val ink=Color(0xFF172B4D);val muted=Color(0xFF6B7890);val blue=Color(0xFF245FE5);val pale=Color(0xFFF3F6FC);val line=Color(0xFFE5EAF2)
  MaterialTheme(colorScheme=lightColorScheme(primary=blue,onPrimary=Color.White,secondary=Color(0xFF16A6A0),background=pale,surface=Color.White,onSurface=ink,onBackground=ink,error=Color(0xFFCB3A45))){
@@ -189,6 +193,7 @@ class Api(context:Context){
      TextButton(onClick={history.clear();page="welcome"},modifier=Modifier.fillMaxWidth()){Text("Back to welcome",color=muted)}
     }else if(page=="home"){
      Text("Hello, welcome back 👋",fontSize=24.sp,fontWeight=FontWeight.ExtraBold,color=ink)
+     if(homeBannerText.isNotBlank()||homeBannerImage.isNotBlank()){Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){if(homeBannerImage.isNotBlank())AsyncImage(model=homeBannerImage,contentDescription="PaySaathi dashboard banner",modifier=Modifier.fillMaxWidth().heightIn(max=170.dp).clip(RoundedCornerShape(14.dp)),contentScale=ContentScale.Crop);if(homeBannerText.isNotBlank())Text(homeBannerText,Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=2.dp),fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=ink)}}}
      Card(colors=CardDefaults.cardColors(containerColor=blue),shape=RoundedCornerShape(24.dp)){Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF245FE5),Color(0xFF11A8B0)))).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("PAYSAATHI WALLET",fontSize=10.sp,color=Color.White.copy(.82f),fontWeight=FontWeight.Bold);Text("₹ $balance",fontSize=32.sp,fontWeight=FontWeight.Black,color=Color.White);Text("Available balance",fontSize=11.sp,color=Color.White.copy(.85f))};Icon(Icons.Default.AccountBalanceWallet,null,tint=Color.White,modifier=Modifier.size(36.dp))};Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){OutlinedButton(onClick={error="Wallet top-up is in preview mode. Payment gateway is not connected."},colors=ButtonDefaults.outlinedButtonColors(contentColor=Color.White),border=androidx.compose.foundation.BorderStroke(1.dp,Color.White.copy(.65f))){Text("Add money")};OutlinedButton(onClick={nav("transactions")},colors=ButtonDefaults.outlinedButtonColors(contentColor=Color.White),border=androidx.compose.foundation.BorderStroke(1.dp,Color.White.copy(.65f))){Text("My activity")}}}}
      Text("What would you like to do?",fontSize=18.sp,fontWeight=FontWeight.Bold,color=ink)
      val services=listOf(Triple("Mobile recharge","mobile_recharge",Icons.Default.PhoneAndroid),Triple("DTH recharge","dth_recharge",Icons.Default.Tv),Triple("Electricity","electricity",Icons.Default.Bolt),Triple("Gas cylinder","gas",Icons.Default.LocalFireDepartment),Triple("Water bill","water",Icons.Default.WaterDrop),Triple("Broadband","broadband",Icons.Default.Wifi),Triple("Postpaid","postpaid",Icons.Default.Receipt),Triple("Money transfer","money_transfer",Icons.Default.Send),Triple("AEPS banking","aeps",Icons.Default.AccountBalance))
