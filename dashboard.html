@@ -601,11 +601,14 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
           </div>
         </div>
 
-        <!-- Banner Ticker -->
-        <div class="bg-blue-600 text-white py-2.5 px-4 rounded-xl text-center text-xs font-medium tracking-wide shadow-sm flex items-center justify-center space-x-2">
-          <i class="fa-solid fa-bullhorn text-amber-300"></i>
-          <span>Explore your available services and check announcements for the latest updates.</span>
-        </div>
+        <!-- Admin-managed home banner -->
+        <section id="dashboard-home-banner" class="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 text-white p-3 sm:p-4 rounded-2xl shadow-md overflow-hidden" aria-label="PaySaathi home banner">
+          <img id="dashboard-home-banner-image" class="hidden w-full max-h-44 object-cover rounded-xl mb-3" alt="PaySaathi banner">
+          <div class="flex items-center justify-center gap-2 text-center text-xs sm:text-sm font-semibold tracking-wide">
+            <i class="fa-solid fa-bullhorn text-amber-300 shrink-0"></i>
+            <span id="dashboard-home-banner-text">Explore your available services and check announcements for the latest updates.</span>
+          </div>
+        </section>
 
         <!-- PaySaathi service spotlight -->
         <section class="ps-service-spotlight rounded-2xl p-4 sm:p-5 text-white overflow-hidden relative" aria-label="PaySaathi services">
@@ -1260,6 +1263,17 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     async function endStaffSession() { if (staffSessionTimer) clearInterval(staffSessionTimer); if (staffSessionId) { await safeRpc('ps_staff_session_end', { p_session_id: staffSessionId }).catch(() => {}); staffSessionId = null; } }
     function renderPublicUpdates(status = {}) {
       latestPublicStatus = status || {};
+      const bannerText=String(status.dashboard_banner_text||'Explore your available services and check announcements for the latest updates.').trim();
+      const banner=document.getElementById('dashboard-home-banner');
+      const bannerMessage=document.getElementById('dashboard-home-banner-text');
+      const bannerImage=document.getElementById('dashboard-home-banner-image');
+      if(bannerMessage)bannerMessage.textContent=bannerText;
+      if(bannerImage){
+        const imageUrl=String(status.dashboard_banner_image_url||'').trim();
+        if(imageUrl){bannerImage.src=imageUrl;bannerImage.classList.remove('hidden');}
+        else{bannerImage.removeAttribute('src');bannerImage.classList.add('hidden');}
+      }
+      if(banner)banner.classList.toggle('hidden',!bannerText&&!String(status.dashboard_banner_image_url||'').trim());
       const announcement = String(status.site_announcement || '').trim();
       const announcementCard = document.getElementById('site-announcement-banner');
       const announcementText = document.getElementById('site-announcement-text');
