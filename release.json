@@ -1,8 +1,11 @@
 {
-  "version": "1.2.5",
-  "title": "PaySaathi 1.2.5 — Business earnings estimator",
+  "version": "1.2.6",
+  "title": "PaySaathi 1.2.6 — Business calculator and brand preview",
   "date": "2026-11-29",
   "notes": [
+    "Added a business earnings estimator using owner-entered assumptions; all results are illustrative and are not an income guarantee.",
+    "Added an interactive white-label branding preview with editable business name, tagline and primary colour. It is a local demo and does not save or apply tenant settings.",
+    "Bumped the PWA cache version for the latest business-owner demo updates.",
     "Added an interactive business earnings estimator with editable customer volume, transaction frequency, per-transaction net earning and monthly costs. Estimates are illustrative only and are not a promise of income.",
     "Bumped the PWA cache version so the updated business guide can be fetched after deployment.",
     "Added a dedicated public business-owner guide explaining workspace capabilities, purchase enquiry and onboarding steps.",
