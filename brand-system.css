@@ -1,6 +1,6 @@
 /* PaySaathi shared brand system — aligned with the original index.html PS mark. */
 .brand{display:inline-flex;align-items:center;gap:11px}
-.brand .logo:not([style*="background-image"]),.brand .mark:not([style*="background-image"]),.brand .ps-logo:not([style*="background-image"]),.desktop-sidebar .ps-logo,.ps-logo{
+.brand .logo:not([style*="background-image"]),.brand .mark:not([style*="background-image"]),.brand .ps-logo:not([style*="background-image"]),.desktop-sidebar .ps-logo:not([style*="background-image"]){
   width:43px!important;height:43px!important;min-width:43px;flex:0 0 43px;
   display:inline-grid!important;place-items:center!important;position:relative!important;
   overflow:hidden!important;isolation:isolate;border-radius:15px!important;
@@ -10,7 +10,7 @@
   background:linear-gradient(145deg,#27b9e8 0%,#0874bd 58%,#064b83 100%);
   box-shadow:0 9px 22px #087fca45,inset 0 1px 0 #ffffff70!important;
 }
-.brand .logo:not([style*="background-image"])::after,.brand .mark:not([style*="background-image"])::after,.brand .ps-logo:not([style*="background-image"])::after,.desktop-sidebar .ps-logo::after,.ps-logo::after{
+.brand .logo:not([style*="background-image"])::after,.brand .mark:not([style*="background-image"])::after,.brand .ps-logo:not([style*="background-image"])::after,.desktop-sidebar .ps-logo:not([style*="background-image"])::after{
   content:"";position:absolute;z-index:2;pointer-events:none;top:0;left:-90%;width:45%;height:100%;
   transform:skewX(-22deg);
   background:linear-gradient(90deg,transparent,#ffffffa8,transparent);
@@ -18,5 +18,5 @@
 }
 @keyframes paySaathiLogoSweep{0%,72%{left:-90%}100%{left:145%}}
 @media(prefers-reduced-motion:reduce){
- .brand .logo:not([style*="background-image"])::after,.brand .mark:not([style*="background-image"])::after,.brand .ps-logo:not([style*="background-image"])::after,.desktop-sidebar .ps-logo::after,.ps-logo::after{animation:none;display:none}
+ .brand .logo:not([style*="background-image"])::after,.brand .mark:not([style*="background-image"])::after,.brand .ps-logo:not([style*="background-image"])::after,.desktop-sidebar .ps-logo:not([style*="background-image"])::after{animation:none;display:none}
 }
