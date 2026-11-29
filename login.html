@@ -109,7 +109,7 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 <div id="message" class="message" role="status" aria-live="polite"></div>
 <div class="login-methods" id="loginMethods" role="group aria-label="Choose login method">
 <button class="login-method" id="emailMethod" type="button" aria-pressed="true">✉️ Email login</button>
-<button class="login-method" id="phoneMethod" type="button" aria-pressed="false">📱 Mobile login</button>
+<button class="login-method" id="phoneMethod" type="button" aria-pressed="false" disabled title="Mobile OTP login will be enabled after SMS setup">📱 Mobile login · Soon</button>
 </div>
 <form id="passwordForm">
   <div class="field"><label for="email" id="identifierLabel">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username" required><small class="phone-help" id="identifierHelp" hidden>Use the email address registered with your PaySaathi account.</small></div>
@@ -124,7 +124,7 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 </div>
 <div class="sep">NEW TO PAYSAATHI?</div>
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
-<div class="note"><span>🔒</span><span>Two-step verification: password first, then a code by email or SMS. Mobile login works after your number is verified and linked to your account. Never share your OTP.</span></div>
+<div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
 </section></div></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
 <script type="module">
@@ -176,7 +176,13 @@ const emailMethod = document.getElementById('emailMethod');
 const phoneMethod = document.getElementById('phoneMethod');
 const loginMethods = document.getElementById('loginMethods');
 function setLoginMethod(method) {
-  loginMethod = method === 'phone' ? 'phone' : 'email';
+  // Live SMS is not configured yet. Keep mobile auth safely unavailable rather than
+  // presenting an OTP flow that cannot deliver codes on the hosted project.
+  if (method === 'phone') {
+    showMessage('Mobile login is coming soon. For now, sign in with your registered email and password.', 'ok');
+    return;
+  }
+  loginMethod = 'email';
   const isPhone = loginMethod === 'phone';
   emailMethod.setAttribute('aria-pressed', String(!isPhone));
   phoneMethod.setAttribute('aria-pressed', String(isPhone));
