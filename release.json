@@ -1,9 +1,12 @@
 {
-  "version": "1.2.7",
-  "title": "PaySaathi 1.2.7 — Business enquiry brief builder",
+  "version": "1.2.8",
+  "title": "PaySaathi 1.2.8 — Platform business control centre",
   "date": "2026-11-29",
   "notes": [
-    "Added a business enquiry brief builder for owners to prepare a structured setup request and copy it into the contact page.",
+    "Added a platform-owner-only Business Control Centre to review business workspaces, owners, member counts, domains and subscription status.",
+    "Added server-side administrator-checked RPCs to list workspaces and update subscription metadata with audit logging; anonymous execution is revoked.",
+    "Subscription management is metadata only: it does not collect payments, verify transactions, issue invoices or activate billing automatically.",
+    "Updated PWA cache version to 1.2.8.",
     "Enquiry brief stays in the browser and is not submitted, stored, treated as an order, or used to activate a subscription.",
     "Retained the business earnings estimator and interactive local brand preview.",
     "Updated PWA cache version to 1.2.7.",
