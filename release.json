@@ -1,8 +1,11 @@
 {
-  "version": "1.3.3",
-  "title": "PaySaathi 1.3.3 — Unified Brand Identity",
+  "version": "1.3.4",
+  "title": "PaySaathi 1.3.4 — Brand Consistency",
   "date": "2026-11-29",
   "notes": [
+    "Applied the unified PS logo and shimmer treatment to the printable business quotation as well.",
+    "Preserved verified workspace logo images while applying the shared PaySaathi brand style.",
+    "Updated PWA cache version to 1.3.4.",
     "Unified the PaySaathi PS logo and animated shine across login, signup, dashboard, admin, KYC, support, business and information pages.",
     "Added a shared brand stylesheet and included it in the app offline cache; original homepage design and copy remain unchanged.",
     "Updated PWA cache version to 1.3.3.",
