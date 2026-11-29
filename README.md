@@ -46,3 +46,8 @@ Platform administrators can open `platform-businesses.html` from the main admin 
 ## Business enquiry pipeline
 
 The public business guide can submit a business enquiry into `ps_business_enquiries`. Public access is insert-only under RLS; reading and updating enquiries is restricted to platform administrators through checked RPCs. The admin navigation links to `business-leads.html` for status and internal-note management.
+
+
+## Business quotation preparation
+
+Platform admins can prepare a printable, customer-specific quotation from a business enquiry. Amounts, GST rate and validity are entered manually; the preview can be printed or saved as PDF. It is a proposal only, is not automatically saved or emailed, and does not verify payment or activate a workspace.
