@@ -659,7 +659,7 @@ async function saveService(){const item={slug:$('svcSlug').value.trim().toLowerC
 function extractYoutubeId(value){
  const raw=String(value||'').trim();let url;
  try{url=new URL(raw);}catch{return null;}
- const host=url.hostname.toLowerCase().replace(/^www\\./,'');
+ const host=url.hostname.toLowerCase().replace(/^www\./,'');
  if(!['youtube.com','m.youtube.com','youtu.be','youtube-nocookie.com','www.youtube-nocookie.com'].includes(host))return null;
  let id='';
  if(host==='youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';
