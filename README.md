@@ -41,3 +41,8 @@ Do not enable paid white-label customer onboarding or real-money multi-tenant us
 ## Platform business control centre
 
 Platform administrators can open `platform-businesses.html` from the main admin navigation to review business workspaces and manage subscription metadata. Access is checked server-side. This does not process payments or automatically activate paid subscriptions.
+
+
+## Business enquiry pipeline
+
+The public business guide can submit a business enquiry into `ps_business_enquiries`. Public access is insert-only under RLS; reading and updating enquiries is restricted to platform administrators through checked RPCs. The admin navigation links to `business-leads.html` for status and internal-note management.
