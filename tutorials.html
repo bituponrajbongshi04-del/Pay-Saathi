@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071d35">
+<meta name="description" content="Step-by-step PaySaathi video tutorials for customers and business partners.">
+<title>PaySaathi Tutorial Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071d35;--blue:#087fca;--cyan:#36c5ed;--ink:#10243a;--muted:#62768b;--line:#e4edf5;--bg:#f4f9fd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#dff3ff 0,transparent 35%),linear-gradient(145deg,#f9fcff,#eef7fc);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{width:min(1120px,calc(100% - 32px));margin:auto}header{height:70px;background:#ffffffdc;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:18px;font-weight:900;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#36c5ed,#087fca);display:grid;place-items:center;color:white}.back{color:#0874b9;text-decoration:none;font-size:12px;font-weight:800}
+.hero{padding:45px 0 28px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#087fca}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-1.5px;color:var(--navy);margin:9px 0}.hero p{max-width:680px;color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 22px}.filters button{border:1px solid #d8e6f0;background:#fff;color:#48647a;padding:10px 15px;border-radius:999px;font-size:11px;font-weight:850;cursor:pointer}.filters button.active{background:#087fca;color:white;border-color:#087fca;box-shadow:0 7px 18px #087fca25}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:60px}.video{overflow:hidden;border:1px solid #e2edf5;border-radius:18px;background:white;box-shadow:0 12px 32px #0b315010}.frame{aspect-ratio:16/9;background:#071d35}.frame iframe{width:100%;height:100%;border:0}.body{padding:17px}.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}.tag{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;color:#0877b8;background:#eaf7ff;border-radius:99px;padding:5px 8px}.body h2{font-size:15px;line-height:1.4;margin:0 0 7px;color:#12324b}.body p{font-size:11px;line-height:1.7;color:#71869a;margin:0;white-space:pre-wrap}.state{grid-column:1/-1;padding:35px 20px;text-align:center;border:1px dashed #cbdce8;border-radius:16px;background:#ffffffa8;color:#6a8092;font-size:12px;line-height:1.7}
+footer{border-top:1px solid var(--line);padding:20px 0;color:#8093a3;font-size:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr;gap:14px}.hero{padding-top:34px}.body{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><a class="brand" href="index.html"><span class="logo">P</span>PaySaathi</a><a class="back" href="index.html">← Back to PaySaathi</a></div></header>
+<main class="wrap"><section class="hero"><span class="eyebrow">LEARN WITH PAYSAATHI</span><h1>Tutorial Centre</h1><p>Simple video guides to help you use PaySaathi confidently. Choose the guide category that matches what you need.</p></section>
+<nav class="filters" aria-label="Tutorial categories"><button type="button" data-audience="all">All tutorials</button><button type="button" data-audience="customer">For customers</button><button type="button" data-audience="business">For business</button></nav>
+<section id="tutorialGrid" class="grid" aria-live="polite"><div class="state">Loading video guides…</div></section></main>
+<footer><div class="wrap">PaySaathi · Video guides are hosted by YouTube. Playback availability depends on each video's embedding permissions.</div></footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://hhqcycwfvxoxjizlbivv.supabase.co','sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const grid=document.getElementById('tutorialGrid');let videos=[];let audience=new URLSearchParams(location.search).get('audience');if(!['all','customer','business'].includes(audience))audience='all';
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ document.querySelectorAll('[data-audience]').forEach(btn=>btn.classList.toggle('active',btn.dataset.audience===audience));
+ const rows=videos.filter(v=>audience==='all'||v.audience==='all'||v.audience===audience);
+ if(!rows.length){grid.innerHTML='<div class="state">No tutorials are published in this category yet. Please check again soon.</div>';return;}
+ grid.innerHTML=rows.map(v=>'<article class="video"><div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.youtube_video_id)+'" title="'+esc(v.title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="body"><div class="meta"><span class="tag">'+(v.audience==='all'?'Everyone':v.audience==='business'?'Business partners':'Customers')+'</span></div><h2>'+esc(v.title)+'</h2><p>'+esc(v.description||'')+'</p></div></article>').join('');
+}
+document.querySelectorAll('[data-audience]').forEach(btn=>btn.addEventListener('click',()=>{audience=btn.dataset.audience;history.replaceState(null,'','?audience='+audience);render();}));
+try{const {data,error}=await supabase.from('ps_tutorial_videos').select('id,title,description,youtube_video_id,audience,sort_order,created_at').eq('is_published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});if(error)throw error;videos=data||[];render();}catch(error){console.error('Tutorial library could not load:',error);grid.innerHTML='<div class="state">We could not load the video guides right now. Please check your connection and refresh this page.</div>';}
+</script>
+</body></html>
