@@ -98,9 +98,9 @@ if(btn)btn.addEventListener('click',async()=>{
    business_name:business,contact_name:get('qbContact')||null,email,phone:get('qbPhone')||null,
    business_type:type,customer_count:customers?Number(customers):null,team_size:staff?Number(staff):null,
    services:get('qbServices')||null,domain_status:get('qbDomain')||null,message:get('qbMessage')||null,source:'business-page'
-  }).select('id').single();
+  });
   if(error)throw error;
-  status.textContent='Enquiry submitted successfully. Reference: '+data.id+'. Our team can now review your request.';
+  status.textContent='Enquiry submitted successfully. Our team can now review your request.';
   btn.textContent='Enquiry submitted';
   ['qbBusiness','qbType','qbEmail','qbContact','qbPhone','qbCustomers','qbStaff','qbServices','qbDomain','qbMessage'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
  }catch(e){err.textContent=e.message||'Could not submit your enquiry. Please try again or use the contact page.';btn.disabled=false;btn.textContent='Submit business enquiry';}
