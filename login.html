@@ -64,7 +64,7 @@ input:focus{border-color:#55bde7;box-shadow:0 0 0 4px #36bce91b,0 8px 20px #0b47
 .note span:first-child{font-size:14px}
 .otp-panel{display:none;animation:rise .35s ease both}.otp-panel.show{display:block}
 .otp-hint{color:var(--muted);font-size:11px;line-height:1.7;margin:-4px 0 18px}
-.otp-input{letter-spacing:.5em;text-align:center;font-weight:900;font-size:19px}
+.login-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;margin:0 0 19px;background:#f0f6fa;border:1px solid #e1ebf2;border-radius:14px}.login-method{min-height:42px;border:1px solid transparent;border-radius:10px;background:transparent;color:#62788b;font:inherit;font-size:11px;font-weight:900;cursor:pointer;transition:.2s}.login-method[aria-pressed="true"]{background:#fff;color:#0879bd;border-color:#d8edf8;box-shadow:0 4px 12px #0b477b0c}.phone-help{display:block;margin-top:6px;color:#8296a8;font-size:10px;line-height:1.6}.otp-input{letter-spacing:.5em;text-align:center;font-weight:900;font-size:19px}
 .otp-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:11px}
 .text-button{border:0;background:transparent;color:#087fca;font:inherit;font-weight:900;cursor:pointer;padding:7px 0}
 .text-button:disabled{opacity:.48;cursor:wait}
@@ -105,16 +105,20 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 </div></div><div class="intro-foot">PaySaathi · A simpler way to access services</div>
 </section>
 <section class="form-panel">
-<h2 id="loginHeading">Customer login</h2><p class="sub">Enter your Gmail and password. If the password is correct, we'll send an OTP to the same email.</p>
+<h2 id="loginHeading">Customer login</h2><p class="sub" id="loginSub">Choose how you want to sign in. Your existing email login will continue to work.</p>
 <div id="message" class="message" role="status" aria-live="polite"></div>
+<div class="login-methods" role="group" aria-label="Choose login method">
+<button class="login-method" id="emailMethod" type="button" aria-pressed="true">✉️ Email login</button>
+<button class="login-method" id="phoneMethod" type="button" aria-pressed="false">📱 Mobile login</button>
+</div>
 <form id="passwordForm">
-  <div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username" required></div>
+  <div class="field"><label for="email" id="identifierLabel">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username" required><small class="phone-help" id="identifierHelp" hidden>Use the email address registered with your PaySaathi account.</small></div>
   <div class="field"><label for="passwordInput">Password</label><div class="pass"><input id="passwordInput" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="toggle" id="togglePassword" type="button">Show</button></div></div>
   <button class="submit" id="passwordLoginButton" type="submit">Continue securely</button>
 </form>
 <div class="otp-panel" id="otpPanel">
   <p class="otp-hint" id="otpHint">Password verified. Enter the 6-digit code sent to your email.</p>
-  <div class="field"><label for="otpCode">Email verification code</label><input class="otp-input" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
+  <div class="field"><label for="otpCode" id="otpLabel">Email verification code</label><input class="otp-input" id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
   <button class="submit" id="verifyButton" type="button">Verify OTP and login</button>
   <div class="otp-actions"><button class="text-button" id="resendOtp" type="button" disabled>Resend code in 30s</button><button class="text-button" id="changeEmail" type="button">Back to login</button></div>
 </div>
@@ -159,9 +163,40 @@ const verifyButton = document.getElementById('verifyButton');
 const resendButton = document.getElementById('resendOtp');
 const changeButton = document.getElementById('changeEmail');
 let pendingEmail = '';
+let pendingPhone = '';
+let loginMethod = 'email';
 let challengeId = '';
 let resendTimer = null;
 let lastPassword = '';
+const identifierInput = emailInput;
+const identifierLabel = document.getElementById('identifierLabel');
+const identifierHelp = document.getElementById('identifierHelp');
+const loginSub = document.getElementById('loginSub');
+const emailMethod = document.getElementById('emailMethod');
+const phoneMethod = document.getElementById('phoneMethod');
+function setLoginMethod(method) {
+  loginMethod = method === 'phone' ? 'phone' : 'email';
+  const isPhone = loginMethod === 'phone';
+  emailMethod.setAttribute('aria-pressed', String(!isPhone));
+  phoneMethod.setAttribute('aria-pressed', String(isPhone));
+  identifierLabel.textContent = isPhone ? 'Mobile number' : 'Email address';
+  identifierInput.type = isPhone ? 'tel' : 'email';
+  identifierInput.inputMode = isPhone ? 'tel' : 'email';
+  identifierInput.autocomplete = isPhone ? 'tel' : 'username';
+  identifierInput.placeholder = isPhone ? '+91 98765 43210' : 'you@example.com';
+  identifierHelp.hidden = !isPhone;
+  identifierHelp.textContent = isPhone
+    ? 'Use the verified mobile number linked to your PaySaathi account, including country code (for example +91).'
+    : 'Use the email address registered with your PaySaathi account.';
+  loginSub.textContent = isPhone
+    ? 'Enter your registered mobile number and password. We will send a verification code by SMS.'
+    : 'Enter your Gmail and password. If the password is correct, we will send an OTP to the same email.';
+  identifierInput.value = '';
+  passwordInput.value = '';
+  message.className = 'message';
+}
+emailMethod.addEventListener('click', () => setLoginMethod('email'));
+phoneMethod.addEventListener('click', () => setLoginMethod('phone'));
 
 document.getElementById('year').textContent = new Date().getFullYear();
 function showMessage(text, type='error') {
@@ -264,40 +299,34 @@ async function routeAuthenticatedUser(session) {
 }
 
 async function requestPasswordOtp() {
-  // Validate the password in an isolated, non-persistent client. This avoids
-  // creating a browser session before the email OTP has been verified.
+  // Check the password in a temporary client; do not create the app session
+  // until the user completes the email/SMS OTP challenge.
   const passwordCheck = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: {
-      storageKey: 'paysaathi.password-check.' + crypto.randomUUID(),
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false
-    }
+    auth: { storageKey: 'paysaathi.password-check.' + crypto.randomUUID(), persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
-  const { data: checked, error: passwordError } = await passwordCheck.auth.signInWithPassword({
-    email: pendingEmail,
-    password: lastPassword
-  });
+  const credentials = loginMethod === 'phone'
+    ? { phone: pendingPhone, password: lastPassword }
+    : { email: pendingEmail, password: lastPassword };
+  const { data: checked, error: passwordError } = await passwordCheck.auth.signInWithPassword(credentials);
   await passwordCheck.auth.signOut({ scope: 'local' }).catch(() => {});
   if (passwordError || !checked?.user) {
-    throw new Error(passwordError?.message || 'Email or password is incorrect.');
+    throw new Error(passwordError?.message || (loginMethod === 'phone'
+      ? 'Mobile number or password is incorrect. Ensure this number is verified and linked to your PaySaathi account.'
+      : 'Email or password is incorrect.'));
   }
-
-  // Use the existing Supabase Auth SMTP provider (the Gmail SMTP already
-  // configured in the project). The email template must contain {{ .Token }}.
-  const { error } = await supabase.auth.signInWithOtp({
-    email: pendingEmail,
-    options: { shouldCreateUser: false }
-  });
-  if (error) throw error;
-
+  // Phone OTP requires the Supabase Auth SMS provider and a verified phone identity.
+  const otpRequest = loginMethod === 'phone'
+    ? await supabase.auth.signInWithOtp({ phone: pendingPhone, options: { shouldCreateUser: false } })
+    : await supabase.auth.signInWithOtp({ email: pendingEmail, options: { shouldCreateUser: false } });
+  if (otpRequest.error) throw otpRequest.error;
   passwordForm.style.display = 'none';
   otpPanel.classList.add('show');
-  document.getElementById('otpHint').textContent =
-    `Password verified. Enter the 6-digit OTP sent to ${pendingEmail}.`;
+  const destination = loginMethod === 'phone' ? pendingPhone : pendingEmail;
+  document.getElementById('otpHint').textContent = `Password verified. Enter the 6-digit OTP sent to ${destination}.`;
+  document.getElementById('otpLabel').textContent = loginMethod === 'phone' ? 'SMS verification code' : 'Email verification code';
   otpCode.value = '';
   otpCode.focus();
-  showMessage('Password correct. OTP sent using PaySaathi email verification.', 'ok');
+  showMessage('Password correct. Verification code sent by ' + (loginMethod === 'phone' ? 'SMS.' : 'email.'), 'ok');
   startResendCountdown();
 }
 
@@ -310,7 +339,17 @@ document.getElementById('togglePassword').addEventListener('click', () => {
 passwordForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   message.className = 'message';
-  pendingEmail = emailInput.value.trim().toLowerCase();
+  if (loginMethod === 'phone') {
+    pendingPhone = identifierInput.value.replace(/[\\s()-]/g, '');
+    if (!/^\\+[1-9]\\d{7,14}$/.test(pendingPhone)) {
+      showMessage('Enter a valid mobile number with country code, for example +919876543210.');
+      identifierInput.focus();
+      return;
+    }
+  } else {
+    pendingEmail = identifierInput.value.trim().toLowerCase();
+    if (!pendingEmail) { showMessage('Enter your registered email address.'); return; }
+  }
   lastPassword = passwordInput.value;
   setBusy(passwordLoginButton, true, 'Checking password…', 'Continue securely');
   try {
@@ -355,17 +394,19 @@ passwordForm.addEventListener('submit', async (event) => {
 
 verifyButton.addEventListener('click', async () => {
   const token = otpCode.value.trim();
-  if (!/^\d{6}$/.test(token)) return showMessage('Enter the 6-digit OTP from your email.');
+  if (!/^\\d{6}$/.test(token)) return showMessage('Enter the 6-digit verification code.');
   setBusy(verifyButton, true, 'Verifying OTP…', 'Verify OTP and login');
   try {
-    const { data, error } = await supabase.auth.verifyOtp({
-      email: pendingEmail,
-      token,
-      type: 'email'
-    });
+    const verifyArgs = loginMethod === 'phone'
+      ? { phone: pendingPhone, token, type: 'sms' }
+      : { email: pendingEmail, token, type: 'email' };
+    const { data, error } = await supabase.auth.verifyOtp(verifyArgs);
     if (error) throw error;
     if (!data.session) throw new Error('OTP verified, but no login session was returned.');
-    if (String(data.session.user?.email || '').trim().toLowerCase() !== pendingEmail) {
+    if (loginMethod === 'phone' && String(data.session.user?.phone || '').replace(/[\\s()-]/g, '') !== pendingPhone) {
+      throw new Error('The verified login does not match the mobile number you entered. Please request a fresh OTP.');
+    }
+    if (loginMethod === 'email' && String(data.session.user?.email || '').trim().toLowerCase() !== pendingEmail) {
       throw new Error('The verified login does not match the email address you entered. Please request a fresh OTP.');
     }
     lastPassword = '';
@@ -376,9 +417,8 @@ verifyButton.addEventListener('click', async () => {
     setBusy(verifyButton, false, '', 'Verify OTP and login');
   }
 });
-
 resendButton.addEventListener('click', async () => {
-  if (!pendingEmail || !lastPassword) return;
+  if ((!pendingEmail && !pendingPhone) || !lastPassword) return;
   resendButton.disabled = true;
   resendButton.textContent = 'Sending…';
   try {
@@ -400,7 +440,7 @@ changeButton.addEventListener('click', async () => {
   otpCode.value = '';
   message.className = 'message';
   passwordInput.value = '';
-  emailInput.focus();
+  identifierInput.focus();
 });
 </script>
 <script src="./tenant-branding.js" defer></script>
