@@ -1,5 +1,5 @@
 /* PaySaathi PWA service worker. Bump APP_VERSION for every app release. */
-const APP_VERSION = "1.3.6";
+const APP_VERSION = "1.3.7";
 const CACHE_NAME = "paysaathi-shell-" + APP_VERSION;
 const BASE_URL = new URL("./", self.location.href);
 const HOME_URL = new URL("./index.html", BASE_URL).href;
@@ -8,6 +8,7 @@ const CORE_FILES = [
   new URL("./", BASE_URL).href,
   HOME_URL,
   DASHBOARD_URL,
+  new URL("./download.html", BASE_URL).href,
   new URL("./login.html", BASE_URL).href,
   new URL("./signup.html", BASE_URL).href,
   new URL("./register.html", BASE_URL).href,
