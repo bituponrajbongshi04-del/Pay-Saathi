@@ -1,0 +1,22 @@
+/* PaySaathi shared brand system — aligned with the original index.html PS mark. */
+.brand{display:inline-flex;align-items:center;gap:11px}
+.brand .logo,.brand .mark,.brand .ps-logo,.desktop-sidebar .ps-logo,.ps-logo{
+  width:43px!important;height:43px!important;min-width:43px;flex:0 0 43px;
+  display:inline-grid!important;place-items:center!important;position:relative!important;
+  overflow:hidden!important;isolation:isolate;border-radius:15px!important;
+  border:1px solid #ffffff70!important;color:#fff!important;
+  font:900 13px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  letter-spacing:-.7px!important;text-decoration:none!important;
+  background:linear-gradient(145deg,#27b9e8 0%,#0874bd 58%,#064b83 100%)!important;
+  box-shadow:0 9px 22px #087fca45,inset 0 1px 0 #ffffff70!important;
+}
+.brand .logo::after,.brand .mark::after,.brand .ps-logo::after,.desktop-sidebar .ps-logo::after,.ps-logo::after{
+  content:"";position:absolute;z-index:2;pointer-events:none;top:0;left:-90%;width:45%;height:100%;
+  transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,#ffffffa8,transparent);
+  animation:paySaathiLogoSweep 6s ease-in-out infinite;
+}
+@keyframes paySaathiLogoSweep{0%,72%{left:-90%}100%{left:145%}}
+@media(prefers-reduced-motion:reduce){
+ .brand .logo::after,.brand .mark::after,.brand .ps-logo::after,.desktop-sidebar .ps-logo::after,.ps-logo::after{animation:none;display:none}
+}
