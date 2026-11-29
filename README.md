@@ -51,3 +51,7 @@ The public business guide can submit a business enquiry into `ps_business_enquir
 ## Business quotation preparation
 
 Platform admins can prepare a printable, customer-specific quotation from a business enquiry. Amounts, GST rate and validity are entered manually; the preview can be printed or saved as PDF. It is a proposal only, is not automatically saved or emailed, and does not verify payment or activate a workspace.
+
+
+### PaySaathi 1.3.1
+- Fixed the missing **Prepare quote** action in the platform business enquiry table so admins can open the printable quotation generator.
