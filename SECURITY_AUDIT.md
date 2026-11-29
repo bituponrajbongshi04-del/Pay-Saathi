@@ -57,3 +57,14 @@ The performance advisor reported 27 foreign keys without covering indexes. These
 3. Add covering indexes for frequently queried foreign keys through a reviewed database migration.
 4. Re-run Supabase security and performance advisors after each approved database change.
 5. Keep real recharge, payouts and wallet funding disabled until provider credentials, signed webhooks, reconciliation and end-to-end tests are complete.
+
+
+## 2026-11-29 follow-up: deployment and index triage
+
+- GitHub Actions code validation passed for commit `603ea8fc78bc7ac1428418a16162e184f293ad19`.
+- GitHub Pages deployment completed successfully for the same commit.
+- Re-fetched the live repository files: `service-worker.js` is at cache version `1.3.9`; login and dashboard contain the safe "coming soon" mobile-OTP state; the original homepage title and existing homepage file remain present.
+- Re-ran Supabase advisors. The same seven no-policy RLS tables, five public SECURITY DEFINER RPCs, 75 authenticated SECURITY DEFINER RPCs and 27 unindexed-FK notices remain. No database schema or grants were changed in this follow-up.
+- Checked FK index coverage and relation sizes. Most flagged relations are currently only 8 KB; the largest relevant examples are also small (32 KB staff sessions, 24 KB agent activity, 16 KB tickets). Several important user/tenant foreign keys already have matching indexes. Adding 27 indexes now would create write/storage overhead without a demonstrated workload benefit. Defer index creation until real query plans and table growth justify it.
+- The advisor's seven RLS/no-policy notices remain fail-closed: direct anon/authenticated grants were absent on the inspected sensitive tables. Do not add permissive policies just to silence the informational lint.
+- Remaining high-priority work is dynamic authorization testing of the 75 privileged RPCs with separate anon/customer/agent/admin identities; static inspection is not a substitute for those tests.
