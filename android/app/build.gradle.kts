@@ -10,8 +10,8 @@ android {
         applicationId = "in.paysaathi.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.1.1"
         buildConfigField("String", "SUPABASE_URL", "\"https://hhqcycwfvxoxjizlbivv.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV\"")
     }
@@ -39,6 +39,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
