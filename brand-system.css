@@ -1,6 +1,6 @@
 /* PaySaathi shared brand system — aligned with the original index.html PS mark. */
 .brand{display:inline-flex;align-items:center;gap:11px}
-.brand .logo:not([style*="background-image"]),.brand .mark:not([style*="background-image"]),.brand .ps-logo:not([style*="background-image"]),.desktop-sidebar .ps-logo:not([style*="background-image"]){
+.ps-logo:not([style*="background-image"]),.brand .logo:not([style*="background-image"]),.brand .mark:not([style*="background-image"]),.desktop-sidebar .ps-logo:not([style*="background-image"]){
   width:43px!important;height:43px!important;min-width:43px;flex:0 0 43px;
   display:inline-grid!important;place-items:center!important;position:relative!important;
   overflow:hidden!important;isolation:isolate;border-radius:15px!important;
