@@ -1,8 +1,11 @@
 {
-  "version": "1.3.2",
-  "title": "PaySaathi 1.3.2 — Video Tutorial Centre",
+  "version": "1.3.3",
+  "title": "PaySaathi 1.3.3 — Unified Brand Identity",
   "date": "2026-11-29",
   "notes": [
+    "Unified the PaySaathi PS logo and animated shine across login, signup, dashboard, admin, KYC, support, business and information pages.",
+    "Added a shared brand stylesheet and included it in the app offline cache; original homepage design and copy remain unchanged.",
+    "Updated PWA cache version to 1.3.3.",
     "Added an admin-managed YouTube Tutorial Centre with customer and business categories, draft/publish controls and display ordering.",
     "Added the Tutorial Centre link to the customer dashboard and business guide; included the page in the offline app shell.",
     "Updated PWA cache version to 1.3.2.",
