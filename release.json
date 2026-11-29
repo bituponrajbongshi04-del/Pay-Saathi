@@ -1,9 +1,12 @@
 {
-  "version": "1.2.8",
-  "title": "PaySaathi 1.2.8 — Platform business control centre",
+  "version": "1.2.9",
+  "title": "PaySaathi 1.2.9 — Business enquiry pipeline",
   "date": "2026-11-29",
   "notes": [
-    "Added a platform-owner-only Business Control Centre to review business workspaces, owners, member counts, domains and subscription status.",
+    "Added secure business enquiry submission from the public business guide.",
+    "Added a private platform-admin enquiry pipeline with status tracking and internal notes.",
+    "Public visitors can submit enquiries but cannot list or read any enquiry records.",
+    "Updated PWA cache version to 1.2.9.",
     "Added server-side administrator-checked RPCs to list workspaces and update subscription metadata with audit logging; anonymous execution is revoked.",
     "Subscription management is metadata only: it does not collect payments, verify transactions, issue invoices or activate billing automatically.",
     "Updated PWA cache version to 1.2.8.",
