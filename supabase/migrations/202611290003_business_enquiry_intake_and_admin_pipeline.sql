@@ -22,7 +22,7 @@ alter table public.ps_business_enquiries enable row level security;
 revoke all on public.ps_business_enquiries from public, anon, authenticated;
 grant insert (business_name,contact_name,email,phone,business_type,customer_count,team_size,services,domain_status,message,source)
  on public.ps_business_enquiries to anon,authenticated;
-grant select,update on public.ps_business_enquiries to authenticated;
+-- No direct read or update access is granted to browser roles; admin RPCs handle those actions.
 drop policy if exists "Public can submit valid business enquiries" on public.ps_business_enquiries;
 create policy "Public can submit valid business enquiries"
  on public.ps_business_enquiries for insert to anon,authenticated
