@@ -270,6 +270,21 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+// Store only non-sensitive lifecycle/auth diagnostics. Never store tokens, email or user IDs.
+const SESSION_DIAG_KEY='paysaathi.session-diagnostics.v1';
+function authDiag(event,details={}){try{
+  const raw=localStorage.getItem('paysaathi.admin.auth');
+  let saved=null;try{saved=raw?JSON.parse(raw):null;}catch(_){}
+  const rows=JSON.parse(localStorage.getItem(SESSION_DIAG_KEY)||'[]');
+  rows.push({time:new Date().toISOString(),page:'admin',event,visibility:document.visibilityState,
+    adminStoragePresent:!!raw,accessTokenPresent:!!saved?.access_token,refreshTokenPresent:!!saved?.refresh_token,...details});
+  localStorage.setItem(SESSION_DIAG_KEY,JSON.stringify(rows.slice(-40)));
+}catch(_){}}
+authDiag('admin-script-start');
+window.addEventListener('pageshow',e=>authDiag('pageshow',{persisted:!!e.persisted}));
+window.addEventListener('pagehide',()=>authDiag('pagehide'));
+window.addEventListener('focus',()=>authDiag('window-focus'));
+document.addEventListener('visibilitychange',()=>authDiag('visibility-change'));
 const PAYSAATHI_LAST_APP_ROUTE_KEY='paysaathi.last-app-route.v1';
 function rememberAdminRoute(){try{localStorage.setItem(PAYSAATHI_LAST_APP_ROUTE_KEY,'admin.html');}catch(e){console.warn('Could not save last app page:',e);}}
 rememberAdminRoute();
@@ -297,6 +312,7 @@ async function requireAdmin(){
   for(let attempt=0;attempt<8;attempt++){
     const restored=await adminWait(supabase.auth.getSession(),'Admin session restore');
     sessionData=restored.data; sessionError=restored.error;
+    authDiag('session-restore-attempt',{attempt:attempt+1,sessionPresent:!!sessionData?.session,restoreError:!!sessionError});
     if(sessionError || sessionData?.session) break;
     if(attempt<7) await new Promise(resolve=>setTimeout(resolve,350));
   }
@@ -875,7 +891,7 @@ try{
   }
 }catch(e){console.error(e);$('projectState').textContent='Connection issue · retry available';notify(e.message,'error');$('adminStatus').textContent='Could not verify access';}
 finally{/* No blocking boot overlay: the admin workspace remains visible during auth recovery. */}
-supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&currentUser&&!window.__paysaathiLoggingOut){
+supabase.auth.onAuthStateChange((event)=>{authDiag('auth-event',{authEvent:event});if(event==='SIGNED_OUT'&&currentUser&&!window.__paysaathiLoggingOut){
   // A display-mode switch may reload the document while the auth client is
   // restoring its persisted token. Verify storage repeatedly before redirecting.
   window.setTimeout(async()=>{
