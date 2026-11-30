@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Avoid flashing the administrator password form while checking a saved session.
+  if (new URLSearchParams(location.search).get('next') === 'admin.html') {
+    document.documentElement.classList.add('admin-session-checking');
+  }
+</script>
 <meta name="theme-color" content="#071d35">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,6 +85,15 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 @media(max-width:370px){.nav{width:calc(100% - 20px)}.intro{padding:23px 18px}.form-panel{padding:24px 17px}.benefits{grid-template-columns:1fr}.nav>a:last-child{padding:7px 8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Keep the Admin login form hidden during saved-session verification. */
+html.admin-session-checking body::before{
+  content:"Verifying your saved administrator session…";
+  position:fixed;inset:0;z-index:99999;display:grid;place-items:center;
+  padding:24px;text-align:center;background:#f4f9fc;color:#0b3150;
+  font:800 14px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;
+}
+html.admin-session-checking .layout{visibility:hidden}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -241,7 +256,7 @@ function startResendCountdown(seconds=30) {
   }, 1000);
 }
 
-async function routeAuthenticatedUser(session) {
+let savedRoleRedirectStarted = false;\n\nasync function routeAuthenticatedUser(session) {
   if (!session?.access_token || !session?.refresh_token || !session.user?.id) {
     throw new Error('Verified session missing. Please sign in again.');
   }
@@ -274,7 +289,9 @@ async function routeAuthenticatedUser(session) {
     if (isAdmin !== true) throw new Error('Admin permission could not be verified for this account. Please retry.');
     await saveRoleSession('admin', session);
     showMessage('Admin verified. Opening Admin Panel…', 'ok');
-    window.setTimeout(() => window.location.replace('admin.html'), 400);
+    // Keep the verification screen in place until the Admin Panel loads.
+    savedRoleRedirectStarted = true;
+    window.location.replace('admin.html');
     return;
   }
 
@@ -507,6 +524,11 @@ async function migrateLegacySessionForRequestedRole() {
     console.warn('Saved role session could not be restored automatically:', error);
     if (requestedRole === 'admin') {
       showMessage('Your saved administrator login has not been deleted. PaySaathi could not verify it automatically right now. Check your connection and retry; you may sign in if needed.');
+    }
+  } finally {
+    // Reveal the login form only when no verified Admin redirect is underway.
+    if (!savedRoleRedirectStarted) {
+      document.documentElement.classList.remove('admin-session-checking');
     }
   }
 })();
