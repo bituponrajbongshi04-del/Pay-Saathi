@@ -124,7 +124,7 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 </div>
 <div class="sep">NEW TO PAYSAATHI?</div>
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
-<p class="signup" id="roleLoginLink">Administrator? <a href="login.html?next=admin.html">Admin login</a></p>
+<p class="signup" id="roleLoginLink">Are you a PaySaathi administrator? <a href="admin-login.html">Admin Login</a></p>
 <div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
 </section></div></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
@@ -143,11 +143,11 @@ const roleLoginLink = document.getElementById('roleLoginLink');
 if (requestedRole === 'admin') {
   loginHeading.textContent = 'Administrator login';
   document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi administrator account.';
-  roleLoginLink.innerHTML = 'Not an administrator? <a href="login.html">Customer login</a>';
+  roleLoginLink.innerHTML = 'Need customer access? <a href="login.html">Customer Login</a>';
 } else if (requestedRole === 'support') {
   loginHeading.textContent = 'Support team login';
   document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi support account.';
-  roleLoginLink.innerHTML = 'Administrator? <a href="login.html?next=admin.html">Admin login</a>';
+  roleLoginLink.innerHTML = 'Administrator? <a href="admin-login.html">Admin Login</a>';
 }
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -261,7 +261,7 @@ async function routeAuthenticatedUser(session) {
   const expectedRole = requestedRole === 'admin' ? 'admin' : requestedRole === 'support' ? 'agent' : 'customer';
   if (profile.role !== expectedRole) {
     const targetLabel = requestedRole === 'admin' ? 'administrator' : requestedRole === 'support' ? 'support-agent' : 'customer';
-    throw new Error('This is the ' + targetLabel + ' sign-in. Please use the matching account. Your other PaySaathi session remains saved.');
+    throw new Error(profile.role === 'admin' && requestedRole === 'customer' ? 'This is an administrator account. Please open Admin Login below the form. Your saved admin session has not been changed.' : 'This is the ' + targetLabel + ' sign-in. Please use the matching account. Your other PaySaathi session remains saved.');
   }
 
   // Resolve the route from this exact user's protected profile. A stale admin
