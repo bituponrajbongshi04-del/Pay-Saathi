@@ -256,7 +256,9 @@ function startResendCountdown(seconds=30) {
   }, 1000);
 }
 
-let savedRoleRedirectStarted = false;\n\nasync function routeAuthenticatedUser(session) {
+let savedRoleRedirectStarted = false;
+
+async function routeAuthenticatedUser(session) {
   if (!session?.access_token || !session?.refresh_token || !session.user?.id) {
     throw new Error('Verified session missing. Please sign in again.');
   }
