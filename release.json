@@ -1,8 +1,10 @@
 {
   "version": "1.4.2",
-  "title": "PaySaathi 1.4.2 — native Android dashboard refresh",
+  "title": "PaySaathi 1.4.2 — native dashboard and paid brand access",
   "date": "2026-11-30",
   "notes": [
+    "Proposed business pricing displayed in Brand Studio: Starter ₹499/month, Growth ₹999/month, Enterprise ₹2,499/month; separate branded Android APK recommended at ₹7,500 setup + ₹999/month maintenance. Online checkout is not connected.",
+    "Added paid Brand Studio gating: custom business name, logo and colours are editable only for active paid Growth/Enterprise/Legacy workspaces; the database RPC enforces the same rule.",
     "Native Android app version 1.1.2 (versionCode 9) prepared for CI build. Signed release publishing depends on the private signing secrets being configured.",
     "Native Android home dashboard refreshed to match the visual reference: blue wallet hero, masked balance, circular quick services, bill-payment grid, coming-soon cards, four-item bottom navigation and rotating admin/global banners. Signed-in business workspace branding (name, logo and supported colours) now loads in-app.",
     "Bumped the PWA cache version for the dashboard carousel and business download/branding navigation.",
