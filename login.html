@@ -445,6 +445,41 @@ resendButton.addEventListener('click', async () => {
   }
 });
 
+// One-time compatibility migration: older PaySaathi builds stored every role
+// under paysaathi.auth.v1. Copy that session only after Supabase confirms its
+// protected role matches this login destination. Keep the old key untouched.
+async function migrateLegacySessionForRequestedRole() {
+  const { data: active } = await supabase.auth.getSession();
+  if (active?.session) return null;
+  const legacy = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { storageKey: 'paysaathi.auth.v1', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+  const { data: legacyData, error: legacyError } = await legacy.auth.getSession();
+  if (legacyError || !legacyData?.session) return null;
+  const { data: userData, error: userError } = await legacy.auth.getUser();
+  if (userError || !userData?.user) return null;
+  const [{ data: isAdmin, error: adminError }, { data: profile, error: profileError }] = await Promise.all([
+    legacy.rpc('is_paysaathi_admin'),
+    legacy.from('ps_profiles').select('role,status').eq('id', userData.user.id).maybeSingle()
+  ]);
+  if (adminError || profileError || !profile || profile.status !== 'active') return null;
+  const matches = requestedRole === 'admin'
+    ? profile.role === 'admin' && isAdmin === true
+    : requestedRole === 'support'
+      ? profile.role === 'agent'
+      : profile.role === 'customer';
+  if (!matches) return null;
+  const { data, error } = await supabase.auth.setSession({
+    access_token: legacyData.session.access_token,
+    refresh_token: legacyData.session.refresh_token
+  });
+  if (error) throw error;
+  return data.session;
+}
+migrateLegacySessionForRequestedRole()
+  .then(session => session ? routeAuthenticatedUser(session) : null)
+  .catch(error => console.warn('Legacy session migration was skipped safely:', error.message));
+
 changeButton.addEventListener('click', async () => {
   clearInterval(resendTimer);
   // Changing the email in the OTP form is not a logout action.
