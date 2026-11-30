@@ -1,9 +1,10 @@
 {
-  "version": "1.4.5",
-  "title": "PaySaathi 1.4.5 — restore the last active workspace",
+  "version": "1.4.6",
+  "title": "PaySaathi 1.4.6 — keep the current workspace on reload",
   "date": "2026-11-30",
   "notes": [
-    "Fixed Android PWA startup routing: the app now remembers whether the Admin Panel or customer dashboard was last active and restores that workspace when the installed app starts, instead of always opening the customer dashboard.",
+    "Hardened offline navigation: the service worker no longer substitutes the homepage/customer dashboard when an admin or other workspace page is unavailable in cache. This prevents silent page changes during network interruptions.",
+    "Fixed Android PWA startup routing: the app remembers whether the Admin Panel or customer dashboard was last active and restores that workspace when the installed app starts, instead of always opening the customer dashboard.",
     "Separated customer, administrator and support sign-in sessions so testing or signing out of the Admin Panel no longer replaces the customer's saved login. Added a safe one-time migration for older shared sessions and refreshed the PWA cache.",
     "Improved business APK download fallback: stale version labels are removed, latest release lookup failures now route to official releases, and the page clearly distinguishes verified APK links from fallback navigation.",
     "Proposed business pricing displayed in Brand Studio: Starter ₹499/month, Growth ₹999/month, Enterprise ₹2,499/month; separate branded Android APK recommended at ₹7,500 setup + ₹999/month maintenance. Online checkout is not connected.",
