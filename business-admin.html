@@ -29,7 +29,7 @@ main{width:min(1080px,calc(100% - 30px));margin:26px auto 55px}.hero{border-radi
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const supabase=createClient('https://hhqcycwfvxoxjizlbivv.supabase.co','sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV',{auth:{storageKey:'paysaathi.auth.v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const supabase=createClient('https://hhqcycwfvxoxjizlbivv.supabase.co','sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV',{auth:{storageKey:'paysaathi.customer.auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let workspaces=[],active=null,members=[];
 function show(id,message,type='ok'){const e=$(id);e.textContent=message;e.className='notice show '+type;}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
