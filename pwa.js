@@ -7,7 +7,9 @@
   let installPrompt = null;
   let registration = null;
   let reloading = false;
-  const hadController = !!navigator.serviceWorker?.controller;
+  // Do not reload merely because a service worker takes control after a
+  // browser mode switch or another tab update. Reload only after the user
+  // explicitly approves an update in the update prompt.
 
   const style = document.createElement("style");
   style.textContent = `
@@ -132,11 +134,6 @@
   window.addEventListener("appinstalled", () => { installPrompt = null; dock.hidden = true; });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    if (hadController) {
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!reloading) { reloading = true; location.reload(); }
-      });
-    }
     navigator.serviceWorker.register(url("service-worker.js"), {scope:base.pathname})
       .then(async reg => {
         registration = reg;
