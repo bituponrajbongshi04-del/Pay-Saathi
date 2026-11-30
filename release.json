@@ -1,8 +1,10 @@
 {
-  "version": "1.4.1",
-  "title": "PaySaathi 1.4.1 — rotating dashboard promotions and business app access",
+  "version": "1.4.2",
+  "title": "PaySaathi 1.4.2 — native Android dashboard refresh",
   "date": "2026-11-30",
   "notes": [
+    "Native Android app version 1.1.2 (versionCode 9) prepared for CI build. Signed release publishing depends on the private signing secrets being configured.",
+    "Native Android home dashboard refreshed to match the visual reference: blue wallet hero, masked balance, circular quick services, bill-payment grid, coming-soon cards, four-item bottom navigation and rotating admin/global banners. Signed-in business workspace branding (name, logo and supported colours) now loads in-app.",
     "Bumped the PWA cache version for the dashboard carousel and business download/branding navigation.",
     "Updated the general download page to resolve the latest official Android APK instead of using a hardcoded old version.",
     "Connected business workspace and brand studio navigation to the official latest Android APK download page; latest APK is resolved from GitHub Releases.",
