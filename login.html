@@ -135,7 +135,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV
 // Keep customer, administrator and support sessions isolated. The requested
 // destination chooses which persistent Supabase session this login may update.
 const requestedPage = new URLSearchParams(window.location.search).get('next') || '';
-const requestedRole = /admin\\.html$/i.test(requestedPage) ? 'admin' : /support(?:\\.html)?$/i.test(requestedPage) ? 'support' : 'customer';
+const requestedRole = /admin\.html$/i.test(requestedPage) ? 'admin' : /support(?:\.html)?$/i.test(requestedPage) ? 'support' : 'customer';
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
