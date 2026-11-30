@@ -1,8 +1,10 @@
 {
-  "version": "1.4.6",
-  "title": "PaySaathi 1.4.6 — keep the current workspace on reload",
+  "version": "1.4.7",
+  "title": "PaySaathi 1.4.7 — stable admin login across browser mode changes",
   "date": "2026-11-30",
   "notes": [
+    "Admin login restoration now retries Supabase's persisted session before redirecting to login, protecting against Android Chrome reload timing when switching Request desktop site on or off. If saved credentials are present but temporarily unavailable, the Admin Panel shows a recoverable warning instead of forcing sign-in.",
+    "Removed automatic page reload when a service worker takes control. App reload now happens only after the user explicitly approves an update, preventing background worker changes from interrupting an active admin session.",
     "Hardened offline navigation: the service worker no longer substitutes the homepage/customer dashboard when an admin or other workspace page is unavailable in cache. This prevents silent page changes during network interruptions.",
     "Fixed Android PWA startup routing: the app remembers whether the Admin Panel or customer dashboard was last active and restores that workspace when the installed app starts, instead of always opening the customer dashboard.",
     "Separated customer, administrator and support sign-in sessions so testing or signing out of the Admin Panel no longer replaces the customer's saved login. Added a safe one-time migration for older shared sessions and refreshed the PWA cache.",
