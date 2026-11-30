@@ -876,17 +876,22 @@ try{
 }catch(e){console.error(e);$('projectState').textContent='Connection issue · retry available';notify(e.message,'error');$('adminStatus').textContent='Could not verify access';}
 finally{/* No blocking boot overlay: the admin workspace remains visible during auth recovery. */}
 supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&currentUser&&!window.__paysaathiLoggingOut){
-  // Confirm the storage state before treating an auth event as a real logout.
-  // A mode-switch/reload or token-refresh race must not discard the workspace.
+  // A display-mode switch may reload the document while the auth client is
+  // restoring its persisted token. Verify storage repeatedly before redirecting.
   window.setTimeout(async()=>{
     if(window.__paysaathiLoggingOut)return;
-    try{
-      const {data,error}=await supabase.auth.getSession();
-      if(error){console.warn('Admin sign-out event could not be verified:',error.message);return;}
-      if(data?.session)return;
+    for(let attempt=0;attempt<5;attempt++){
+      try{
+        const {data,error}=await supabase.auth.getSession();
+        if(error){console.warn('Admin sign-out event could not be verified:',error.message);return;}
+        if(data?.session)return;
+      }catch(error){console.warn('Admin session re-check failed; keeping the current page:',error);return;}
+      if(attempt<4)await new Promise(resolve=>setTimeout(resolve,400));
+    }
+    if(!window.__paysaathiLoggingOut){
       currentUser=null;
-      location.replace('login.html?next=admin.html');
-    }catch(error){console.warn('Admin session re-check failed; keeping the current page:',error);}
+      location.replace('login.html?next=admin.html&reason=session-ended');
+    }
   },1200);
 }});
 </script>
