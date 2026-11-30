@@ -270,6 +270,12 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const PAYSAATHI_LAST_APP_ROUTE_KEY='paysaathi.last-app-route.v1';
+function rememberAdminRoute(){try{localStorage.setItem(PAYSAATHI_LAST_APP_ROUTE_KEY,'admin.html');}catch(e){console.warn('Could not save last app page:',e);}}
+rememberAdminRoute();
+window.addEventListener('pageshow',rememberAdminRoute);
+window.addEventListener('focus',rememberAdminRoute);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rememberAdminRoute();});
 const $=id=>document.getElementById(id);function safeRpc(...args){return Promise.resolve().then(()=>supabase.rpc(...args));}let currentUser=null,users=[],transactions=[],supportAgentsCache=[],staffSessionId=null,staffSessionTimer=null;
 async function startStaffSession(){if(!currentUser||staffSessionId)return;staffSessionId=crypto.randomUUID();const {error}=await supabase.rpc('ps_staff_session_start',{p_session_id:staffSessionId,p_source:'admin'});if(error){console.warn('Staff session tracking unavailable:',error.message);staffSessionId=null;return;}const pulse=()=>{if(document.visibilityState==='visible')safeRpc('ps_staff_session_heartbeat',{p_session_id:staffSessionId}).catch(e=>console.warn('Session heartbeat failed:',e.message));};pulse();staffSessionTimer=window.setInterval(pulse,30000);}
 async function endStaffSession(){if(staffSessionTimer)clearInterval(staffSessionTimer);if(staffSessionId){await safeRpc('ps_staff_session_end',{p_session_id:staffSessionId}).catch(()=>{});staffSessionId=null;}}
