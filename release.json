@@ -1,8 +1,10 @@
 {
-  "version": "1.4.7",
-  "title": "PaySaathi 1.4.7 — stable admin login across browser mode changes",
+  "version": "1.4.8",
+  "title": "PaySaathi 1.4.8 — stronger session recovery and login routing",
   "date": "2026-11-30",
   "notes": [
+    "Hardened Admin and Customer auth event handling: transient SIGNED_OUT events are rechecked against persisted sessions before redirecting, reducing false logout during Android Chrome desktop/mobile site mode reloads. Explicit Logout remains immediate.",
+    "Added the dedicated Admin Login entry page to the offline service-worker shell so it remains available after installation when cached.",
     "Admin login restoration now retries Supabase's persisted session before redirecting to login, protecting against Android Chrome reload timing when switching Request desktop site on or off. If saved credentials are present but temporarily unavailable, the Admin Panel shows a recoverable warning instead of forcing sign-in.",
     "Removed automatic page reload when a service worker takes control. App reload now happens only after the user explicitly approves an update, preventing background worker changes from interrupting an active admin session.",
     "Hardened offline navigation: the service worker no longer substitutes the homepage/customer dashboard when an admin or other workspace page is unavailable in cache. This prevents silent page changes during network interruptions.",
