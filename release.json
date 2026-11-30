@@ -1,8 +1,12 @@
 {
-  "version": "1.3.9",
-  "title": "PaySaathi 1.3.9 — Safe mobile login availability",
-  "date": "2026-11-29",
+  "version": "1.4.0",
+  "title": "PaySaathi 1.4.0 — Business app download page",
+  "date": "2026-11-30",
   "notes": [
+    "Added a dedicated PaySaathi Business App Download page with the official latest Android APK link and web app access.",
+    "Business download page displays the latest native Android release details and current web app version.",
+    "Added direct app-download entry points to the public business guide without changing the original homepage.",
+    "Added the business download page to the offline app shell and refreshed the PWA cache version.",
     "Kept email login available while temporarily disabling mobile OTP login until an SMS provider is configured.",
     "Disabled the profile phone-verification action so customers are not prompted to request SMS codes that cannot be delivered yet.",
     "Existing contact numbers can still be saved in the profile; a saved contact number is not treated as a verified login identity.",
