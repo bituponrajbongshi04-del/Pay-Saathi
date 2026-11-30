@@ -24,7 +24,7 @@
 <main class="wrap">
 <section class="hero">
 <div><div class="eyebrow">Official business app download</div><h1>Your business, ready to go.</h1><p>Get the official PaySaathi app to access your account and business workspace from your phone. This page always points to the latest published Android release.</p>
-<span class="version" id="nativeVersion">Latest Android app · v1.1.1</span>
+<span class="version" id="nativeVersion">Checking latest Android release…</span>
 <div class="actions"><a class="btn primary" id="apkDownload" href="https://github.com/bituponrajbongshi04-del/Pay-Saathi/releases/latest/download/app-release.apk">↓ Download latest Android APK</a><a class="btn secondary" href="./business.html">Explore business features</a><a class="btn secondary" href="./white-label.html">Customize your brand</a></div>
 <div class="meta"><span class="pill" id="releaseDate">Official signed release</span><span class="pill" id="apkSize">Android APK</span></div>
 <p id="releaseStatus" aria-live="polite" style="margin-top:10px;font-size:11px"></p>
@@ -52,13 +52,14 @@
   if(!response.ok) throw new Error('Release lookup unavailable');
   const release=await response.json(),apk=(release.assets||[]).find(a=>a.name==='app-release.apk');
   if(apk){
+   document.getElementById('apkDownload').setAttribute('download','app-release.apk');
    versionEl.textContent='Latest Android app · '+(release.tag_name||release.name);
    dateEl.textContent='Released '+new Date(release.published_at).toLocaleDateString();
    sizeEl.textContent=(apk.size/1048576).toFixed(1)+' MB APK';
    document.getElementById('apkDownload').href=apk.browser_download_url;
    statusEl.textContent='Verified against the latest published GitHub release.';
-  }else{statusEl.textContent='Using the official latest-release download link.';}
- }catch(_){statusEl.textContent='Release details may take a moment to load. The download button still opens the official latest-release link.';}
+  }else{statusEl.textContent='No APK asset was found in the latest release. Open the official releases page to choose an available version.';document.getElementById('apkDownload').href='https://github.com/bituponrajbongshi04-del/Pay-Saathi/releases';}
+ }catch(_){statusEl.textContent='Could not verify the latest APK automatically. Open the official releases page to select the newest published build.';document.getElementById('apkDownload').href='https://github.com/bituponrajbongshi04-del/Pay-Saathi/releases';}
  try{const r=await fetch('./release.json',{cache:'no-store'});if(r.ok){const data=await r.json();document.getElementById('webVersion').textContent='v'+data.version;}}catch(_){document.getElementById('webVersion').textContent='Latest published version';}
 })();
 </script>
