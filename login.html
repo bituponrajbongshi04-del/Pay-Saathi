@@ -132,14 +132,13 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
-// IMPORTANT: use Supabase's default auth storage key, the same key used by
-// register.html, dashboard.html, admin.html and support.html when they call
-// createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) without custom auth options.
-// A different key on the login page makes the user appear logged out after a reload
-// or when Chrome Android switches between mobile and desktop site modes.
-// Shared session key for customer, admin and support. Never store passwords.
+// Keep customer, administrator and support sessions isolated. The requested
+// destination chooses which persistent Supabase session this login may update.
+const requestedPage = new URLSearchParams(window.location.search).get('next') || '';
+const requestedRole = /admin\\.html$/i.test(requestedPage) ? 'admin' : /support(?:\\.html)?$/i.test(requestedPage) ? 'support' : 'customer';
+const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { storageKey: 'paysaathi.auth.v1', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
 // The verified session is already saved by this shared client. Confirm it is
@@ -243,6 +242,14 @@ async function routeAuthenticatedUser(session) {
   if (adminError) throw new Error('Admin permission check is temporarily unavailable. Your login is still saved; please retry.');
   if (profileError) throw new Error('Your account role could not be checked right now. Your login is still saved; please retry.');
   if (!profile) throw new Error('Your PaySaathi profile is not ready yet. Please contact support so we can link your account safely.');
+
+  // The account must match the page being signed into. This prevents an admin
+  // test login from replacing the separately saved customer session (and vice versa).
+  const expectedRole = requestedRole === 'admin' ? 'admin' : requestedRole === 'support' ? 'agent' : 'customer';
+  if (profile.role !== expectedRole) {
+    const targetLabel = requestedRole === 'admin' ? 'administrator' : requestedRole === 'support' ? 'support-agent' : 'customer';
+    throw new Error('This is the ' + targetLabel + ' sign-in. Please use the matching account. Your other PaySaathi session remains saved.');
+  }
 
   // Resolve the route from this exact user's protected profile. A stale admin
   // permission result must never redirect a customer into the Admin Panel.
