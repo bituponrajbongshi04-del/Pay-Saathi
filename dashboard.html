@@ -602,12 +602,12 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
         </div>
 
         <!-- Admin-managed home banner -->
-        <section id="dashboard-home-banner" class="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 text-white p-3 sm:p-4 rounded-2xl shadow-md overflow-hidden" aria-label="PaySaathi home banner">
-          <img id="dashboard-home-banner-image" class="hidden w-full max-h-44 object-cover rounded-xl mb-3" alt="PaySaathi banner">
-          <div class="flex items-center justify-center gap-2 text-center text-xs sm:text-sm font-semibold tracking-wide">
-            <i class="fa-solid fa-bullhorn text-amber-300 shrink-0"></i>
-            <span id="dashboard-home-banner-text">Explore your available services and check announcements for the latest updates.</span>
+        <section id="dashboard-home-banner" class="ps-banner-carousel bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 text-white rounded-2xl shadow-md overflow-hidden" aria-label="PaySaathi promotional banners" aria-roledescription="carousel">
+          <div class="ps-banner-track" id="dashboard-banner-slide" aria-live="polite">
+            <img id="dashboard-home-banner-image" class="hidden w-full object-cover" alt="PaySaathi promotion">
+            <div class="ps-banner-copy"><i class="fa-solid fa-bullhorn text-amber-300 shrink-0"></i><span id="dashboard-home-banner-text">Explore your available services and check announcements for the latest updates.</span></div>
           </div>
+          <div class="ps-banner-controls"><span id="dashboard-banner-dots" class="ps-banner-dots" aria-label="Choose banner"></span><span class="ps-banner-label">PAYSAATHI UPDATES</span></div>
         </section>
 
         <!-- PaySaathi service spotlight -->
@@ -1324,6 +1324,24 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     }
 
 
+    let paySaathiBannerSlides=[],paySaathiBannerIndex=0,paySaathiBannerTimer=null;
+    function renderPaySaathiBannerCarousel(notifications=[]){
+      const host=document.getElementById('dashboard-home-banner'),track=document.getElementById('dashboard-banner-slide'),image=document.getElementById('dashboard-home-banner-image'),copy=document.getElementById('dashboard-home-banner-text'),dots=document.getElementById('dashboard-banner-dots');
+      if(!host||!track||!image||!copy||!dots)return;
+      const status=latestPublicStatus||{},slides=[],featuredText=String(status.dashboard_banner_text||'').trim(),featuredImage=String(status.dashboard_banner_image_url||'').trim();
+      if(featuredText||featuredImage)slides.push({title:featuredText||'PaySaathi update',image:featuredImage});
+      (Array.isArray(notifications)?notifications:[]).filter(n=>n&&!n.user_id&&(n.image_url||n.title||n.message)).slice(0,8).forEach(n=>slides.push({title:String(n.title||'PaySaathi update'),message:String(n.message||''),image:String(n.image_url||'')}));
+      if(!slides.length)slides.push({title:'Explore your available services and check announcements for the latest updates.',image:''});
+      paySaathiBannerSlides=slides;paySaathiBannerIndex=Math.min(paySaathiBannerIndex,slides.length-1);
+      const show=index=>{paySaathiBannerIndex=(index+slides.length)%slides.length;const slide=slides[paySaathiBannerIndex];copy.textContent=[slide.title,slide.message].filter(Boolean).join(' — ');
+        if(slide.image){image.src=slide.image;image.classList.remove('hidden');track.classList.add('has-image');}else{image.removeAttribute('src');image.classList.add('hidden');track.classList.remove('has-image');}
+        dots.replaceChildren();slides.forEach((item,i)=>{const dot=document.createElement('button');dot.type='button';dot.className='ps-banner-dot';dot.setAttribute('aria-label','Show banner '+(i+1));dot.setAttribute('aria-current',String(i===paySaathiBannerIndex));dot.addEventListener('click',()=>{show(i);restart();});dots.appendChild(dot);});
+        host.setAttribute('aria-label','PaySaathi promotional banners, slide '+(paySaathiBannerIndex+1)+' of '+slides.length);};
+      const restart=()=>{if(paySaathiBannerTimer)clearInterval(paySaathiBannerTimer);if(slides.length>1)paySaathiBannerTimer=window.setInterval(()=>show(paySaathiBannerIndex+1),5000);};
+      show(paySaathiBannerIndex);restart();
+      if(!host.dataset.pauseBound){host.dataset.pauseBound='1';host.addEventListener('mouseenter',()=>{if(paySaathiBannerTimer)clearInterval(paySaathiBannerTimer);});host.addEventListener('mouseleave',restart);}
+    }
+
     // Personal and global notifications sent from the Admin Panel.
     async function loadPersonalNotifications(){
       const box=document.getElementById('notification-modal-content');if(!box)return;
@@ -1336,6 +1354,7 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
         if(error)throw error;
         box.querySelectorAll('[data-personal-notification]').forEach(el=>el.remove());
         const rows=Array.isArray(data)?data:[];
+        renderPaySaathiBannerCarousel(rows.filter(n=>!n.user_id));
         const feed=document.getElementById('dashboard-notification-feed');
         if(feed){
           feed.replaceChildren();
@@ -2047,5 +2066,16 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
 }
 </style>
 
+<style id="paysaathi-banner-carousel-style">
+.ps-banner-carousel{position:relative;min-height:116px;background:linear-gradient(120deg,#173ce8,#2858f2 58%,#536ff0);border:1px solid #ffffff25}
+.ps-banner-track{min-height:116px;display:flex;align-items:center;gap:0;transition:opacity .25s ease}.ps-banner-track.has-image{display:block}
+.ps-banner-track img{width:100%;height:clamp(132px,28vw,205px);max-height:205px;object-fit:cover;border-radius:14px}
+.ps-banner-copy{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;padding:22px 18px;font-size:13px;font-weight:750;line-height:1.55;min-height:88px}
+.ps-banner-track.has-image .ps-banner-copy{position:absolute;left:12px;right:12px;bottom:28px;min-height:0;padding:10px 13px;border-radius:12px;background:linear-gradient(90deg,#071d35d9,#071d3599);color:#fff}
+.ps-banner-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px 12px}.ps-banner-dots{display:flex;align-items:center;gap:6px}
+.ps-banner-dot{width:7px;height:7px;border:0;border-radius:99px;padding:0;background:#ffffff75;cursor:pointer;transition:width .2s}.ps-banner-dot[aria-current="true"]{width:22px;background:#fff}
+.ps-banner-label{font-size:9px;letter-spacing:.14em;font-weight:850;color:#e3ecff}
+@media(prefers-reduced-motion:reduce){.ps-banner-track{transition:none}}
+</style>
 </body>
 </html>
