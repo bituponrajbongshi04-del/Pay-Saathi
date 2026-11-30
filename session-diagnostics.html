@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071d35"><title>PaySaathi Session Diagnostics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f7fb;color:#14283d;font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:white;border:1px solid #dce7f1;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 25px #163b5d0b}h1{font-size:1.35rem;margin:0 0 6px}p{line-height:1.55;color:#61758a}.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf2f7;padding:10px 0}.row:last-child{border:0}.ok{color:#087443;font-weight:700}.bad{color:#b42318;font-weight:700}button{border:0;border-radius:10px;background:#1269bd;color:white;font-weight:700;padding:12px 16px;margin:5px 5px 5px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f9fc;border:1px solid #e2eaf2;border-radius:10px;padding:12px;font-size:12px;max-height:420px;overflow:auto}small{color:#71849a}
+</style></head><body><main class="wrap">
+<div class="card"><h1>PaySaathi Session Check</h1><p>This page checks whether Chrome still has your saved PaySaathi login after switching Desktop site ON/OFF. It never displays or copies your access token, refresh token, password, OTP, email or account ID.</p><div id="status">Checking local browser storage…</div></div>
+<div class="card"><h2>Saved browser sessions</h2><div id="keys"></div></div>
+<div class="card"><h2>Recent Admin Panel events</h2><p><small>These events are saved locally on this device. They help identify whether the browser removed the session or the page redirected too early.</small></p><pre id="events">No diagnostic events recorded yet.</pre><button id="copy">Copy safe diagnostic report</button><button id="refresh">Refresh check</button><p><a href="./admin-login.html">Back to Admin Login</a></p></div>
+<script>
+(function(){
+ const DIAG='paysaathi.session-diagnostics.v1';
+ function read(key){try{return localStorage.getItem(key)}catch(_){return null}}
+ function safeSession(key){const raw=read(key);let data=null;try{data=raw?JSON.parse(raw):null}catch(_){}return {stored:!!raw,accessToken:!!data?.access_token,refreshToken:!!data?.refresh_token,expiresAt:Number.isFinite(data?.expires_at)?new Date(data.expires_at*1000).toISOString():'not available'};}
+ function report(){const admin=safeSession('paysaathi.admin.auth'),customer=safeSession('paysaathi.customer.auth'),support=safeSession('paysaathi.support.auth');let rows=[];try{rows=JSON.parse(read(DIAG)||'[]')}catch(_){}
+ const data={checkedAt:new Date().toISOString(),page:location.href.split('?')[0],browser:navigator.userAgent,storageAvailable:read(DIAG)!==null||(()=>{try{localStorage.setItem('__ps_diag_test','1');localStorage.removeItem('__ps_diag_test');return true}catch(_){return false}})(),sessions:{admin,customer,support},recentAdminEvents:rows};
+ document.getElementById('keys').innerHTML=[['Admin',admin],['Customer',customer],['Support',support]].map(([name,v])=>'<div class="row"><b>'+name+'</b><span class="'+(v.stored?'ok':'bad')+'">'+(v.stored?'Saved session data present':'No saved session data')+'</span></div><small>'+name+': access token '+(v.accessToken?'present':'missing')+' · refresh token '+(v.refreshToken?'present':'missing')+'</small>').join('');
+ document.getElementById('events').textContent=rows.length?rows.map(x=>JSON.stringify(x)).join('\n'):'No diagnostic events recorded yet. Open Admin Panel once, then switch Desktop site ON/OFF and return here.';
+ document.getElementById('status').innerHTML='<span class="'+(admin.stored?'ok':'bad')+'">'+(admin.stored?'Admin session is stored in this browser.':'No Admin session is stored in this browser.')+'</span>';
+ window.__psSafeReport=data;return data;
+ }
+ document.getElementById('copy').addEventListener('click',async()=>{const value=JSON.stringify(report(),null,2);try{await navigator.clipboard.writeText(value);alert('Safe report copied. It contains no tokens or account details.')}catch(_){document.getElementById('events').textContent=value;alert('Select and copy the report shown above.')}});
+ document.getElementById('refresh').addEventListener('click',report);report();
+})();
+</script></main></body></html>
