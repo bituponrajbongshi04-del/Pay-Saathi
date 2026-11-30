@@ -124,6 +124,7 @@ footer{text-align:center;padding:0 18px 22px;color:#8296a8;font-size:10px}
 </div>
 <div class="sep">NEW TO PAYSAATHI?</div>
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
+<p class="signup" id="roleLoginLink">Administrator? <a href="login.html?next=admin.html">Admin login</a></p>
 <div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
 </section></div></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
@@ -136,6 +137,18 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV
 // destination chooses which persistent Supabase session this login may update.
 const requestedPage = new URLSearchParams(window.location.search).get('next') || '';
 const requestedRole = /admin\.html$/i.test(requestedPage) ? 'admin' : /support(?:\.html)?$/i.test(requestedPage) ? 'support' : 'customer';
+// Make the shared login screen clearly identify the selected account portal.
+const loginHeading = document.getElementById('loginHeading');
+const roleLoginLink = document.getElementById('roleLoginLink');
+if (requestedRole === 'admin') {
+  loginHeading.textContent = 'Administrator login';
+  document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi administrator account.';
+  roleLoginLink.innerHTML = 'Not an administrator? <a href="login.html">Customer login</a>';
+} else if (requestedRole === 'support') {
+  loginHeading.textContent = 'Support team login';
+  document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi support account.';
+  roleLoginLink.innerHTML = 'Administrator? <a href="login.html?next=admin.html">Admin login</a>';
+}
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
