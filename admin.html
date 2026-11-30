@@ -303,6 +303,14 @@ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',(
 $('adminNavSearch')?.addEventListener('input',()=>{const q=$('adminNavSearch').value.trim().toLowerCase();document.querySelectorAll('.nav button').forEach(b=>{b.hidden=!!q&&!b.textContent.toLowerCase().includes(q);});document.querySelectorAll('.nav-group-label').forEach(label=>{let n=label.nextElementSibling,visible=false;while(n&&!n.classList.contains('nav-group-label')){if(n.matches('button')&&!n.hidden)visible=true;n=n.nextElementSibling;}label.hidden=!!q&&!visible;});});
 $('menuBtn').addEventListener('click',()=>{$('sidebar').classList.add('open');$('overlay').classList.add('show')});$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});
 function adminWait(promise,label,ms=12000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error(label+' timed out. Check your internet connection and retry.')),ms);})]).finally(()=>window.clearTimeout(timer));}
+function showAdminSignInRecovery(){
+  $('adminStatus').textContent='Sign-in needs attention';
+  $('projectState').textContent='Admin workspace kept open · saved login was not cleared';
+  const content=document.querySelector('.content');
+  if(content)content.innerHTML='<div class="panel" style="max-width:680px;margin:50px auto;text-align:center;padding:35px"><div style="font-size:2rem">🔐</div><h2>Admin session needs verification</h2><p class="muted">PaySaathi could not confirm the saved administrator session at this moment. Your saved browser login has not been deleted. Check your connection, then retry sign-in only if needed.</p><a class="btn primary" href="login.html?next=admin.html">Open Admin Login</a> <button class="btn" id="retryAdminSession">Retry session check</button></div>';
+  document.getElementById('retryAdminSession')?.addEventListener('click',()=>location.reload());
+  return false;
+}
 async function requireAdmin(){
   // Chrome on Android can reload the document when the user switches
   // Request desktop site / mobile site. Supabase restores its persisted
@@ -318,17 +326,15 @@ async function requireAdmin(){
   }
   if(sessionError)throw new Error('Could not restore the saved admin session. Your browser data has not been cleared. Check your connection and retry. '+sessionError.message);
   if(!sessionData?.session){
-    // Distinguish an actually absent session from a storage restore delay.
-    let savedAdminAuth=false;
-    try{savedAdminAuth=!!localStorage.getItem('paysaathi.admin.auth');}catch(_){}
-    if(savedAdminAuth)throw new Error('Your saved administrator login is present, but the browser could not restore it yet. Refresh once after the page finishes loading; you should not need to sign in again.');
-    location.replace('login.html?next=admin.html');return false;
+    // Never auto-navigate to Login on an ambiguous browser/session restore.
+    // A Desktop-site toggle can temporarily interrupt auth restoration.
+    return showAdminSignInRecovery();
   }
   const {data:userData,error:userError}=await adminWait(supabase.auth.getUser(),'Admin account verification');
   if(userError)throw new Error('Your admin login is saved, but account verification is temporarily unavailable. Check your connection and refresh. '+userError.message);
   if(!userData.user){
     const {data:retrySession}=await supabase.auth.getSession();
-    if(!retrySession.session){location.replace('login.html?next=admin.html');return false;}
+    if(!retrySession.session)return showAdminSignInRecovery();
     throw new Error('Your saved admin session could not be verified yet. Refresh after checking your connection.');
   }
   currentUser=userData.user;
@@ -892,23 +898,19 @@ try{
 }catch(e){console.error(e);$('projectState').textContent='Connection issue · retry available';notify(e.message,'error');$('adminStatus').textContent='Could not verify access';}
 finally{/* No blocking boot overlay: the admin workspace remains visible during auth recovery. */}
 supabase.auth.onAuthStateChange((event)=>{authDiag('auth-event',{authEvent:event});if(event==='SIGNED_OUT'&&currentUser&&!window.__paysaathiLoggingOut){
-  // A display-mode switch may reload the document while the auth client is
-  // restoring its persisted token. Verify storage repeatedly before redirecting.
+  // A transient SIGNED_OUT event during Chrome display-mode changes must not
+  // kick the administrator out of the workspace. Keep the page and session
+  // storage intact; only the explicit Logout button performs navigation.
   window.setTimeout(async()=>{
     if(window.__paysaathiLoggingOut)return;
-    for(let attempt=0;attempt<5;attempt++){
-      try{
-        const {data,error}=await supabase.auth.getSession();
-        if(error){console.warn('Admin sign-out event could not be verified:',error.message);return;}
-        if(data?.session)return;
-      }catch(error){console.warn('Admin session re-check failed; keeping the current page:',error);return;}
-      if(attempt<4)await new Promise(resolve=>setTimeout(resolve,400));
-    }
-    if(!window.__paysaathiLoggingOut){
-      currentUser=null;
-      location.replace('login.html?next=admin.html&reason=session-ended');
-    }
-  },1200);
+    try{
+      const {data,error}=await supabase.auth.getSession();
+      if(error){console.warn('Admin sign-out event could not be verified:',error.message);return;}
+      if(data?.session)return;
+      notify('Admin session could not be confirmed. The workspace has been kept open and your saved login was not cleared. Use Admin Login only if you need to sign in again.','error');
+      $('adminStatus').textContent='Session verification needed';
+    }catch(error){console.warn('Admin session re-check failed; keeping the current page:',error);}
+  },1500);
 }});
 </script>
 <script src="./tenant-branding.js" defer></script>
