@@ -1,5 +1,5 @@
 /* PaySaathi PWA service worker. Bump APP_VERSION for every app release. */
-const APP_VERSION = "1.4.5";
+const APP_VERSION = "1.4.6";
 const CACHE_NAME = "paysaathi-shell-" + APP_VERSION;
 const BASE_URL = new URL("./", self.location.href);
 const HOME_URL = new URL("./index.html", BASE_URL).href;
@@ -73,10 +73,16 @@ self.addEventListener("fetch", event => {
       if (response && response.ok) await cache.put(requestUrl.href, response.clone());
       return response;
     } catch (_) {
+      // Never substitute the homepage/customer dashboard for a different
+      // requested workspace (especially admin.html). Offline fallback must not
+      // silently change the user's current page or role context.
       const exact = await cache.match(requestUrl.href);
       if (exact) return exact;
       const isDashboard = requestUrl.pathname.endsWith("/dashboard.html");
-      return (await cache.match(isDashboard ? DASHBOARD_URL : HOME_URL)) || Response.error();
+      const isHome = requestUrl.pathname.endsWith("/") || requestUrl.pathname.endsWith("/index.html");
+      if (isDashboard) return (await cache.match(DASHBOARD_URL)) || Response.error();
+      if (isHome) return (await cache.match(HOME_URL)) || Response.error();
+      return Response.error();
     }
   })());
 });
