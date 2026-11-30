@@ -16,6 +16,7 @@ const CORE_FILES = [
   new URL("./forgot-password.html", BASE_URL).href,
   new URL("./reset-password.html", BASE_URL).href,
   new URL("./admin.html", BASE_URL).href,
+  new URL("./admin-login.html", BASE_URL).href,
   new URL("./support.html", BASE_URL).href,
   new URL("./contact-support.html", BASE_URL).href,
   new URL("./manifest.webmanifest", BASE_URL).href,
