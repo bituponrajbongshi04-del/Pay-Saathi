@@ -1,8 +1,11 @@
 {
-  "version": "1.4.9",
-  "title": "PaySaathi 1.4.9 — session recovery diagnostics",
+  "version": "1.5.0",
+  "title": "PaySaathi 1.5.0 — smoother Admin session restore",
   "date": "2026-11-30",
   "notes": [
+    "Prevented the Admin password login form from flashing during Android Chrome Desktop Site on/off transitions while the saved administrator session is being verified.",
+    "After the saved Admin session is verified against protected server-side role permissions, PaySaathi opens the Admin Panel directly without an unnecessary login-page pause.",
+    "Kept the saved Admin session intact when automatic verification is temporarily unavailable; the normal login form appears only after the check finishes.",
     "Added a safe on-device Session Check page and local admin auth lifecycle breadcrumbs. Diagnostics contain only event names, timestamps, and token-presence booleans; no access tokens, refresh tokens, OTPs, passwords, email addresses or user IDs are recorded.",
     "Hardened Admin and Customer auth event handling: transient SIGNED_OUT events are rechecked against persisted sessions before redirecting, reducing false logout during Android Chrome desktop/mobile site mode reloads. Explicit Logout remains immediate.",
     "Added the dedicated Admin Login entry page to the offline service-worker shell so it remains available after installation when cached.",
