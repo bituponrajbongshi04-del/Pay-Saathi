@@ -489,9 +489,27 @@ async function migrateLegacySessionForRequestedRole() {
   if (error) throw error;
   return data.session;
 }
-migrateLegacySessionForRequestedRole()
-  .then(session => session ? routeAuthenticatedUser(session) : null)
-  .catch(error => console.warn('Legacy session migration was skipped safely:', error.message));
+// Restore the role-specific session before showing a fresh login form.
+// This also protects Android Chrome users when switching Desktop site mode
+// causes a navigation to the Admin Login URL even though the saved session
+// remains valid. The server-side profile and admin RPC still decide access.
+(async function restoreRequestedRoleSession() {
+  try {
+    const { data: activeSession, error: activeError } = await supabase.auth.getSession();
+    if (activeError) throw activeError;
+    if (activeSession?.session) {
+      await routeAuthenticatedUser(activeSession.session);
+      return;
+    }
+    const legacySession = await migrateLegacySessionForRequestedRole();
+    if (legacySession) await routeAuthenticatedUser(legacySession);
+  } catch (error) {
+    console.warn('Saved role session could not be restored automatically:', error);
+    if (requestedRole === 'admin') {
+      showMessage('Your saved administrator login has not been deleted. PaySaathi could not verify it automatically right now. Check your connection and retry; you may sign in if needed.');
+    }
+  }
+})();
 
 changeButton.addEventListener('click', async () => {
   clearInterval(resendTimer);
