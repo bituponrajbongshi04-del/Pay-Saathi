@@ -511,7 +511,7 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
             <p class="text-blue-100 text-sm flex items-center gap-1.5">
               <span id="dashboard-greeting">Welcome back</span>
             </p>
-            <h1 class="text-xl font-extrabold tracking-tight">Your PaySaathi dashboard</h1>
+            <h1 class="text-xl font-extrabold tracking-tight">Explore the app!</h1>
           </div>
           <div class="flex items-center space-x-3">
             <button onclick="openModal('modal-notifications')" class="bg-blue-500/50 p-2.5 rounded-full relative hover:bg-blue-500 transition">
@@ -677,13 +677,20 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
           </div>
         </div>
 
-        <!-- Honest service availability notice: do not advertise inactive services as usable -->
-        <section class="rounded-2xl border border-dashed border-blue-200 bg-blue-50/70 p-4">
-          <div class="flex items-start gap-3">
-            <span class="w-10 h-10 shrink-0 rounded-xl bg-white text-blue-600 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
-            <div><h2 class="text-sm font-extrabold text-slate-800">More services are on the way</h2>
-            <p class="text-xs leading-5 text-slate-600 mt-1">We’ll show new services here only after they are enabled and verified. Your available services remain in the sections above.</p></div>
+        <!-- Coming soon services: clearly marked until provider integrations are live -->
+        <section class="space-y-3" aria-label="Coming soon services">
+          <div class="flex items-center justify-between"><h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Coming Soon</h2><span class="text-[10px] font-bold text-blue-600 bg-blue-50 rounded-full px-3 py-1">More services</span></div>
+          <div class="ps-coming-grid bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-100 grid grid-cols-4 gap-y-5 gap-x-2 text-center">
+            <div class="ps-service-tile"><span><i class="fa-solid fa-plane"></i></span><b>Flight</b></div>
+            <div class="ps-service-tile"><span><i class="fa-solid fa-bus"></i></span><b>Bus</b></div>
+            <div class="ps-service-tile"><span><i class="fa-solid fa-hotel"></i></span><b>Hotel</b></div>
+            <div class="ps-service-tile"><span><i class="fa-regular fa-credit-card"></i></span><b>Prepaid Card</b></div>
+            <div class="ps-service-tile"><span><i class="fa-solid fa-money-bill-transfer"></i></span><b>Cash Deposit</b></div>
+            <div class="ps-service-tile"><span><i class="fa-solid fa-forward"></i></span><b>PayTm AEPS</b></div>
+            <div class="ps-service-tile"><span><i class="fa-solid fa-fingerprint"></i></span><b>AEPS Payout</b></div>
+            <div class="ps-service-tile"><span><i class="fa-solid fa-calculator"></i></span><b>m-ATM</b></div>
           </div>
+          <p class="text-[10px] text-slate-500 text-center">These services will appear as available after their provider integrations are verified.</p>
         </section>
 
         <section id="paysaathi-dynamic-services" class="space-y-3" aria-label="Additional services"></section>
@@ -1987,5 +1994,58 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
 <script type="module" src="./kyc-gate.js"></script>
 <script src="./tenant-branding.js" defer></script>
 <script src="./pwa.js" defer></script>
+
+<style id="paysaathi-reference-dashboard-v1">
+/* Reference-led PaySaathi dashboard refresh */
+@media(max-width:767px){
+ .dashboard-shell{background:#f7f9fd!important}
+ .dashboard-main>div.bg-blue-600:first-of-type{
+  background:linear-gradient(145deg,#173ce8 0%,#2858f2 58%,#526ff2 100%)!important;
+  border-radius:0 0 34px 34px!important;padding:22px 20px 26px!important;
+  box-shadow:0 14px 30px rgba(32,70,210,.16)!important
+ }
+ .dashboard-main>div.bg-blue-600:first-of-type .text-blue-100,
+ .dashboard-main>div.bg-blue-600:first-of-type #dashboard-greeting{color:#e5edff!important}
+ .dashboard-main>div.bg-blue-600:first-of-type h1{font-size:21px!important;color:#fff!important;font-weight:800!important}
+ .dashboard-main>div.bg-blue-600:first-of-type .bg-blue-700\/80{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:18px 0 8px!important;backdrop-filter:none!important
+ }
+ .dashboard-main>div.bg-blue-600:first-of-type .bg-blue-700\/80 p{color:#dce6ff!important}
+ .dashboard-main>div.bg-blue-600:first-of-type #balance-text{font-size:27px!important;color:#fff!important;letter-spacing:.06em!important}
+ .dashboard-main>div.bg-blue-600:first-of-type #balance-icon{color:#dce6ff!important}
+ .dashboard-main>div.bg-blue-600:first-of-type #dashboard-primary-actions{gap:12px!important;margin-top:16px!important}
+ .dashboard-main>div.bg-blue-600:first-of-type #dashboard-primary-actions button{min-height:56px!important;border-radius:999px!important;font-size:14px!important}
+ #tab-home{padding-top:25px!important;gap:22px!important}
+ #dashboard-updates{margin-bottom:0!important}
+ #dashboard-home-banner{border-radius:15px!important;padding:12px!important}
+ #dashboard-home-banner-text{font-size:12px!important}
+ .ps-service-spotlight{display:none!important}
+ #tab-home .grid.grid-cols-5{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:5px!important}
+ #tab-home .grid.grid-cols-5>div{gap:7px!important;min-width:0}
+ #tab-home .grid.grid-cols-5>div>div{width:62px!important;height:62px!important;border-radius:50%!important;background:#2448e8!important;color:#fff!important;box-shadow:0 5px 12px #2448e825!important}
+ #tab-home .grid.grid-cols-5>div>div i{font-size:23px!important}
+ #tab-home .grid.grid-cols-5>div span{font-size:10px!important;font-weight:800!important;color:#27344b!important;line-height:1.25!important}
+ #tab-home>div:has(>h2){margin-top:2px}
+ #tab-home>div:has(>h2)>h2,#tab-home section[aria-label="Coming soon services"]>div:first-child h2{font-size:15px!important;letter-spacing:-.2px!important;text-transform:none!important;color:#202b3c!important;font-weight:800!important}
+ #tab-home>div:has(>h2)>.bg-white{border-radius:16px!important;padding:15px 10px!important;box-shadow:0 3px 14px #172c4a0a!important}
+ #tab-home>div:has(>h2)>.bg-white>div{gap:7px!important}
+ #tab-home>div:has(>h2) .w-12.h-12{width:43px!important;height:43px!important;border-radius:12px!important;background:#f5f7ff!important}
+ #tab-home>div:has(>h2) .w-12.h-12 i{font-size:19px!important;color:#344bd0!important}
+ #tab-home>div:has(>h2) span{font-size:10px!important;font-weight:700!important;color:#303b50!important}
+ .ps-coming-grid{border-radius:16px!important;box-shadow:0 3px 14px #172c4a0a!important}
+ .ps-service-tile{display:flex;align-items:center;flex-direction:column;gap:7px;min-width:0}
+ .ps-service-tile>span{width:43px;height:43px;border-radius:11px;background:#f5f7ff;color:#344bd0;display:grid;place-items:center;font-size:19px}
+ .ps-service-tile>b{font-size:10px;line-height:1.25;color:#303b50;font-weight:750}
+}
+@media(min-width:768px){
+ .dashboard-main>div.bg-blue-600:first-of-type{background:linear-gradient(135deg,#173ce8,#4168ef)!important}
+ .ps-service-spotlight{display:none!important}
+ .ps-service-tile{display:flex;align-items:center;flex-direction:column;gap:8px;padding:8px}
+ .ps-service-tile>span{width:48px;height:48px;border-radius:13px;background:#f1f5ff;color:#344bd0;display:grid;place-items:center;font-size:21px}
+ .ps-service-tile>b{font-size:12px;color:#303b50}
+}
+</style>
+
 </body>
 </html>
