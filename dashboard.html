@@ -1147,6 +1147,15 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: { storageKey: 'paysaathi.customer.auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
     });
+    const PAYSAATHI_LAST_APP_ROUTE_KEY = 'paysaathi.last-app-route.v1';
+    const isPwaLaunch = new URLSearchParams(window.location.search).get('source') === 'pwa';
+    let lastAppRoute = '';
+    try { lastAppRoute = localStorage.getItem(PAYSAATHI_LAST_APP_ROUTE_KEY) || ''; } catch (_) {}
+    // Android's installed-app manifest always opens dashboard.html. If the
+    // administrator was last using the app, restore the Admin Panel instead
+    // of briefly showing or replacing it with the customer dashboard.
+    const restoreAdminOnPwaLaunch = isPwaLaunch && lastAppRoute === 'admin.html';
+    if (restoreAdminOnPwaLaunch) window.location.replace('admin.html');
     function safeRpc(...args) { return Promise.resolve().then(() => supabase.rpc(...args)); }
     const formatINR = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(value) || 0);
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1506,6 +1515,7 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     // Customer dashboard is a separate role boundary. Admin users are sent to
     // the Admin Panel; unauthenticated/invalid sessions are sent to login.
     const accessReady = (async () => {
+      if (restoreAdminOnPwaLaunch) return false;
       try {
         // First restore the role-specific session from local storage. A temporary
         // network/auth verification error must not be mistaken for a missing login.
@@ -1586,6 +1596,9 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
         if (accountProfile.role !== 'customer') {
           throw new Error('This account does not have customer dashboard access.');
         }
+        // Save the authenticated page so Android PWA launches and display-mode
+        // changes restore the last workspace instead of always opening dashboard.
+        try { localStorage.setItem(PAYSAATHI_LAST_APP_ROUTE_KEY, 'dashboard.html'); } catch (_) {}
         // Record authenticated customer activity only after role verification.
         await startStaffSession(userData.user.id);
         await loadPaySaathiWallet().catch(error => console.warn('Wallet data unavailable:', error.message));
