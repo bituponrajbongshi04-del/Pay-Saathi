@@ -1677,6 +1677,8 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     });
 
     async function signOutPaySaathi() {
+      // Only an explicit user action is allowed to force a local sign-out.
+      window.__paysaathiLoggingOut = true;
       const button = document.getElementById('dashboard-logout');
       if (button) { button.disabled = true; button.textContent = 'Signing out…'; }
       try {
@@ -1696,8 +1698,29 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     }
     document.getElementById('dashboard-logout')?.addEventListener('click', signOutPaySaathi);
 
+    // Chrome Android can reload a tab while switching desktop/mobile site mode.
+    // Do not treat a transient auth event as a real logout until persisted storage
+    // has been checked repeatedly. Network/storage errors keep the current page.
     supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') window.location.replace('login.html');
+      if (event !== 'SIGNED_OUT' || window.__paysaathiLoggingOut) return;
+      window.setTimeout(async () => {
+        if (window.__paysaathiLoggingOut) return;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            const { data, error } = await supabase.auth.getSession();
+            if (error) {
+              console.warn('Customer sign-out event could not be verified:', error.message);
+              return;
+            }
+            if (data?.session) return;
+          } catch (error) {
+            console.warn('Customer session re-check failed; keeping the current page:', error);
+            return;
+          }
+          if (attempt < 4) await new Promise(resolve => setTimeout(resolve, 400));
+        }
+        if (!window.__paysaathiLoggingOut) window.location.replace('login.html?reason=session-ended');
+      }, 1200);
     });
 
     const profileFields = {
