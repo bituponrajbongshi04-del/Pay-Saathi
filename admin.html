@@ -222,10 +222,23 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 </section>
 <section class="section" id="section-staff">
   <div class="page-head"><div><h2>Staff & Payroll</h2><p>Review staff directory, attendance and payroll records.</p></div><button class="btn" id="staffRefresh">↻ Refresh staff</button></div>
-  <div class="notice" id="staffNotice" role="status" aria-live="polite"></div>
+  <div class="notice" id="staffNotice" role="status" aria-live="polite"></div><div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Agent work plan & salary settings</h3><p>Full-time: fixed monthly salary and 9-hour daily target. Part-time: hourly rate and weekly payout; agent can adjust their weekly hours target within 1–40.</p></div>
+<div class="settings-grid">
+ <div class="setting"><label>Staff Auth UID</label><input id="staffUserId" placeholder="Paste staff user UUID"><button class="btn" id="staffLookup" type="button" style="margin-top:8px">Find staff</button><div id="staffFetched" class="muted" style="margin-top:8px">No staff selected.</div>
+ <label style="margin-top:12px">Work type</label><select id="staffWorkType"><option value="full_time">Full-time · Monthly</option><option value="part_time">Part-time · Weekly</option></select></div>
+ <div class="setting"><label>Full-time monthly salary (₹)</label><input id="staffSalary" type="number" min="0" step="0.01" value="0">
+ <label style="margin-top:10px">Part-time hourly rate (₹)</label><input id="staffHourlyRate" type="number" min="0" step="0.01" value="0">
+ <label style="margin-top:10px">Part-time default weekly target (hours)</label><input id="staffWeeklyTarget" type="number" min="1" max="40" step="1" value="20">
+ <label style="margin-top:10px">Full-time daily target (hours)</label><input id="staffDailyTarget" type="number" min="1" max="12" step="0.5" value="9">
+ <button class="btn primary" id="staffSave" type="button" style="margin-top:12px">Save work plan & salary</button></div>
+</div></div>
+<div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Generate part-time weekly payroll</h3><p>Preview tracked active hours, add any approved bonus/deduction, then publish the payslip.</p></div>
+<div class="settings-grid"><div class="setting"><label>Staff Auth UID</label><input id="weeklyPayUserId" placeholder="Part-time staff UID"><label style="margin-top:10px">Week starting (Monday)</label><input id="weeklyPayWeek" type="date"></div>
+<div class="setting"><label>Bonus (₹)</label><input id="weeklyPayBonus" type="number" min="0" step="0.01" value="0"><label style="margin-top:10px">Deduction (₹)</label><input id="weeklyPayDeduction" type="number" min="0" step="0.01" value="0"><label style="margin-top:10px">Payment status</label><select id="weeklyPayStatus"><option value="pending">Pending</option><option value="paid">Paid</option></select><label style="margin-top:10px">Payment reference</label><input id="weeklyPayReference" placeholder="UPI / bank reference"></div></div>
+<div class="toolbar" style="margin-top:12px"><button class="btn" id="weeklyPayPreview" type="button">Preview weekly salary</button><button class="btn primary" id="weeklyPaySave" type="button">Generate weekly payslip</button></div><div id="weeklyPayPreviewResult" class="muted" style="margin-top:10px">Enter UID and week to preview.</div></div>
   <div class="panel"><div class="panel-head"><h3>Staff directory</h3></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="staffBody"><tr><td colspan="4" class="empty">Load staff records.</td></tr></tbody></table></div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Attendance</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Staff UID</th><th>Status</th><th>Note</th></tr></thead><tbody id="attendanceBody"><tr><td colspan="4" class="empty">Load attendance records.</td></tr></tbody></table></div></div>
-  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Payroll records</h3></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Staff UID</th><th>Login days</th><th>Payable days</th><th>Active hours</th><th>Gross</th><th>Net</th><th>Status</th><th>Reference</th></tr></thead><tbody id="payrollBody"><tr><td colspan="9" class="empty">Load payroll records.</td></tr></tbody></table></div></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Part-time weekly payslips</h3></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Staff UID</th><th>Hours</th><th>Rate</th><th>Gross</th><th>Net</th><th>Status</th><th>Reference</th></tr></thead><tbody id="weeklyPayrollBody"><tr><td colspan="8" class="empty">Load weekly payroll records.</td></tr></tbody></table></div></div><div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Payroll records</h3></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Staff UID</th><th>Login days</th><th>Payable days</th><th>Active hours</th><th>Gross</th><th>Net</th><th>Status</th><th>Reference</th></tr></thead><tbody id="payrollBody"><tr><td colspan="9" class="empty">Load payroll records.</td></tr></tbody></table></div></div>
 </section>
 <section class="section" id="section-audit">
   <div class="page-head"><div><h2>Activity & Security</h2><p>Recent support-agent actions recorded inside PaySaathi.</p></div><button class="btn" id="auditRefresh">↻ Refresh activity</button></div>
@@ -829,6 +842,10 @@ async function lookupStaff(){
  $('attUserId').value=uid;$('payUserId').value=uid;
  const {data:dir,error:de}=await supabase.from('ps_staff_directory').select('user_id').eq('user_id',uid).maybeSingle();if(de)throw de;
  if(!dir){const {error:ie}=await supabase.from('ps_staff_directory').insert({user_id:uid,full_name:data.full_name||data.email,email:data.email,phone:data.phone||null,role:data.role||'support',status:data.status||'active'});if(ie)throw ie;}
+ const {data:comp,error:ce}=await supabase.from('ps_staff_compensation').select('monthly_salary,work_type,hourly_rate,weekly_hours_target,daily_target_hours').eq('staff_user_id',uid).maybeSingle();
+ if(ce)throw ce;
+ if(comp){$('staffSalary').value=comp.monthly_salary??0;$('staffWorkType').value=comp.work_type||'full_time';$('staffHourlyRate').value=comp.hourly_rate??0;$('staffWeeklyTarget').value=comp.weekly_hours_target??20;$('staffDailyTarget').value=comp.daily_target_hours??9;}
+ else{$('staffSalary').value=0;$('staffWorkType').value='full_time';$('staffHourlyRate').value=0;$('staffWeeklyTarget').value=20;$('staffDailyTarget').value=9;}
  notify('Staff details fetched.','ok','staffNotice');await loadStaff();
 }
 async function loadStaff(){
@@ -839,12 +856,16 @@ async function loadStaff(){
  try{const {data:pay,error:pe}=await supabase.from('ps_staff_payroll').select('staff_user_id,pay_month,login_days,payable_days,active_hours,gross_amount,net_amount,payment_status,payment_reference').order('pay_month',{ascending:false}).limit(100);if(pe)throw pe;
  $('payrollBody').innerHTML=(pay||[]).map(x=>`<tr><td>${esc(x.pay_month)}</td><td>${esc(x.staff_user_id)}</td><td>${esc(x.login_days)}</td><td>${esc(x.payable_days)}</td><td>${esc(x.active_hours)}</td><td>${money(x.gross_amount)}</td><td>${money(x.net_amount)}</td><td>${esc(x.payment_status)}</td><td>${esc(x.payment_reference||'—')}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">No payroll records.</td></tr>';
  }catch(e){$('payrollBody').innerHTML='<tr><td colspan="8" class="empty">Payroll is Owner-only or migration is not installed.</td></tr>';}
+ try{const {data:weekly,error:we}=await supabase.from('ps_staff_weekly_payroll').select('staff_user_id,week_start,week_end,active_hours,hourly_rate,gross_amount,net_amount,payment_status,payment_reference').order('week_start',{ascending:false}).limit(100);if(we)throw we;
+ $('weeklyPayrollBody').innerHTML=(weekly||[]).map(x=>'<tr><td>'+esc(x.week_start)+' – '+esc(x.week_end)+'</td><td>'+esc(x.staff_user_id)+'</td><td>'+esc(x.active_hours)+'</td><td>'+money(x.hourly_rate)+'</td><td>'+money(x.gross_amount)+'</td><td>'+money(x.net_amount)+'</td><td>'+esc(x.payment_status)+'</td><td>'+esc(x.payment_reference||'—')+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">No weekly payslips.</td></tr>';
+ }catch(e){$('weeklyPayrollBody').innerHTML='<tr><td colspan="8" class="empty">Weekly payroll is Owner-only or not available.</td></tr>';}
 }
 async function saveStaff(){
  const uid=$('staffUserId').value.trim();if(!selectedStaff||selectedStaff.user_id!==uid)await lookupStaff();
- const salary=Number($('staffSalary').value);if(!Number.isFinite(salary)||salary<0)throw new Error('Enter a valid monthly salary.');
- const {error}=await supabase.from('ps_staff_compensation').upsert({staff_user_id:uid,monthly_salary:salary,updated_by:currentUser.id},{onConflict:'staff_user_id'});if(error)throw error;
- notify('Staff record and Owner-only salary rate saved.','ok','staffNotice');
+ const salary=Number($('staffSalary').value),hourly=Number($('staffHourlyRate').value),weekly=Number($('staffWeeklyTarget').value),daily=Number($('staffDailyTarget').value),workType=$('staffWorkType').value;
+ if([salary,hourly,weekly,daily].some(n=>!Number.isFinite(n))||salary<0||hourly<0||weekly<1||weekly>40||daily<1||daily>12)throw new Error('Check salary, hourly rate and working-hour limits.');
+ const {error}=await supabase.from('ps_staff_compensation').upsert({staff_user_id:uid,monthly_salary:salary,hourly_rate:hourly,weekly_hours_target:weekly,daily_target_hours:daily,work_type:workType,updated_by:currentUser.id},{onConflict:'staff_user_id'});if(error)throw error;
+ notify('Work type and salary settings saved.','ok','staffNotice');await loadStaff();
 }
 async function saveAttendance(){
  const staff_user_id=$('attUserId').value.trim(),attendance_date=$('attDate').value;if(!staff_user_id||!attendance_date)throw new Error('Staff UID and date are required.');
@@ -862,12 +883,27 @@ async function savePayroll(){
  const status=$('payStatus').value;const row={staff_user_id:p.staff_user_id,pay_month:p.pay_month,monthly_salary:p.monthly_salary,login_days:p.login_days,payable_days:p.payable_days,active_hours:p.active_hours,gross_amount:p.gross_amount,bonus,deductions,advance_recovery,net_amount,payment_status:status,payment_reference:$('payReference').value.trim()||null,paid_at:status==='paid'?new Date().toISOString():null,paid_by:status==='paid'?currentUser.id:null};
  const {error}=await supabase.from('ps_staff_payroll').upsert(row,{onConflict:'staff_user_id,pay_month'});if(error)throw error;notify('Salary generated and saved.','ok','staffNotice');await loadStaff();
 }
+let lastWeeklyPayrollPreview=null;
+async function previewWeeklyPayroll(){
+ const uid=$('weeklyPayUserId').value.trim(),week=$('weeklyPayWeek').value;if(!uid||!week)throw new Error('Staff UID and week start are required.');
+ const {data,error}=await supabase.rpc('paysaathi_staff_weekly_payroll_preview',{p_user_id:uid,p_week_start:week});if(error)throw error;lastWeeklyPayrollPreview=data;
+ $('weeklyPayPreviewResult').textContent=data.active_hours+' active hours × '+money(data.hourly_rate)+' = '+money(data.gross_amount)+' gross · '+data.week_start+' to '+data.week_end;
+}
+async function saveWeeklyPayroll(){
+ if(!lastWeeklyPayrollPreview||lastWeeklyPayrollPreview.staff_user_id!==$('weeklyPayUserId').value.trim())await previewWeeklyPayroll();
+ const p=lastWeeklyPayrollPreview,bonus=Number($('weeklyPayBonus').value||0),deductions=Number($('weeklyPayDeduction').value||0),net=Number(p.gross_amount)+bonus-deductions,status=$('weeklyPayStatus').value;
+ if(!Number.isFinite(bonus)||!Number.isFinite(deductions)||bonus<0||deductions<0||net<0)throw new Error('Invalid bonus or deduction.');
+ const row={staff_user_id:p.staff_user_id,week_start:p.week_start,week_end:p.week_end,active_hours:p.active_hours,hourly_rate:p.hourly_rate,gross_amount:p.gross_amount,bonus,deductions,net_amount:net,payment_status:status,payment_reference:$('weeklyPayReference').value.trim()||null,paid_at:status==='paid'?new Date().toISOString():null,paid_by:status==='paid'?currentUser.id:null,tenant_id:p.tenant_id};
+ const {error}=await supabase.from('ps_staff_weekly_payroll').upsert(row,{onConflict:'staff_user_id,week_start'});if(error)throw error;
+ notify('Weekly payslip generated.','ok','staffNotice');await loadStaff();
+}
 async function loadAudit(){
  const {data,error}=await supabase.from('ps_agent_activity').select('id,agent_id,action,ticket_id,details,created_at').order('created_at',{ascending:false}).limit(100);
  if(error)throw error;
  $('auditBody').innerHTML=(data||[]).map(x=>`<tr><td>${dateTime(x.created_at)}</td><td>${esc(x.agent_id)}</td><td>${esc(x.action)}</td><td>${esc(x.ticket_id||'—')}</td><td>${esc(JSON.stringify(x.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No recorded activity.</td></tr>';
 }
-$('staffLookup')?.addEventListener('click',()=>lookupStaff().catch(e=>notify(e.message,'error','staffNotice')));
+$('staffLookup')?.addEventListener('click',()=>lookupStaff().catch(e=>notify(e.message,'error','staffNotice')));$('weeklyPayPreview')?.addEventListener('click',()=>previewWeeklyPayroll().catch(e=>notify(e.message,'error','staffNotice')));
+$('weeklyPaySave')?.addEventListener('click',()=>saveWeeklyPayroll().catch(e=>notify(e.message,'error','staffNotice')));
 $('payPreview')?.addEventListener('click',()=>previewPayroll().catch(e=>notify(e.message,'error','staffNotice')));
 $('staffSave')?.addEventListener('click',()=>saveStaff().catch(e=>notify(e.message,'error','staffNotice')));
 $('attendanceSave')?.addEventListener('click',()=>saveAttendance().catch(e=>notify(e.message,'error','staffNotice')));
