@@ -111,6 +111,12 @@ Deno.serve(async (req: Request) => {
       intro: `Your request is now assigned to <strong>${esc(assigned.name)}</strong>. You can continue the conversation from My Support Requests.`,
       preview: `Ticket: ${String(ticket.subject ?? "Support request")} · ID: ${ticket.id}`,
     });
+    if (assigned.email && assigned.email !== customer.email) recipients.push({
+      email: assigned.email, name: assigned.name, subject: "A PaySaathi support ticket has been assigned to you",
+      heading: "A ticket has been assigned to you",
+      intro: `You are now responsible for replying to this customer support request.`,
+      preview: `Ticket: ${String(ticket.subject ?? "Support request")} · Customer: ${customer.name || "Customer"} · ID: ${ticket.id}`,
+    });
   }
 
   if (event === "reply") {
