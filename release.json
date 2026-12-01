@@ -1,11 +1,11 @@
 {
-  "version": "1.5.1",
+  "version": "1.5.5",
   "title": "PaySaathi 1.5.1 — stable Admin session recovery",
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "notes": [
-    "Admin workspace no longer auto-redirects to Login when browser session restoration is temporarily unavailable.",
-    "Transient Supabase SIGNED_OUT events no longer force an automatic Admin Login navigation.",
-    "Saved Admin session data is preserved; explicit Logout remains the way to sign out."
+    "Admin and customer sign-in now opens the correct login form when users explicitly switch portals.",
+    "Role-specific sessions persist across refreshes and browser tabs using separate storage keys.",
+    "Existing same-tab sessions are migrated to persistent storage where available; explicit Logout still clears the selected portal session."
   ],
   "minimumVersion": "1.1.0"
 }
