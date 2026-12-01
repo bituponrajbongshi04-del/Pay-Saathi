@@ -320,6 +320,12 @@ async function loadPublicContacts(){
  }catch(e){console.warn('Public support contact settings unavailable:',e.message);}
 }
 function formatDate(v){return v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';}
+async function sendTicketEmail(payload){
+ const {data,error}=await supabase.functions.invoke('paysaathi-ticket-notify',{body:payload});
+ if(error)throw error;
+ if(data?.success===false)throw new Error('Email provider could not deliver the notification.');
+ return data;
+}
 function renderCustomerTickets(){
  const box=$('customerTicketList');
  if(!ticketRows.length){box.innerHTML='<div class="empty-support">You have not raised a support request yet. Whenever you need us, we are just a message away.</div>';return;}
@@ -329,11 +335,11 @@ function renderCustomerTickets(){
   const closed=String(t.status||'').toLowerCase()==='closed';
   const thread=(ticketMessagesByTicket.get(t.id)||[]).map(m=>{
    const isCustomer=m.sender_id===currentUser.id;
-   const senderName=isCustomer?'You':'PaySaathi Support';
+   const senderName=isCustomer?'You':(t.assigned_agent_name||'PaySaathi Support');
    return `<div class="customer-message ${isCustomer?'mine':''}"><b>${esc(senderName)}</b><p>${esc(m.message)}</p><time>${formatDate(m.created_at)}</time></div>`;
   }).join('')||'<div class="empty-support">No messages in the last 24 hours. Start a new ticket if you need further assistance.</div>';
 
-  return `<article class="customer-ticket"><div class="customer-ticket-top"><div><strong>${esc(t.subject||'Support request')}</strong><div class="customer-ticket-meta">Ticket ID: ${esc(t.id)} · Created ${formatDate(t.created_at)}</div></div><span class="customer-ticket-status ${closed?'closed':''}">${esc(t.status||'open')}</span></div><div class="customer-message mine" style="margin-top:12px"><b>You</b><p>${esc(t.message||'Original request message expired after 24 hours.')}</p></div><div class="customer-thread">${thread}</div>${closed?'<div class="customer-ticket-meta">This ticket is closed. Create a new ticket if you need further assistance.</div>':`<form class="customer-reply" data-reply-form="${esc(t.id)}"><input name="reply" maxlength="2000" required placeholder="Write a reply to the support team…"><button type="submit">Send reply</button></form>`}</article>`;
+  return `<article class="customer-ticket"><div class="customer-ticket-top"><div><strong>${esc(t.subject||'Support request')}</strong><div class="customer-ticket-meta">Ticket ID: ${esc(t.id)} · Created ${formatDate(t.created_at)}</div>${t.assigned_agent_name?`<div class="customer-ticket-meta" style="margin-top:5px">Assigned agent: <strong>${esc(t.assigned_agent_name)}</strong></div>`:""}</div><span class="customer-ticket-status ${closed?'closed':''}">${esc(t.status||'open')}</span></div><div class="customer-message mine" style="margin-top:12px"><b>You</b><p>${esc(t.message||'Original request message expired after 24 hours.')}</p></div><div class="customer-thread">${thread}</div>${closed?'<div class="customer-ticket-meta">This ticket is closed. Create a new ticket if you need further assistance.</div>':`<form class="customer-reply" data-reply-form="${esc(t.id)}"><input name="reply" maxlength="2000" required placeholder="Write a reply to the support team…"><button type="submit">Send reply</button></form>`}</article>`;
  }).join('');
  const viewAll=ticketRows.length>1?`<div class="ticket-view-all"><button type="button" id="toggleAllTickets">${showAllTickets?'Show latest ticket':'View all '+(ticketRows.length-1)+' more tickets'}</button></div>`:'';
  box.innerHTML=cards+viewAll;
@@ -341,7 +347,7 @@ function renderCustomerTickets(){
  box.querySelectorAll('[data-reply-form]').forEach(form=>form.addEventListener('submit',async e=>{
   e.preventDefault();const input=form.querySelector('input[name="reply"]'),button=form.querySelector('button'),message=input.value.trim();if(!message)return;
   button.disabled=true;button.textContent='Sending…';
-  try{const {error}=await supabase.from('ps_ticket_messages').insert({ticket_id:form.dataset.replyForm,sender_id:currentUser.id,message});if(error)throw error;await loadTickets();}
+  try{const {data:sent,error}=await supabase.from('ps_ticket_messages').insert({ticket_id:form.dataset.replyForm,sender_id:currentUser.id,message}).select('id').single();if(error)throw error;try{await sendTicketEmail({event:'reply',ticket_id:form.dataset.replyForm,message_id:sent.id});}catch(emailError){console.warn('Reply email notification failed:',emailError.message);setFeedback('Your reply was sent, but the email notification could not be delivered.',true);}await loadTickets();}
   catch(err){button.disabled=false;button.textContent='Send reply';alert('Your reply could not be sent: '+err.message);}
  }));
 }
@@ -350,9 +356,10 @@ async function loadTickets(){
  if(!currentUser){box.innerHTML='<div class="empty-support">Please sign in to view your support requests.</div>';return;}
  box.innerHTML='<div class="empty-support">Loading your requests…</div>';
  try{
-  const {data,error}=await supabase.from('ps_tickets').select('id,subject,message,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
+  const {data,error}=await supabase.from('ps_tickets').select('id,subject,message,status,created_at,assigned_agent').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
   if(error)throw error;
   ticketRows=data||[];
+  if(ticketRows.length){const {data:assignedNames,error:nameError}=await supabase.rpc('paysaathi_my_ticket_agent_names');if(nameError)console.warn('Assigned agent names are temporarily unavailable:',nameError.message);const nameMap=new Map((assignedNames||[]).map(x=>[x.ticket_id,x.agent_name]));ticketRows=ticketRows.map(t=>({...t,assigned_agent_name:nameMap.get(t.id)||null}));}
   if(!ticketRows.length){ticketMessagesByTicket.clear();renderCustomerTickets();return;}
   const ids=ticketRows.map(t=>t.id);
   const since=new Date(Date.now()-24*60*60*1000).toISOString();
@@ -386,9 +393,9 @@ $('supportTicketForm').addEventListener('submit',async e=>{
  const message=`Category: ${category}${reference?'\nTransaction / Payment Reference: '+reference:''}\n\nYour message:\n${description}`;
  button.disabled=true;button.textContent='Sending…';setFeedback('Sending your request to the Support Desk…');
  try{
-  const {error}=await supabase.from('ps_tickets').insert({user_id:currentUser.id,subject,message});
+  const {data:created,error}=await supabase.from('ps_tickets').insert({user_id:currentUser.id,subject,message}).select('id').single();
   if(error)throw error;
-  $('supportTicketForm').reset();showAllTickets=false;setFeedback('Your support ticket has been submitted. You can track it under My Support Requests.');
+  $('supportTicketForm').reset();showAllTickets=false;let confirmation='Your support ticket has been submitted. You can track it under My Support Requests.';try{await sendTicketEmail({event:'ticket_created',ticket_id:created.id});}catch(emailError){console.warn('Ticket confirmation email failed:',emailError.message);confirmation+=' Your ticket is saved, but the email confirmation could not be delivered.';}setFeedback(confirmation);
   await loadTickets();$('my-requests').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){setFeedback('Ticket submission failed: '+err.message,true);}
  finally{button.disabled=false;button.innerHTML='Send to Support <span>→</span>';}
