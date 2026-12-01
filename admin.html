@@ -842,7 +842,7 @@ async function lookupStaff(){
  const uid=$('staffUserId').value.trim();if(!uid)throw new Error('Enter staff Auth UID.');
  const {data,error}=await supabase.rpc('ps_staff_lookup',{p_user_id:uid});if(error)throw error;selectedStaff=data;
  $('staffFetched').innerHTML=`<b>${esc(data.full_name||'Name not set')}</b><br>${esc(data.email||'')}<br>${esc(data.phone||'')}<br>Role: ${esc(data.role||'')} · Status: ${esc(data.status||'')}`;
- $('attUserId').value=uid;$('payUserId').value=uid;
+ $('attUserId').value=uid;$('payUserId').value=uid;if($('weeklyPayUserId'))$('weeklyPayUserId').value=uid;
  const {data:dir,error:de}=await supabase.from('ps_staff_directory').select('user_id').eq('user_id',uid).maybeSingle();if(de)throw de;
  if(!dir){const {error:ie}=await supabase.from('ps_staff_directory').insert({user_id:uid,full_name:data.full_name||data.email,email:data.email,phone:data.phone||null,role:data.role||'support',status:data.status||'active'});if(ie)throw ie;}
  const {data:comp,error:ce}=await supabase.from('ps_staff_compensation').select('monthly_salary,work_type,hourly_rate,weekly_hours_target,daily_target_hours').eq('staff_user_id',uid).maybeSingle();
