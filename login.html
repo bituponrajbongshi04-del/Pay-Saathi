@@ -166,7 +166,7 @@ if (requestedRole === 'admin') {
 }
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { storageKey: authStorageKey, storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
 // The verified session is already saved by this shared client. Confirm it is
@@ -477,61 +477,19 @@ resendButton.addEventListener('click', async () => {
   }
 });
 
-// One-time compatibility migration: older PaySaathi builds stored every role
-// under paysaathi.auth.v1. Copy that session only after Supabase confirms its
-// protected role matches this login destination. Keep the old key untouched.
-async function migrateLegacySessionForRequestedRole() {
-  const { data: active } = await supabase.auth.getSession();
-  if (active?.session) return null;
-  const legacy = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { storageKey: 'paysaathi.auth.v1', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false }
-  });
-  const { data: legacyData, error: legacyError } = await legacy.auth.getSession();
-  if (legacyError || !legacyData?.session) return null;
-  const { data: userData, error: userError } = await legacy.auth.getUser();
-  if (userError || !userData?.user) return null;
-  const [{ data: isAdmin, error: adminError }, { data: profile, error: profileError }] = await Promise.all([
-    legacy.rpc('is_paysaathi_admin'),
-    legacy.from('ps_profiles').select('role,status').eq('id', userData.user.id).maybeSingle()
-  ]);
-  if (adminError || profileError || !profile || profile.status !== 'active') return null;
-  const matches = requestedRole === 'admin'
-    ? profile.role === 'admin' && isAdmin === true
-    : requestedRole === 'support'
-      ? profile.role === 'agent'
-      : profile.role === 'customer';
-  if (!matches) return null;
-  const { data, error } = await supabase.auth.setSession({
-    access_token: legacyData.session.access_token,
-    refresh_token: legacyData.session.refresh_token
-  });
-  if (error) throw error;
-  return data.session;
-}
-// Restore the role-specific session before showing a fresh login form.
-// This also protects Android Chrome users when switching Desktop site mode
-// causes a navigation to the Admin Login URL even though the saved session
-// remains valid. The server-side profile and admin RPC still decide access.
+// Restore only this tab's requested-role session. Sessions are stored in
+// sessionStorage, which is isolated per browser tab. Never import the retired
+// shared localStorage session: that caused cross-account and cross-role login.
 (async function restoreRequestedRoleSession() {
   try {
     const { data: activeSession, error: activeError } = await supabase.auth.getSession();
     if (activeError) throw activeError;
-    if (activeSession?.session) {
-      await routeAuthenticatedUser(activeSession.session);
-      return;
-    }
-    const legacySession = await migrateLegacySessionForRequestedRole();
-    if (legacySession) await routeAuthenticatedUser(legacySession);
+    if (activeSession?.session) await routeAuthenticatedUser(activeSession.session);
   } catch (error) {
-    console.warn('Saved role session could not be restored automatically:', error);
-    if (requestedRole === 'admin') {
-      showMessage('Your saved administrator login has not been deleted. PaySaathi could not verify it automatically right now. Check your connection and retry; you may sign in if needed.');
-    }
+    console.warn('Saved role session could not be restored in this tab:', error);
+    if (requestedRole === 'admin') showMessage('Could not verify this tab’s administrator session. Please sign in again.');
   } finally {
-    // Reveal the login form only when no verified Admin redirect is underway.
-    if (!savedRoleRedirectStarted) {
-      document.documentElement.classList.remove('admin-session-checking');
-    }
+    if (!savedRoleRedirectStarted) document.documentElement.classList.remove('admin-session-checking');
   }
 })();
 
