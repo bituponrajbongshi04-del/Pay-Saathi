@@ -176,7 +176,9 @@ if (requestedRole === 'admin') {
 } else if (requestedRole === 'support') {
   loginHeading.textContent = 'Support team login';
   document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi support account.';
-  roleLoginLink.innerHTML = 'Administrator? <a href="admin-login.html?force=1">Admin Login</a>';
+  roleLoginLink.innerHTML = 'Administrator? <a href="admin-login.html?force=1">Admin Login</a> · Customer? <a href="login.html?force=1">Customer Login</a>';
+} else {
+  roleLoginLink.innerHTML = 'PaySaathi agent? <a href="login.html?next=support&force=1">Agent Login</a> · Administrator? <a href="admin-login.html?force=1">Admin Login</a>';
 }
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
