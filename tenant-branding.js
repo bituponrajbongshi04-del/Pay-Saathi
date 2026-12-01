@@ -90,6 +90,7 @@
       const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
         auth: {
           storageKey: roleStorageKey,
+          storage: window.sessionStorage,
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: false
