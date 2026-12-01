@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const URL='https://hhqcycwfvxoxjizlbivv.supabase.co',KEY='sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
-const db=createClient(URL,KEY,{auth:{storageKey:'paysaathi.auth.v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=createClient(URL,KEY,{auth:{storageKey:'paysaathi.customer.auth',storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let user=null,profile=null,docs=[];
 function msg(t,type='error'){const e=$('message');e.textContent=t;e.className='message show '+type}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
