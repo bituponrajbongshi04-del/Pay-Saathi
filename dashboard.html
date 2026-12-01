@@ -1159,8 +1159,9 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
 
     const SUPABASE_URL = 'https://hhqcycwfvxoxjizlbivv.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
+    try { if (!localStorage.getItem('paysaathi.customer.auth')) { const legacy = sessionStorage.getItem('paysaathi.customer.auth'); if (legacy) localStorage.setItem('paysaathi.customer.auth', legacy); } } catch (_) {}
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { storageKey: 'paysaathi.customer.auth', storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      auth: { storageKey: 'paysaathi.customer.auth', storage: window.localStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
     });
     const PAYSAATHI_LAST_APP_ROUTE_KEY = 'paysaathi.last-app-route.v1';
     const isPwaLaunch = new URLSearchParams(window.location.search).get('source') === 'pwa';
@@ -1532,7 +1533,7 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     const accessReady = (async () => {
       if (restoreAdminOnPwaLaunch) return false;
       try {
-        // First restore the role-specific session from local storage. A temporary
+        // First restore the role-specific persistent session. A temporary
         // network/auth verification error must not be mistaken for a missing login.
         let localSessionData = null;
         let localSessionError = null;
