@@ -294,7 +294,8 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+try { if (!localStorage.getItem('paysaathi.admin.auth')) { const legacy = localStorage.getItem('paysaathi.admin.auth'); if (legacy) localStorage.setItem('paysaathi.admin.auth', legacy); } } catch (_) {}
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 // Store only non-sensitive lifecycle/auth diagnostics. Never store tokens, email or user IDs.
 const SESSION_DIAG_KEY='paysaathi.session-diagnostics.v1';
 function authDiag(event,details={}){try{
@@ -332,7 +333,7 @@ function showAdminSignInRecovery(){
   $('adminStatus').textContent='Sign-in needs attention';
   $('projectState').textContent='Admin workspace kept open · saved login was not cleared';
   const content=document.querySelector('.content');
-  if(content)content.innerHTML='<div class="panel" style="max-width:680px;margin:50px auto;text-align:center;padding:35px"><div style="font-size:2rem">🔐</div><h2>Admin session needs verification</h2><p class="muted">PaySaathi could not confirm the saved administrator session at this moment. Your saved browser login has not been deleted. Check your connection, then retry sign-in only if needed.</p><a class="btn primary" href="login.html?next=admin.html">Open Admin Login</a> <button class="btn" id="retryAdminSession">Retry session check</button></div>';
+  if(content)content.innerHTML='<div class="panel" style="max-width:680px;margin:50px auto;text-align:center;padding:35px"><div style="font-size:2rem">🔐</div><h2>Admin session needs verification</h2><p class="muted">PaySaathi could not confirm the saved administrator session at this moment. Your saved browser login has not been deleted. Check your connection, then retry sign-in only if needed.</p><a class="btn primary" href="login.html?next=admin.html&force=1">Open Admin Login</a> <button class="btn" id="retryAdminSession">Retry session check</button></div>';
   document.getElementById('retryAdminSession')?.addEventListener('click',()=>location.reload());
   return false;
 }
