@@ -156,17 +156,7 @@ begin
  return jsonb_build_object('staff_user_id',p_user_id,'week_start',v_week,'week_end',v_end,'active_hours',v_hours,'hourly_rate',v_rate,'gross_amount',round(v_hours*v_rate,2),'tenant_id',v_tenant);
 end $$;
 
-create or replace function public.paysaathi_staff_weekly_payroll_preview(p_user_id uuid,p_week_start date)
-returns jsonb language plpgsql stable security definer set search_path=public,auth,pg_temp as $$
-declare v_hours numeric; v_rate numeric; v_type text; v_week date; v_end date; v_tenant uuid;
-begin
- if not (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner()) then raise exception 'Payroll owner permission required'; end if;
- v_week=date_trunc('week',p_week_start::timestamp)::date; v_end=v_week+6;
- select work_type,hourly_rate,tenant_id into v_type,v_rate,v_tenant from public.ps_staff_compensation where staff_user_id=p_user_id;
- if not found or v_type<>'part_time' then raise exception 'Weekly payroll is only for configured part-time staff'; end if;
- select round(coalesce(sum(active_seconds),0)/3600.0,2) into v_hours from public.ps_staff_work_sessions where staff_user_id=p_user_id and started_at>=v_week and started_at<v_week+7;
- return jsonb_build_object('staff_user_id',p_user_id,'week_start',v_week,'week_end',v_end,'active_hours',v_hours,'hourly_rate',v_rate,'gross_amount',round(v_hours*v_rate,2),'tenant_id',v_tenant);
-end $$;
+
 
 drop policy if exists tenant_isolation_guard on public.ps_staff_payroll;
 drop policy if exists ps_payroll_owner_manage on public.ps_staff_payroll;
