@@ -139,7 +139,7 @@ html.admin-session-checking .layout{visibility:hidden}
 </div>
 <div class="sep">NEW TO PAYSAATHI?</div>
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
-<p class="signup" id="roleLoginLink">Are you a PaySaathi administrator? <a href="admin-login.html">Admin Login</a></p>
+<p class="signup" id="roleLoginLink">Are you a PaySaathi administrator? <a href="admin-login.html?force=1">Admin Login</a></p>
 <div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
 </section></div></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
@@ -480,14 +480,14 @@ resendButton.addEventListener('click', async () => {
   }
 });
 
-// Restore this portal's role-specific persistent session unless the user
-// explicitly opened the login screen to switch/re-authenticate accounts.
+// Check for a saved portal session, but never auto-enter from a Login page.
+// Users must complete the visible login + OTP flow when switching portals.
 // Separate storage keys keep admin, support and customer sessions isolated.
 (async function restoreRequestedRoleSession() {
   try {
     const { data: activeSession, error: activeError } = await supabase.auth.getSession();
     if (activeError) throw activeError;
-    if (!forceLogin && activeSession?.session) await routeAuthenticatedUser(activeSession.session);
+    if (activeSession?.session) showMessage('A saved session exists for this portal. Enter your credentials to continue; this login page will not automatically open an account.', 'ok');
   } catch (error) {
     console.warn('Saved role session could not be restored in this tab:', error);
     if (requestedRole === 'admin') showMessage('Could not verify this tab’s administrator session. Please sign in again.');
