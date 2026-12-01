@@ -69,10 +69,17 @@ async function updatePresence(status){
   if(error)throw error;
  }catch(e){console.warn('Agent presence RPC failed:',e.message);}
 }
+function psSupportRandomUUID(){
+ if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();
+ if(!window.crypto||typeof window.crypto.getRandomValues!=='function')throw new Error('Secure random ID generation is unavailable. Open PaySaathi over HTTPS.');
+ const b=new Uint8Array(16);window.crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+ const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+ return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
 function startAgentMonitoring(){
  if(!agent)return;
  if(heartbeatTimer)clearInterval(heartbeatTimer);
- staffSessionId=crypto.randomUUID();
+ staffSessionId=psSupportRandomUUID();
  db.rpc('ps_staff_session_start',{p_session_id:staffSessionId,p_source:'support'}).then(({error})=>{if(error)console.warn('Staff session tracking unavailable:',error.message);});
  const pulse=()=>{
   updatePresence(document.visibilityState==='visible'?'online':'away');
@@ -133,9 +140,34 @@ window.setInterval(()=>{if(document.visibilityState==='visible'&&$('app')?.style
 $('workStartBtn').addEventListener('click',()=>beginWork().catch(e=>alert(e.message)));$('workEndBtn').addEventListener('click',()=>finishWork().catch(e=>alert(e.message)));$('workRefreshBtn').addEventListener('click',()=>loadWorkSummary().catch(e=>alert(e.message)));$('savePartTimeTarget').addEventListener('click',()=>saveWeeklyTarget().catch(e=>alert(e.message)));document.addEventListener('visibilitychange',()=>{if(workSummary?.open_shift){const active=document.visibilityState==='visible'&&(Date.now()-lastWorkActivity)<120000;db.rpc('paysaathi_staff_work_heartbeat',{p_is_active:active}).then(()=>loadWorkSummary()).catch(e=>console.warn(e.message));}});$('ticketSearch').addEventListener('input',renderTickets);$('activeTickets').addEventListener('click',()=>{ticketView='active';renderTickets();});$('closedTickets').addEventListener('click',()=>{ticketView='closed';renderTickets();});
 async function boot(){try{const ok=await verify();if(ok){$('app').style.display='block';startAgentMonitoring();await Promise.all([load(),loadRefundQueue(),loadWorkSummary()]);}else $('login').style.display='block';}catch(e){$('login').style.display='block';$('loginError').textContent=e.message;}}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginError').textContent=error.message;return;}await boot();});
-$('refresh').onclick=()=>Promise.all([load(),loadRefundQueue()]).catch(e=>alert(e.message));$('logout').onclick=async()=>{if(staffSessionId)await db.rpc('ps_staff_session_end',{p_session_id:staffSessionId}).catch(()=>{});if(workSummary?.open_shift)await db.rpc('paysaathi_staff_work_end').catch(()=>{});stopWorkHeartbeat();await updatePresence('offline');await recordAgentAction('agent_logout');if(heartbeatTimer)clearInterval(heartbeatTimer);const {error}=await db.auth.signOut({scope:'local'});if(error){$('loginError').textContent=error.message;return;}location.replace('login.html?next=support');};
-db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){$('app').style.display='none';$('login').style.display='block';$('loginError').textContent='Your support session has ended. Please sign in again.';}});
-const {data:{session}}=await db.auth.getSession();if(session){await boot();}else{location.replace('login.html?next=support');}
+$('refresh').onclick=()=>Promise.all([load(),loadRefundQueue()]).catch(e=>alert(e.message));$('logout').onclick=async()=>{supportExplicitLogout=true;if(staffSessionId)await db.rpc('ps_staff_session_end',{p_session_id:staffSessionId}).catch(()=>{});if(workSummary?.open_shift)await db.rpc('paysaathi_staff_work_end').catch(()=>{});stopWorkHeartbeat();await updatePresence('offline');await recordAgentAction('agent_logout');if(heartbeatTimer)clearInterval(heartbeatTimer);const {error}=await db.auth.signOut({scope:'local'});if(error){$('loginError').textContent=error.message;return;}location.replace('login.html?next=support');};
+let supportExplicitLogout=false;
+db.auth.onAuthStateChange((event)=>{
+ if(event!=='SIGNED_OUT'||supportExplicitLogout)return;
+ // Chrome Android may reload the page or briefly emit SIGNED_OUT while
+ // switching Desktop site mode. Verify persistent storage before changing UI.
+ setTimeout(async()=>{
+  if(supportExplicitLogout)return;
+  for(let attempt=0;attempt<6;attempt++){
+   try{
+    const {data,error}=await db.auth.getSession();
+    if(error){console.warn('Support session re-check unavailable; keeping current page:',error.message);return;}
+    if(data?.session)return;
+   }catch(err){console.warn('Support session re-check failed; keeping current page:',err);return;}
+   if(attempt<5)await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  if(!supportExplicitLogout){$('app').style.display='none';$('login').style.display='block';$('loginError').textContent='Your saved support session could not be found. Please sign in again.';}
+ },1200);
+});
+let initialSession=null,initialSessionError=null;
+for(let attempt=0;attempt<6;attempt++){
+ const restored=await db.auth.getSession();initialSession=restored.data?.session||null;initialSessionError=restored.error||null;
+ if(initialSession||initialSessionError)break;
+ if(attempt<5)await new Promise(resolve=>setTimeout(resolve,500));
+}
+if(initialSession){await boot();}
+else if(initialSessionError){$('login').style.display='block';$('loginError').textContent='Your saved login could not be checked because of a temporary connection issue. Refresh this page; do not sign in again yet.';}
+else{location.replace('login.html?next=support');}
 </script><script src="./tenant-branding.js" defer></script>
 <script src="./pwa.js" defer></script>
 </body></html>
