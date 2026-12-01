@@ -29,12 +29,10 @@ create unique index if not exists ps_staff_work_sessions_one_open_per_staff on p
 alter table public.ps_staff_work_sessions enable row level security;
 revoke all on public.ps_staff_work_sessions from anon,authenticated;
 grant select on public.ps_staff_work_sessions to authenticated;
+drop policy if exists ps_staff_work_sessions_tenant_guard on public.ps_staff_work_sessions;
 drop policy if exists ps_staff_work_sessions_read_own_or_payroll_owner on public.ps_staff_work_sessions;
 create policy ps_staff_work_sessions_read_own_or_payroll_owner on public.ps_staff_work_sessions for select to authenticated
-using (staff_user_id=auth.uid() or (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner()));
-drop policy if exists ps_staff_work_sessions_tenant_guard on public.ps_staff_work_sessions;
-create policy ps_staff_work_sessions_tenant_guard on public.ps_staff_work_sessions for all to authenticated
-using (tenant_id=public.ps_current_tenant_id()) with check (tenant_id=public.ps_current_tenant_id());
+using ((staff_user_id=auth.uid() or (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner())) and tenant_id=public.ps_current_tenant_id());
 
 create table if not exists public.ps_staff_weekly_payroll (
  id uuid primary key default gen_random_uuid(),
@@ -170,7 +168,21 @@ begin
  return jsonb_build_object('staff_user_id',p_user_id,'week_start',v_week,'week_end',v_end,'active_hours',v_hours,'hourly_rate',v_rate,'gross_amount',round(v_hours*v_rate,2),'tenant_id',v_tenant);
 end $$;
 
-create policy ps_staff_payroll_staff_read_own on public.ps_staff_payroll for select to authenticated using (staff_user_id=auth.uid());
+drop policy if exists tenant_isolation_guard on public.ps_staff_payroll;
+drop policy if exists ps_payroll_owner_manage on public.ps_staff_payroll;
+drop policy if exists ps_staff_payroll_owner_all on public.ps_staff_payroll;
+create policy ps_staff_payroll_owner_manage on public.ps_staff_payroll for all to authenticated
+using (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner() and tenant_id=public.ps_current_tenant_id())
+with check (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner() and tenant_id=public.ps_current_tenant_id());
+drop policy if exists ps_staff_payroll_staff_read_own on public.ps_staff_payroll;
+create policy ps_staff_payroll_staff_read_own on public.ps_staff_payroll for select to authenticated
+using (staff_user_id=auth.uid() and tenant_id=public.ps_current_tenant_id());
+
+drop policy if exists tenant_isolation_guard on public.ps_staff_compensation;
+drop policy if exists ps_staff_compensation_owner_all on public.ps_staff_compensation;
+create policy ps_staff_compensation_owner_all on public.ps_staff_compensation for all to authenticated
+using (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner() and tenant_id=public.ps_current_tenant_id())
+with check (coalesce(public.is_paysaathi_admin(),false) and public.ps_is_payroll_owner() and tenant_id=public.ps_current_tenant_id());
 
 revoke all on function public.paysaathi_staff_work_start() from public,anon;
 revoke all on function public.paysaathi_staff_work_heartbeat(boolean) from public,anon;
