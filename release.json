@@ -1,11 +1,11 @@
 {
-  "version": "1.5.5",
-  "title": "PaySaathi 1.5.5 — persistent, role-separated sign-in",
+  "version": "1.5.6",
+  "title": "PaySaathi 1.5.6 — login ID compatibility fix",
   "date": "2026-12-01",
   "notes": [
-    "Admin and customer sign-in now opens the correct login form when users explicitly switch portals.",
-    "Role-specific sessions persist across refreshes and browser tabs using separate storage keys.",
-    "Existing same-tab sessions are migrated to persistent storage where available; explicit Logout still clears the selected portal session."
+    "Login now creates temporary session IDs on browsers without crypto.randomUUID().",
+    "Dashboard staff-session tracking uses the same secure UUID fallback.",
+    "Existing role-separated login sessions are preserved."
   ],
   "minimumVersion": "1.1.0"
 }
