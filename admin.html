@@ -624,7 +624,7 @@ $('customerHistorySearch')?.addEventListener('click',searchCustomerHistory);
 $('customerUidSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchCustomerHistory();});
 $('agentActivityRefresh')?.addEventListener('click',loadAgentActivity);
 // Keep availability fresh while the admin support workspace is open.
-window.setInterval(()=>{const panel=$('section-support');if(panel?.classList.contains('active'))loadAgentActivity();},15000);
+window.setInterval(()=>{const panel=$('section-support');if(panel?.classList.contains('active')){loadAgentActivity();if(!panel.contains(document.activeElement))loadSupport().catch(e=>console.warn('Support ticket refresh failed:',e.message));}},20000);
 
 let supportBrandingConfig={};
 async function loadSupportBranding(){
