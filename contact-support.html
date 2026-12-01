@@ -402,6 +402,7 @@ $('supportTicketForm').addEventListener('submit',async e=>{
 });
 $('refreshMyTickets').addEventListener('click',loadTickets);
 init();
+window.setInterval(()=>{if(document.visibilityState==='visible'&&currentUser&&!document.activeElement?.matches('input[name="reply"]'))loadTickets();},15000);
 </script>
 
 <script src="./tenant-branding.js" defer></script>
