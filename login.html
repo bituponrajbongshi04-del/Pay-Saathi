@@ -144,6 +144,17 @@ html.admin-session-checking .layout{visibility:hidden}
 </section></div></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
 <script type="module">
+function psRandomUUID() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+  if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random ID generation is unavailable. Please open PaySaathi over HTTPS and update your browser.');
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0,8) + '-' + hex.slice(8,12) + '-' + hex.slice(12,16) + '-' + hex.slice(16,20) + '-' + hex.slice(20);
+}
+
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 const SUPABASE_URL = 'https://hhqcycwfvxoxjizlbivv.supabase.co';
@@ -351,7 +362,7 @@ async function requestPasswordOtp() {
   // Check the password in a temporary client; do not create the app session
   // until the user completes the email/SMS OTP challenge.
   const passwordCheck = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { storageKey: 'paysaathi.password-check.' + crypto.randomUUID(), persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    auth: { storageKey: 'paysaathi.password-check.' + psRandomUUID(), persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
   const credentials = loginMethod === 'phone'
     ? { phone: pendingPhone, password: lastPassword }
