@@ -1155,6 +1155,17 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
   </script>
 
   <script type="module">
+function psRandomUUID() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+  if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random ID generation is unavailable. Please open PaySaathi over HTTPS and update your browser.');
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0,8) + '-' + hex.slice(8,12) + '-' + hex.slice(12,16) + '-' + hex.slice(16,20) + '-' + hex.slice(20);
+}
+
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const SUPABASE_URL = 'https://hhqcycwfvxoxjizlbivv.supabase.co';
@@ -1299,7 +1310,7 @@ body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)!importa
     let staffSessionId = null, staffSessionTimer = null;
     async function startStaffSession(userId) {
       if (staffSessionId) return;
-      staffSessionId = crypto.randomUUID();
+      staffSessionId = psRandomUUID();
       const { error } = await supabase.rpc('ps_staff_session_start', { p_session_id: staffSessionId, p_source: 'dashboard' });
       if (error) { console.warn('Staff session tracking unavailable:', error.message); staffSessionId = null; return; }
       const pulse = () => { if (document.visibilityState === 'visible' && staffSessionId) safeRpc('ps_staff_session_heartbeat', { p_session_id: staffSessionId }).catch(e => console.warn('Session heartbeat failed:', e.message)); };
