@@ -71,6 +71,21 @@
     }
 
 
+  /* Mobile support layout: keep every field and action inside the viewport. */
+  @media(max-width:767px){
+    #tab-support{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+    #tab-support .ps-support-hero,#tab-support .ps-support-panel,
+    #tab-support .ps-support-form{width:100%;max-width:100%;min-width:0}
+    #tab-support .ps-support-form-grid{grid-template-columns:minmax(0,1fr)}
+    #tab-support .ps-support-form label.full{grid-column:auto}
+    #tab-support .ps-support-form-foot{flex-wrap:wrap;align-items:stretch}
+    #tab-support .ps-support-form-foot>span{flex:1 1 100%;overflow-wrap:anywhere}
+    #tab-support #ticket-submit{width:100%;justify-content:center}
+    #tab-support .ps-support-heading{flex-wrap:wrap}
+    #tab-support .ps-support-agent-grid{grid-template-columns:minmax(0,1fr)}
+    #tab-support input,#tab-support select,#tab-support textarea{max-width:100%;min-width:0}
+  }
+
   /* Customer Support Desk — integrated from the official support page */
   #tab-support .ps-support-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(20px,4vw,30px);border-radius:23px;color:#fff;background:radial-gradient(circle at 85% 10%,#36c5ed55,transparent 34%),linear-gradient(120deg,#071d35,#0d4772 68%,#087fca);box-shadow:0 18px 38px #0b477b20;overflow:hidden}
   #tab-support .ps-support-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:900;letter-spacing:1.6px;color:#bcecff}
