@@ -7,7 +7,6 @@ create policy ps_support_ticket_customer_insert on public.ps_tickets
 for insert to authenticated
 with check (
   user_id = auth.uid()
-  and assigned_agent is null
   and status = 'open'
   and tenant_id is null
 );
