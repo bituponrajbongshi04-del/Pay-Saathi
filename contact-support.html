@@ -335,7 +335,7 @@ function renderCustomerTickets(){
   const closed=String(t.status||'').toLowerCase()==='closed';
   const thread=(ticketMessagesByTicket.get(t.id)||[]).map(m=>{
    const isCustomer=m.sender_id===currentUser.id;
-   const senderName=isCustomer?'You':(t.assigned_agent_name||'PaySaathi Support');
+   const senderName=isCustomer?'You':(t.assigned_agent&&m.sender_id===t.assigned_agent&&t.assigned_agent_name?t.assigned_agent_name:'PaySaathi Support');
    return `<div class="customer-message ${isCustomer?'mine':''}"><b>${esc(senderName)}</b><p>${esc(m.message)}</p><time>${formatDate(m.created_at)}</time></div>`;
   }).join('')||'<div class="empty-support">No messages in the last 24 hours. Start a new ticket if you need further assistance.</div>';
 
