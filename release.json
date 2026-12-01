@@ -1,6 +1,6 @@
 {
   "version": "1.5.5",
-  "title": "PaySaathi 1.5.1 — stable Admin session recovery",
+  "title": "PaySaathi 1.5.5 — persistent, role-separated sign-in",
   "date": "2026-12-01",
   "notes": [
     "Admin and customer sign-in now opens the correct login form when users explicitly switch portals.",
