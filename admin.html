@@ -294,7 +294,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
-try { if (!localStorage.getItem('paysaathi.admin.auth')) { const legacy = localStorage.getItem('paysaathi.admin.auth'); if (legacy) localStorage.setItem('paysaathi.admin.auth', legacy); } } catch (_) {}
+try { if (!localStorage.getItem('paysaathi.admin.auth')) { const legacy = sessionStorage.getItem('paysaathi.admin.auth'); if (legacy) localStorage.setItem('paysaathi.admin.auth', legacy); } } catch (_) {}
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 // Store only non-sensitive lifecycle/auth diagnostics. Never store tokens, email or user IDs.
 const SESSION_DIAG_KEY='paysaathi.session-diagnostics.v1';
