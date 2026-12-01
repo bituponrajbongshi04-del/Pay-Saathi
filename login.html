@@ -487,7 +487,7 @@ resendButton.addEventListener('click', async () => {
   try {
     const { data: activeSession, error: activeError } = await supabase.auth.getSession();
     if (activeError) throw activeError;
-    if (activeSession?.session) showMessage('A saved session exists for this portal. Enter your credentials to continue; this login page will not automatically open an account.', 'ok');
+    if (activeSession?.session) showMessage(forceLogin ? 'Your saved session is preserved. Sign in below to confirm access to this portal.' : 'A saved session exists for this portal. Sign in below to continue; this page will not automatically open an account.', 'ok');
   } catch (error) {
     console.warn('Saved role session could not be restored in this tab:', error);
     if (requestedRole === 'admin') showMessage('Could not verify this tab’s administrator session. Please sign in again.');
