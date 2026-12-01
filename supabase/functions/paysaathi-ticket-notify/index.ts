@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
   const appUrl = Deno.env.get("PAYSAATHI_APP_URL") || "https://bituponrajbongshi04-del.github.io/Pay-Saathi/contact-support.html";
 
   const getUserEmail = async (id: string | null) => {
-    if (!id) return "";
+    if (!id) return { email: "", name: "" };
     const { data: profile } = await admin.from("ps_profiles").select("email,full_name").eq("id", id).maybeSingle();
     let email = String(profile?.email ?? "").trim().toLowerCase();
     let name = String(profile?.full_name ?? "").trim();
