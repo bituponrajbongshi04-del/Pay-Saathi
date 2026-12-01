@@ -70,18 +70,31 @@
 
   try {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-    const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        storageKey: "paysaathi.auth.v1",
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: false
-      }
-    });
+    // Keep workspace branding tied to the role-specific session only.
+    // Never read the retired shared paysaathi.auth.v1 key: it can contain a
+    // legacy administrator session and must not sign a customer into the site.
+    const path = String(location.pathname || "").toLowerCase();
+    const roleStorageKey = path.endsWith("/admin.html") || path === "admin.html"
+      ? "paysaathi.admin.auth"
+      : path.endsWith("/support.html") || path === "support.html"
+        ? "paysaathi.support.auth"
+        : path.endsWith("/dashboard.html") || path === "dashboard.html"
+          ? "paysaathi.customer.auth"
+          : null;
 
-    // On the shared PaySaathi host, use the authenticated user's selected workspace.
-    // On a customer-owned hostname, only the server-verified public brand is returned.
+    // The public website is deliberately anonymous. Its homepage must not
+    // inspect an admin/customer browser session just to choose a workspace brand.
+    if (isPlatformHost && !roleStorageKey) return;
+
     if (isPlatformHost) {
+      const client = createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          storageKey: roleStorageKey,
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      });
       const { data: sessionData } = await client.auth.getSession();
       if (!sessionData?.session) return;
       const { data, error } = await client.rpc("ps_tenant_get_my_branding");
@@ -89,7 +102,12 @@
       return;
     }
 
-    const { data, error } = await client.rpc("ps_tenant_get_public_branding", { p_hostname: host });
+    // On customer-owned hostnames, branding is public and server-verified;
+    // it does not depend on any browser login, including administrator login.
+    const publicClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    const { data, error } = await publicClient.rpc("ps_tenant_get_public_branding", { p_hostname: host });
     if (!error) applyBrand(data);
   } catch (error) {
     console.warn("Tenant branding could not be applied; keeping the default PaySaathi appearance.", error);
