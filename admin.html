@@ -294,11 +294,11 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'paysaathi.admin.auth',storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 // Store only non-sensitive lifecycle/auth diagnostics. Never store tokens, email or user IDs.
 const SESSION_DIAG_KEY='paysaathi.session-diagnostics.v1';
 function authDiag(event,details={}){try{
-  const raw=localStorage.getItem('paysaathi.admin.auth');
+  const raw=sessionStorage.getItem('paysaathi.admin.auth');
   let saved=null;try{saved=raw?JSON.parse(raw):null;}catch(_){}
   const rows=JSON.parse(localStorage.getItem(SESSION_DIAG_KEY)||'[]');
   rows.push({time:new Date().toISOString(),page:'admin',event,visibility:document.visibilityState,
