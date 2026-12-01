@@ -161,7 +161,7 @@ button,input{font:inherit}
         <div class="otp-actions"><button class="text-button" id="resendOtp" type="button" disabled>Resend code in 30s</button><button class="text-button" id="changeEmail" type="button">Change details</button></div>
       </div>
       <div class="sep">ALREADY HAVE AN ACCOUNT?</div>
-      <p class="signup">Already registered? <a href="login.html">Log in</a></p>
+      <p class="signup">Already registered? <a href="login.html?force=1">Log in</a></p>
       <div class="note"><span>🔒</span><span>Your account is protected by Supabase authentication. Never share your email verification code with anyone.</span></div>
     </section>
   </div>
@@ -172,7 +172,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://hhqcycwfvxoxjizlbivv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: 'paysaathi.customer.auth', storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+try { if (!localStorage.getItem('paysaathi.customer.auth')) { const legacy = sessionStorage.getItem('paysaathi.customer.auth'); if (legacy) localStorage.setItem('paysaathi.customer.auth', legacy); } } catch (_) {}
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { storageKey: 'paysaathi.customer.auth', storage: window.localStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
 const form = document.getElementById('registerForm');
 const message = document.getElementById('message');
