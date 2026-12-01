@@ -53,7 +53,7 @@ main{width:min(1120px,calc(100% - 32px));margin:28px auto 60px}.hero{background:
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const supabase=createClient('https://hhqcycwfvxoxjizlbivv.supabase.co','sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV',{auth:{storageKey:'paysaathi.auth.v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const supabase=createClient('https://hhqcycwfvxoxjizlbivv.supabase.co','sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV',{auth:{storageKey:'paysaathi.customer.auth',storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let currentUser=null,isPlatformOwner=false,workspaces=[],activeWorkspace=null;
 function notice(id,msg,type='ok'){const el=$(id);el.textContent=msg;el.className='notice show '+type;}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
