@@ -274,8 +274,8 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
   <div id="customerTicketList" class="customer-ticket-list"><div class="empty-support">Sign in to view your support requests.</div></div>
 </section>
 <section class="support-section" id="support-team">
-  <div class="support-section-head"><div><span class="support-kicker">PEOPLE BEHIND THE HELP</span><h2>Meet our support team</h2><p>Agent names are read from the team records managed in the PaySaathi Admin Panel.</p></div><span class="support-step">02</span></div>
-  <div id="supportAgentList" class="support-agent-grid"><div class="empty-support">Loading support team…</div></div>
+  <div class="support-section-head"><div><span class="support-kicker">PRIVATE, TICKET-BASED ASSISTANCE</span><h2>Your request stays between you and PaySaathi</h2><p>Our team works behind the scenes. Individual staff names and contact details are not displayed publicly.</p></div><span class="support-step">02</span></div>
+  <div class="support-agent-grid"><article class="support-agent"><div class="agent-avatar">PS</div><div class="agent-info"><strong>PaySaathi Support Desk</strong><small>Secure, ticket-based customer assistance</small></div></article></div>
 </section>
 <div class="contact-grid" id="contactCards">
 <div class="contact-card"><div class="contact-icon">✉</div><b>Email support</b><p>Send a message using the configured support email address.</p><a id="supportEmail" href="mailto:support@paysaathi.in">support@paysaathi.in</a></div>
@@ -304,7 +304,7 @@ const supabase=createClient('https://hhqcycwfvxoxjizlbivv.supabase.co','sb_publi
 const $=id=>document.getElementById(id);
 const clean=v=>String(v||'').replace(/[^0-9]/g,'');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null, ticketRows=[], ticketMessagesByTicket=new Map(), supportAgentNames=new Map(), showAllTickets=false;
+let currentUser=null, ticketRows=[], ticketMessagesByTicket=new Map(), showAllTickets=false;
 function setFeedback(message,isError=false){$('ticketFeedback').textContent=message;$('ticketFeedback').style.color=isError?'#b42318':'#71879a';}
 async function loadPublicContacts(){
  try{
@@ -319,22 +319,6 @@ async function loadPublicContacts(){
   else{$('supportWhatsApp').textContent='Not configured';$('supportWhatsApp').removeAttribute('href');}
  }catch(e){console.warn('Public support contact settings unavailable:',e.message);}
 }
-async function loadAgents(){
- const box=$('supportAgentList');
- try{
-  const {data,error}=await supabase.rpc('paysaathi_get_public_support_agents');
-  if(error)throw error;
-  const agents=Array.isArray(data)?data:[];
-  if(!agents.length){box.innerHTML='<div class="empty-support">No active support agents are currently listed. Please submit a ticket and the team will review it.</div>';return;}
-  box.innerHTML=agents.map(agent=>{
-   const initials=String(agent.full_name||'PS').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-   return `<article class="support-agent"><div class="agent-avatar">${esc(initials)}</div><div class="agent-info"><strong>${esc(agent.full_name||'PaySaathi Support Agent')}</strong><small>Customer Support</small></div></article>`;
-  }).join('');
- }catch(e){
-  box.innerHTML='<div class="empty-support">The support-team directory is not available yet. Please submit a ticket; the Admin Panel can assign it to an active agent. The administrator must apply the included support SQL setup to enable the public team list.</div>';
-  console.warn('Support agent directory unavailable:',e.message);
- }
-}
 function formatDate(v){return v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';}
 function renderCustomerTickets(){
  const box=$('customerTicketList');
@@ -345,11 +329,11 @@ function renderCustomerTickets(){
   const closed=String(t.status||'').toLowerCase()==='closed';
   const thread=(ticketMessagesByTicket.get(t.id)||[]).map(m=>{
    const isCustomer=m.sender_id===currentUser.id;
-   const senderName=isCustomer?'You':(supportAgentNames.get(m.sender_id)||'PaySaathi Support');
+   const senderName=isCustomer?'You':'PaySaathi Support';
    return `<div class="customer-message ${isCustomer?'mine':''}"><b>${esc(senderName)}</b><p>${esc(m.message)}</p><time>${formatDate(m.created_at)}</time></div>`;
   }).join('')||'<div class="empty-support">No messages in the last 24 hours. Start a new ticket if you need further assistance.</div>';
-  const assignedName=t.assigned_agent?(supportAgentNames.get(t.assigned_agent)||'Support agent assigned'):'Not assigned yet';
-  return `<article class="customer-ticket"><div class="customer-ticket-top"><div><strong>${esc(t.subject||'Support request')}</strong><div class="customer-ticket-meta">Ticket ID: ${esc(t.id)} · Created ${formatDate(t.created_at)}</div><div class="customer-ticket-meta">Assigned agent: <strong>${esc(assignedName)}</strong></div></div><span class="customer-ticket-status ${closed?'closed':''}">${esc(t.status||'open')}</span></div><div class="customer-message mine" style="margin-top:12px"><b>You</b><p>${esc(t.message||'Original request message expired after 24 hours.')}</p></div><div class="customer-thread">${thread}</div>${closed?'<div class="customer-ticket-meta">This ticket is closed. Create a new ticket if you need further assistance.</div>':`<form class="customer-reply" data-reply-form="${esc(t.id)}"><input name="reply" maxlength="2000" required placeholder="Write a reply to the support team…"><button type="submit">Send reply</button></form>`}</article>`;
+
+  return `<article class="customer-ticket"><div class="customer-ticket-top"><div><strong>${esc(t.subject||'Support request')}</strong><div class="customer-ticket-meta">Ticket ID: ${esc(t.id)} · Created ${formatDate(t.created_at)}</div></div><span class="customer-ticket-status ${closed?'closed':''}">${esc(t.status||'open')}</span></div><div class="customer-message mine" style="margin-top:12px"><b>You</b><p>${esc(t.message||'Original request message expired after 24 hours.')}</p></div><div class="customer-thread">${thread}</div>${closed?'<div class="customer-ticket-meta">This ticket is closed. Create a new ticket if you need further assistance.</div>':`<form class="customer-reply" data-reply-form="${esc(t.id)}"><input name="reply" maxlength="2000" required placeholder="Write a reply to the support team…"><button type="submit">Send reply</button></form>`}</article>`;
  }).join('');
  const viewAll=ticketRows.length>1?`<div class="ticket-view-all"><button type="button" id="toggleAllTickets">${showAllTickets?'Show latest ticket':'View all '+(ticketRows.length-1)+' more tickets'}</button></div>`:'';
  box.innerHTML=cards+viewAll;
@@ -366,19 +350,9 @@ async function loadTickets(){
  if(!currentUser){box.innerHTML='<div class="empty-support">Please sign in to view your support requests.</div>';return;}
  box.innerHTML='<div class="empty-support">Loading your requests…</div>';
  try{
-  const {data,error}=await supabase.from('ps_tickets').select('id,assigned_agent,subject,message,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
+  const {data,error}=await supabase.from('ps_tickets').select('id,subject,message,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(1000);
   if(error)throw error;
   ticketRows=data||[];
-  supportAgentNames=new Map();
-  // Use the same public support-agent directory exposed on this page to resolve agent IDs to display names.
-  try{
-   const {data:agents,error:agentsError}=await supabase.rpc('paysaathi_get_public_support_agents');
-   if(agentsError)throw agentsError;
-   (Array.isArray(agents)?agents:[]).forEach(agent=>{
-    const id=agent.id||agent.user_id||agent.agent_id;
-    if(id)supportAgentNames.set(id,agent.full_name||'Support Agent');
-   });
-  }catch(agentError){console.warn('Could not resolve assigned support-agent names:',agentError.message);}
   if(!ticketRows.length){ticketMessagesByTicket.clear();renderCustomerTickets();return;}
   const ids=ticketRows.map(t=>t.id);
   const since=new Date(Date.now()-24*60*60*1000).toISOString();
@@ -402,7 +376,7 @@ async function init(){
   notice.classList.add('error');notice.innerHTML='Please <a href="login.html" style="font-weight:800;color:inherit;text-decoration:underline">sign in</a> to submit a support ticket and view your conversations.';
   submit.disabled=true;setFeedback('Sign in is required before submitting a support request.',true);
  }
- await Promise.all([loadAgents(),loadTickets()]);
+ await loadTickets();
 }
 $('supportTicketForm').addEventListener('submit',async e=>{
  e.preventDefault();
