@@ -152,21 +152,24 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV
 // destination chooses which persistent Supabase session this login may update.
 const requestedPage = new URLSearchParams(window.location.search).get('next') || '';
 const requestedRole = /admin\.html$/i.test(requestedPage) ? 'admin' : /support(?:\.html)?$/i.test(requestedPage) ? 'support' : 'customer';
+const forceLogin = new URLSearchParams(window.location.search).get('force') === '1';
+const legacyAuthKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
+try { if (!localStorage.getItem(legacyAuthKey)) { const legacy = sessionStorage.getItem(legacyAuthKey); if (legacy) localStorage.setItem(legacyAuthKey, legacy); } } catch (_) {}
 // Make the shared login screen clearly identify the selected account portal.
 const loginHeading = document.getElementById('loginHeading');
 const roleLoginLink = document.getElementById('roleLoginLink');
 if (requestedRole === 'admin') {
   loginHeading.textContent = 'Administrator login';
   document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi administrator account.';
-  roleLoginLink.innerHTML = 'Need customer access? <a href="login.html">Customer Login</a>';
+  roleLoginLink.innerHTML = 'Need customer access? <a href="login.html?force=1">Customer Login</a>';
 } else if (requestedRole === 'support') {
   loginHeading.textContent = 'Support team login';
   document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi support account.';
-  roleLoginLink.innerHTML = 'Administrator? <a href="admin-login.html">Admin Login</a>';
+  roleLoginLink.innerHTML = 'Administrator? <a href="admin-login.html?force=1">Admin Login</a>';
 }
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { storageKey: authStorageKey, storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { storageKey: authStorageKey, storage: window.localStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
 // The verified session is already saved by this shared client. Confirm it is
@@ -477,14 +480,14 @@ resendButton.addEventListener('click', async () => {
   }
 });
 
-// Restore only this tab's requested-role session. Sessions are stored in
-// sessionStorage, which is isolated per browser tab. Never import the retired
-// shared localStorage session: that caused cross-account and cross-role login.
+// Restore this portal's role-specific persistent session unless the user
+// explicitly opened the login screen to switch/re-authenticate accounts.
+// Separate storage keys keep admin, support and customer sessions isolated.
 (async function restoreRequestedRoleSession() {
   try {
     const { data: activeSession, error: activeError } = await supabase.auth.getSession();
     if (activeError) throw activeError;
-    if (activeSession?.session) await routeAuthenticatedUser(activeSession.session);
+    if (!forceLogin && activeSession?.session) await routeAuthenticatedUser(activeSession.session);
   } catch (error) {
     console.warn('Saved role session could not be restored in this tab:', error);
     if (requestedRole === 'admin') showMessage('Could not verify this tab’s administrator session. Please sign in again.');
