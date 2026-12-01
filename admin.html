@@ -880,7 +880,7 @@ async function previewPayroll(){
  $('payPreviewResult').textContent=`${data.login_days} login days · ${data.payable_days} payable days · ${data.active_hours} active hours · Monthly ₹${data.monthly_salary} · Earned ₹${data.gross_amount}`;
 }
 async function savePayroll(){
- if(!lastPayrollPreview||lastPayrollPreview.staff_user_id!==$('payUserId').value.trim())await previewPayroll();const p=lastPayrollPreview;
+ await previewPayroll();const p=lastPayrollPreview;
  const bonus=Number($('payBonus').value||0),deductions=Number($('payDeduction').value||0),advance_recovery=Number($('payAdvance').value||0),net_amount=Number(p.gross_amount)+bonus-deductions-advance_recovery;
  if([bonus,deductions,advance_recovery].some(n=>!Number.isFinite(n)||n<0)||net_amount<0)throw new Error('Invalid bonus/deduction values; net salary cannot be negative.');
  const status=$('payStatus').value;const row={staff_user_id:p.staff_user_id,pay_month:p.pay_month,monthly_salary:p.monthly_salary,login_days:p.login_days,payable_days:p.payable_days,active_hours:p.active_hours,gross_amount:p.gross_amount,bonus,deductions,advance_recovery,net_amount,payment_status:status,payment_reference:$('payReference').value.trim()||null,paid_at:status==='paid'?new Date().toISOString():null,paid_by:status==='paid'?currentUser.id:null};
@@ -893,7 +893,7 @@ async function previewWeeklyPayroll(){
  $('weeklyPayPreviewResult').textContent=data.active_hours+' active hours × '+money(data.hourly_rate)+' = '+money(data.gross_amount)+' gross · '+data.week_start+' to '+data.week_end;
 }
 async function saveWeeklyPayroll(){
- if(!lastWeeklyPayrollPreview||lastWeeklyPayrollPreview.staff_user_id!==$('weeklyPayUserId').value.trim())await previewWeeklyPayroll();
+ await previewWeeklyPayroll();
  const p=lastWeeklyPayrollPreview,bonus=Number($('weeklyPayBonus').value||0),deductions=Number($('weeklyPayDeduction').value||0),net=Number(p.gross_amount)+bonus-deductions,status=$('weeklyPayStatus').value;
  if(!Number.isFinite(bonus)||!Number.isFinite(deductions)||bonus<0||deductions<0||net<0)throw new Error('Invalid bonus or deduction.');
  const row={staff_user_id:p.staff_user_id,week_start:p.week_start,week_end:p.week_end,active_hours:p.active_hours,hourly_rate:p.hourly_rate,gross_amount:p.gross_amount,bonus,deductions,net_amount:net,payment_status:status,payment_reference:$('weeklyPayReference').value.trim()||null,paid_at:status==='paid'?new Date().toISOString():null,paid_by:status==='paid'?currentUser.id:null,tenant_id:p.tenant_id};
