@@ -1,11 +1,11 @@
 {
-  "version": "1.5.6",
-  "title": "PaySaathi 1.5.6 — login ID compatibility fix",
-  "date": "2026-12-01",
+  "version": "1.5.7",
+  "title": "PaySaathi 1.5.7 — admin diagnostics and attendance controls",
+  "date": "2026-12-24",
   "notes": [
-    "Login now creates temporary session IDs on browsers without crypto.randomUUID().",
-    "Dashboard staff-session tracking uses the same secure UUID fallback.",
-    "Existing role-separated login sessions are preserved."
+    "Added a live System Health panel in the admin console for authentication, administrator permission, core database RPCs, public app configuration and branding storage.",
+    "Added missing staff attendance editor controls with local-date defaults.",
+    "Improved admin diagnostics so connection issues can be identified without changing customer or wallet data."
   ],
   "minimumVersion": "1.1.0"
 }
