@@ -876,7 +876,7 @@ async function saveGateway(){const item={provider:$('gwProvider').value,display_
 function initControlManagers(){$('serviceSave').onclick=()=>saveService().catch(e=>smsg(e.message,'error'));$('serviceClear').onclick=()=>{$('svcSlug').disabled=false;['svcSlug','svcTitle','svcDescription'].forEach(id=>$(id).value='');$('svcIcon').value='⚙';$('svcOrder').value=100;$('svcEnabled').checked=true;};$('serviceReload').onclick=()=>loadServices().catch(e=>smsg(e.message,'error'));$('gatewaySave').onclick=()=>saveGateway().catch(e=>gmsg(e.message,'error'));$('tutorialSave').onclick=()=>saveTutorialAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));$('tutorialClear').onclick=clearTutorialForm;$('tutorialReload').onclick=()=>loadTutorialsAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));$('gatewayReload').onclick=()=>loadGateways().catch(e=>gmsg(e.message,'error'));}
 
 function setHealthResult(key,state,detail){
- const status=$(key+'Status'),description=$(key+'Detail');
+ const cap=key.charAt(0).toUpperCase()+key.slice(1),status=$('health'+cap+'Status'),description=$('health'+cap+'Detail');
  if(!status||!description)return;
  status.className='pill '+(state==='ok'?'success':state==='warn'?'warning':'danger');
  status.textContent=state==='ok'?'Connected':state==='warn'?'Limited':'Failed';
@@ -1011,7 +1011,7 @@ $('sendPersonalNotice')?.addEventListener('click',async()=>{const button=$('send
 $('saveSupportContacts').addEventListener('click',async()=>{const b=$('saveSupportContacts');b.disabled=true;b.textContent='Saving…';try{await saveSupportBranding();}catch(e){notify('Could not publish support contacts: '+e.message,'error','settingsNotice');}finally{b.disabled=false;b.textContent='Save & publish support contacts';}});$('userSearch').addEventListener('input',renderUsers);$('walletAdjustSubmit')?.addEventListener('click',()=>submitWalletAdjustment().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('walletAdjustHistoryRefresh')?.addEventListener('click',()=>loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('txSearch').addEventListener('input',renderTransactions);$('txStatus').addEventListener('change',renderTransactions);$('exportBtn').addEventListener('click',exportCsv);document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveSetting(b.dataset.save)));
 $('archiveRefresh')?.addEventListener('click',()=>loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice')));$('archiveSearch')?.addEventListener('input',renderArchivedTickets);
 $('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-if($('attDate'))$('attDate').value=new Date().toISOString().slice(0,10);
+if($('attDate')){const d=new Date();$('attDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 try{
   if(await adminWait(requireAdmin(),'Admin workspace startup',18000)){
     adminWait(startStaffSession(),'Staff session setup',6000).catch(e=>console.warn(e));
