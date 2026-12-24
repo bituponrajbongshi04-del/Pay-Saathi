@@ -1297,12 +1297,28 @@ function psRandomUUID() {
     window.setInterval(() => { if (document.visibilityState === 'visible') loadPaySaathiWallet().catch(error => console.warn('Wallet refresh skipped:', error.message)); }, 30000);
     window.createPaySaathiPaymentOrder = async amount => {
       const status = document.getElementById('addfund-status');
-      // This Edge Function must create an order with a supported gateway and verify
-      // the signed callback/webhook before crediting ps_wallets and ps_transactions.
-      const { data, error } = await supabase.functions.invoke('create-payment-order', { body: { amount, currency: 'INR' } });
-      if (error) throw new Error('Secure payment backend is unavailable: ' + error.message);
-      if (!data || !data.checkoutUrl || !data.orderId) throw new Error('Payment gateway is not configured on the server. No money was collected and no wallet credit was made.');
-      status.textContent = 'Secure order created. Complete payment on the provider checkout page. Wallet credit will appear only after verified server confirmation.';
+      const value = Number(amount);
+      if (!Number.isFinite(value) || value <= 0 || Math.round(value * 100) !== value * 100) {
+        throw new Error('Enter a valid top-up amount with no more than two decimal places.');
+      }
+      // The server creates provider orders and verifies signed callbacks/webhooks.
+      // A redirect or client-supplied amount must never credit the wallet.
+      const { data, error } = await supabase.functions.invoke('create-payment-order', { body: { amount: value, currency: 'INR' } });
+      if (error) {
+        let reason = error.message || 'Secure payment backend is unavailable.';
+        try {
+          const payload = await error.context?.json();
+          if (payload?.error) reason = payload.error;
+        } catch (_) {}
+        if (status) status.textContent = reason + ' No wallet balance was changed.';
+        throw new Error(reason);
+      }
+      if (!data || !data.checkoutUrl || !data.orderId) {
+        const reason = data?.error || 'Payment gateway is not configured on the server. No payment was initiated and no wallet credit was made.';
+        if (status) status.textContent = reason;
+        throw new Error(reason);
+      }
+      if (status) status.textContent = 'Secure order created. Complete payment on the provider checkout page. Wallet credit will appear only after verified server confirmation.';
       window.location.href = data.checkoutUrl;
     };
 
