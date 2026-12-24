@@ -127,6 +127,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
     <button data-section="services"><span class="ico">▣</span>Service Manager</button>
     <button data-section="tutorials"><span class="ico">▶</span>Tutorial Centre</button>
     <div class="nav-label nav-group-label">PLATFORM & DEVELOPER</div>
+    <button data-section="health"><span class="ico">♥</span>System Health</button>
     <button data-section="settings"><span class="ico">⚙</span>Platform Settings</button><button data-section="gateways"><span class="ico">₹</span>Payment Gateways</button><button data-section="audit"><span class="ico">▤</span>Activity & Security</button><button data-section="developer"><span class="ico">⌘</span>Developer Centre</button>
   </nav>
   <div class="side-bottom">Protected admin area<br><span id="projectState">Connecting to Supabase…</span></div>
@@ -146,7 +147,28 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <div class="grid-two"><article class="panel"><div class="panel-head"><div><h3>Transaction activity</h3><p>Last 7 days · based on recorded transactions</p></div><span class="pill">LIVE DATA</span></div><div class="chart" id="overviewChart"><div class="empty-chart">Loading activity…</div></div></article>
   <article class="panel"><div class="panel-head"><div><h3>Platform status</h3><p>Backend connection and data availability</p></div></div><div class="activity-list"><div class="activity"><span class="activity-icon">●</span><div><strong>Supabase authentication</strong><small id="authStatus">Checking session…</small></div></div><div class="activity"><span class="activity-icon">▤</span><div><strong>Admin authorization</strong><small id="adminStatus">Checking admin access…</small></div></div><div class="activity"><span class="activity-icon">⇄</span><div><strong>Transaction records</strong><small id="transactionStatus">Checking database…</small></div></div></div></article></div>
 </section>
-<section class="section" id="section-users"><div class="page-head"><div><h2>User management</h2><p>Review registered accounts, manage access and correct wallet balances.</p></div><button class="btn" id="usersRefresh">↻ Refresh</button></div><div class="toolbar"><input class="search" id="userSearch" placeholder="Search by email or user ID…" aria-label="Search users"></div>
+<section class="section" id="section-health">
+   <div class="page-head"><div><h2>System Health & Integrations</h2><p>Live, read-only checks for your signed-in admin session, database, platform RPCs and public asset storage.</p></div><button class="btn primary" id="runHealthChecks">↻ Run checks</button></div>
+   <div class="notice" id="healthNotice" role="status" aria-live="polite"></div>
+   <div class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h3>Connection diagnostics</h3><p>These checks do not create customers, change balances, send payments or modify settings.</p></div><span class="pill" id="healthOverall">Not checked</span></div>
+     <div class="table-wrap"><table><thead><tr><th>Component</th><th>Status</th><th>Details</th></tr></thead><tbody>
+       <tr><td><b>Authentication session</b></td><td><span class="pill warning" id="healthAuthStatus">Not checked</span></td><td id="healthAuthDetail">Waiting for a health check.</td></tr>
+       <tr><td><b>Administrator permission</b></td><td><span class="pill warning" id="healthAdminStatus">Not checked</span></td><td id="healthAdminDetail">Waiting for a health check.</td></tr>
+       <tr><td><b>Core database & admin RPCs</b></td><td><span class="pill warning" id="healthDatabaseStatus">Not checked</span></td><td id="healthDatabaseDetail">Waiting for a health check.</td></tr>
+       <tr><td><b>Customer-facing app configuration</b></td><td><span class="pill warning" id="healthPublicStatus">Not checked</span></td><td id="healthPublicDetail">Waiting for a health check.</td></tr>
+       <tr><td><b>Branding image storage</b></td><td><span class="pill warning" id="healthStorageStatus">Not checked</span></td><td id="healthStorageDetail">Waiting for a health check.</td></tr>
+       <tr><td><b>Staff attendance interface</b></td><td><span class="pill warning" id="healthAttendanceStatus">Not checked</span></td><td id="healthAttendanceDetail">Waiting for a health check.</td></tr>
+     </tbody></table></div>
+   </div>
+   <div class="panel"><div class="panel-head"><div><h3>Known integration boundaries</h3><p>PaySaathi must not report a feature as live until the provider and server-side verification are configured.</p></div></div>
+     <div class="activity-list">
+       <div class="activity"><span class="activity-icon">₹</span><div><strong>Recharge & bill-payment providers</strong><small>Provider API credentials and live transaction verification are still required.</small></div></div>
+       <div class="activity"><span class="activity-icon">↗</span><div><strong>Payment gateway checkout</strong><small>Gateway metadata alone does not create a payment order or verify a webhook.</small></div></div>
+       <div class="activity"><span class="activity-icon">⇧</span><div><strong>Automatic staff payouts</strong><small>Remain disabled until a payout provider account is connected and verified.</small></div></div>
+     </div>
+   </div>
+ </section>
+ <section class="section" id="section-users"><div class="page-head"><div><h2>User management</h2><p>Review registered accounts, manage access and correct wallet balances.</p></div><button class="btn" id="usersRefresh">↻ Refresh</button></div><div class="toolbar"><input class="search" id="userSearch" placeholder="Search by email or user ID…" aria-label="Search users"></div>
 <div class="panel" id="walletAdjustmentPanel" style="margin-bottom:16px"><div class="panel-head"><div><h3>Wallet balance correction</h3><p>Admin-only deduction. Use this for incorrect credits or authorised balance corrections. Existing transactions are never deleted.</p></div><span class="pill warning">Admin only</span></div>
 <div class="notice" id="walletAdjustNotice" role="status" aria-live="polite"></div><input type="hidden" id="walletAdjustUserId"><div class="setting" style="margin-bottom:12px"><b>Selected customer</b><div class="muted" id="walletAdjustCustomer" style="margin-top:6px">Select “Adjust wallet” beside a customer below.</div></div>
 <div class="toolbar" style="margin-bottom:0"><input class="search" id="walletAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Amount to deduct (₹)" aria-label="Amount to deduct"><input class="search" id="walletAdjustReason" type="text" maxlength="500" placeholder="Mandatory reason for adjustment" aria-label="Adjustment reason"><button class="btn primary" id="walletAdjustSubmit" disabled>Adjust balance</button></div>
@@ -249,7 +271,15 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 <div class="setting"><label>Bonus (₹)</label><input id="weeklyPayBonus" type="number" min="0" step="0.01" value="0"><label style="margin-top:10px">Deduction (₹)</label><input id="weeklyPayDeduction" type="number" min="0" step="0.01" value="0"><label style="margin-top:10px">Payment status</label><select id="weeklyPayStatus"><option value="pending">Pending</option><option value="paid">Paid</option></select><label style="margin-top:10px">Payment reference</label><input id="weeklyPayReference" placeholder="UPI / bank reference"></div></div>
 <div class="toolbar" style="margin-top:12px"><button class="btn" id="weeklyPayPreview" type="button">Preview weekly salary</button><button class="btn primary" id="weeklyPaySave" type="button">Generate weekly payslip</button></div><div id="weeklyPayPreviewResult" class="muted" style="margin-top:10px">Enter UID and week to preview.</div></div>
   <div class="panel"><div class="panel-head"><h3>Staff directory</h3></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody id="staffBody"><tr><td colspan="4" class="empty">Load staff records.</td></tr></tbody></table></div></div>
-  <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Attendance</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Staff UID</th><th>Status</th><th>Note</th></tr></thead><tbody id="attendanceBody"><tr><td colspan="4" class="empty">Load attendance records.</td></tr></tbody></table></div></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Attendance</h3><p>Record or correct one staff member's attendance for a date. The latest saved entry is shown below.</p></div></div>
+    <div class="settings-grid">
+      <div class="setting"><label for="attUserId">Staff Auth UID</label><input id="attUserId" placeholder="Use Find staff above to fill this automatically"></div>
+      <div class="setting"><label for="attDate">Attendance date</label><input id="attDate" type="date"></div>
+      <div class="setting"><label for="attStatus">Attendance status</label><select id="attStatus"><option value="present">Present</option><option value="absent">Absent</option><option value="half_day">Half day</option><option value="leave">Leave</option></select></div>
+      <div class="setting"><label for="attNote">Note (optional)</label><input id="attNote" maxlength="500" placeholder="Reason or correction note"></div>
+    </div>
+    <div class="toolbar"><button class="btn primary" id="attendanceSave" type="button">Save attendance</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Staff UID</th><th>Status</th><th>Note</th></tr></thead><tbody id="attendanceBody"><tr><td colspan="4" class="empty">Load attendance records.</td></tr></tbody></table></div></div>
   <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Part-time weekly payslips</h3></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Staff UID</th><th>Hours</th><th>Rate</th><th>Gross</th><th>Net</th><th>Status</th><th>Reference</th></tr></thead><tbody id="weeklyPayrollBody"><tr><td colspan="8" class="empty">Load weekly payroll records.</td></tr></tbody></table></div></div><div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Payroll records</h3></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Staff UID</th><th>Login days</th><th>Payable days</th><th>Active hours</th><th>Gross</th><th>Net</th><th>Status</th><th>Reference</th></tr></thead><tbody id="payrollBody"><tr><td colspan="9" class="empty">Load payroll records.</td></tr></tbody></table></div></div>
 </section>
 <section class="section" id="section-audit">
@@ -325,7 +355,7 @@ const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',ma
 const date=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
 const dateTime=v=>v?new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Never';
 function notify(text,type='ok',target='notice'){const el=$(target);el.textContent=text;el.className='notice show '+type;setTimeout(()=>el.classList.remove('show'),5500)}
-function setSection(name){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));$('sidebar').classList.remove('open');$('overlay').classList.remove('show');if(name==='users'){renderUsers();loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice'));}if(name==='transactions')renderTransactions();if(name==='refunds')loadRefundRequests().catch(e=>notify(e.message,'error','refundNotice'));if(name==='support'){loadSupport().catch(e=>notify(e.message,'error','supportNotice'));loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice'));}if(name==='staff'){loadStaff().catch(e=>notify(e.message,'error','staffNotice'));loadPayoutSettings().catch(e=>notify(e.message,'error','staffNotice'));}if(name==='audit')loadAudit().catch(e=>notify(e.message,'error','auditNotice'));if(name==='services')loadServices().catch(e=>notify(e.message,'error','serviceNotice'));if(name==='gateways')loadGateways().catch(e=>notify(e.message,'error','gatewayNotice'));if(name==='tutorials')loadTutorialsAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));}
+function setSection(name){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));$('sidebar').classList.remove('open');$('overlay').classList.remove('show');if(name==='health')runSystemHealth().catch(e=>notify('Health check failed: '+e.message,'error','healthNotice'));if(name==='users'){renderUsers();loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice'));}if(name==='transactions')renderTransactions();if(name==='refunds')loadRefundRequests().catch(e=>notify(e.message,'error','refundNotice'));if(name==='support'){loadSupport().catch(e=>notify(e.message,'error','supportNotice'));loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice'));}if(name==='staff'){loadStaff().catch(e=>notify(e.message,'error','staffNotice'));loadPayoutSettings().catch(e=>notify(e.message,'error','staffNotice'));}if(name==='audit')loadAudit().catch(e=>notify(e.message,'error','auditNotice'));if(name==='services')loadServices().catch(e=>notify(e.message,'error','serviceNotice'));if(name==='gateways')loadGateways().catch(e=>notify(e.message,'error','gatewayNotice'));if(name==='tutorials')loadTutorialsAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>setSection(b.dataset.section)));
 $('adminNavSearch')?.addEventListener('input',()=>{const q=$('adminNavSearch').value.trim().toLowerCase();document.querySelectorAll('.nav button').forEach(b=>{b.hidden=!!q&&!b.textContent.toLowerCase().includes(q);});document.querySelectorAll('.nav-group-label').forEach(label=>{let n=label.nextElementSibling,visible=false;while(n&&!n.classList.contains('nav-group-label')){if(n.matches('button')&&!n.hidden)visible=true;n=n.nextElementSibling;}label.hidden=!!q&&!visible;});});
 $('menuBtn').addEventListener('click',()=>{$('sidebar').classList.add('open');$('overlay').classList.add('show')});$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});
@@ -845,6 +875,34 @@ async function loadGateways(){const {data,error}=await supabase.rpc('paysaathi_a
 async function saveGateway(){const item={provider:$('gwProvider').value,display_name:$('gwName').value.trim()||$('gwProvider').value,public_key:$('gwPublicKey').value.trim(),mode:$('gwMode').value,methods:$('gwMethods').value.trim(),enabled:$('gwEnabled').checked,is_default:$('gwDefault').checked};const {error}=await supabase.rpc('paysaathi_admin_save_gateway',{p_gateway:item});if(error)throw error;gmsg('Gateway metadata saved. Checkout still needs matching backend credentials, order creation and webhook verification.');await loadGateways();}
 function initControlManagers(){$('serviceSave').onclick=()=>saveService().catch(e=>smsg(e.message,'error'));$('serviceClear').onclick=()=>{$('svcSlug').disabled=false;['svcSlug','svcTitle','svcDescription'].forEach(id=>$(id).value='');$('svcIcon').value='⚙';$('svcOrder').value=100;$('svcEnabled').checked=true;};$('serviceReload').onclick=()=>loadServices().catch(e=>smsg(e.message,'error'));$('gatewaySave').onclick=()=>saveGateway().catch(e=>gmsg(e.message,'error'));$('tutorialSave').onclick=()=>saveTutorialAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));$('tutorialClear').onclick=clearTutorialForm;$('tutorialReload').onclick=()=>loadTutorialsAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));$('gatewayReload').onclick=()=>loadGateways().catch(e=>gmsg(e.message,'error'));}
 
+function setHealthResult(key,state,detail){
+ const status=$(key+'Status'),description=$(key+'Detail');
+ if(!status||!description)return;
+ status.className='pill '+(state==='ok'?'success':state==='warn'?'warning':'danger');
+ status.textContent=state==='ok'?'Connected':state==='warn'?'Limited':'Failed';
+ description.textContent=detail;
+}
+async function runSystemHealth(){
+ const button=$('runHealthChecks'),overall=$('healthOverall');
+ if(button){button.disabled=true;button.textContent='Checking…';}
+ if(overall){overall.className='pill warning';overall.textContent='Checking';}
+ const keys=['auth','admin','database','public','storage','attendance'];
+ keys.forEach(k=>setHealthResult(k,'warn','Check in progress…'));
+ const results=await Promise.allSettled([
+  (async()=>{const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data?.session)throw new Error('No active sign-in session.');return 'Signed-in session is present.';})(),
+  (async()=>{const {data,error}=await supabase.rpc('is_paysaathi_admin');if(error)throw error;if(data!==true)throw new Error('This account is not authorised as a platform administrator.');return 'Admin role verified by the database.';})(),
+  (async()=>{const [stats,customers,tx]=await Promise.all([supabase.rpc('admin_dashboard_stats'),supabase.rpc('admin_list_users'),supabase.rpc('admin_list_transactions')]);for(const x of [stats,customers,tx])if(x.error)throw x.error;return 'Dashboard, customer and transaction RPCs responded. '+(Array.isArray(customers.data)?customers.data.length:0)+' customer records and '+(Array.isArray(tx.data)?tx.data.length:0)+' transaction records returned.';})(),
+  (async()=>{const [site,branding,services]=await Promise.all([supabase.rpc('paysaathi_get_public_site_status'),supabase.rpc('paysaathi_get_public_branding'),supabase.rpc('paysaathi_get_public_services')]);for(const x of [site,branding,services])if(x.error)throw x.error;const list=Array.isArray(services.data)?services.data:[];return 'Public site status, branding and service catalogue responded. '+list.length+' service entries returned.';})(),
+  (async()=>{const {data,error}=await supabase.storage.from('paysaathi-branding').list('',{limit:1});if(error)throw error;return 'Branding storage bucket is reachable; list permission confirmed.';})(),
+  (async()=>{const ids=['attUserId','attDate','attStatus','attNote','attendanceSave','attendanceBody'];const missing=ids.filter(id=>!$(id));if(missing.length)throw new Error('Missing interface elements: '+missing.join(', '));return 'Attendance editor and save control are present.';})()
+ ]);
+ let ok=0,failed=0;
+ results.forEach((r,i)=>{if(r.status==='fulfilled'){setHealthResult(keys[i],'ok',r.value);ok++;}else{setHealthResult(keys[i],'error',String(r.reason?.message||r.reason));failed++;}});
+ if(overall){overall.className='pill '+(failed===0?'success':ok?'warning':'danger');overall.textContent=failed===0?'All checks passed':ok+' passed · '+failed+' need attention';}
+ const note=$('healthNotice');if(note){note.className='notice show '+(failed===0?'ok':'error');note.textContent=failed===0?'All live read-only checks passed. No data was changed.':ok+' of '+results.length+' checks passed. Review the failed rows below; no data was changed.';}
+ if(button){button.disabled=false;button.textContent='↻ Run checks';}
+ return {ok,failed};
+}
 async function refreshAll(){try{await loadOverview();$('transactionStatus').textContent=transactions.length+' records available';}catch(e){notify('Could not load dashboard data: '+e.message,'error');}}
 function exportCsv(){const cols=['created_at','reference','service_name','user_id','amount','currency','status'];const lines=[cols.join(','),...transactions.map(t=>cols.map(k=>'"'+String(t[k]??'').replace(/"/g,'""')+'"').join(','))];const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='paysaathi-transactions.csv';a.click();URL.revokeObjectURL(url);}
 
@@ -937,6 +995,7 @@ async function loadAudit(){
  if(error)throw error;
  $('auditBody').innerHTML=(data||[]).map(x=>`<tr><td>${dateTime(x.created_at)}</td><td>${esc(x.agent_id)}</td><td>${esc(x.action)}</td><td>${esc(x.ticket_id||'—')}</td><td>${esc(JSON.stringify(x.details||{}))}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No recorded activity.</td></tr>';
 }
+$('runHealthChecks')?.addEventListener('click',()=>runSystemHealth().catch(e=>notify(e.message,'error','healthNotice')));
 $('staffLookup')?.addEventListener('click',()=>lookupStaff().catch(e=>notify(e.message,'error','staffNotice')));$('weeklyPayPreview')?.addEventListener('click',()=>previewWeeklyPayroll().catch(e=>notify(e.message,'error','staffNotice')));
 $('weeklyPaySave')?.addEventListener('click',()=>saveWeeklyPayroll().catch(e=>notify(e.message,'error','staffNotice')));
 $('payPreview')?.addEventListener('click',()=>previewPayroll().catch(e=>notify(e.message,'error','staffNotice')));
@@ -952,6 +1011,7 @@ $('sendPersonalNotice')?.addEventListener('click',async()=>{const button=$('send
 $('saveSupportContacts').addEventListener('click',async()=>{const b=$('saveSupportContacts');b.disabled=true;b.textContent='Saving…';try{await saveSupportBranding();}catch(e){notify('Could not publish support contacts: '+e.message,'error','settingsNotice');}finally{b.disabled=false;b.textContent='Save & publish support contacts';}});$('userSearch').addEventListener('input',renderUsers);$('walletAdjustSubmit')?.addEventListener('click',()=>submitWalletAdjustment().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('walletAdjustHistoryRefresh')?.addEventListener('click',()=>loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('txSearch').addEventListener('input',renderTransactions);$('txStatus').addEventListener('change',renderTransactions);$('exportBtn').addEventListener('click',exportCsv);document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveSetting(b.dataset.save)));
 $('archiveRefresh')?.addEventListener('click',()=>loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice')));$('archiveSearch')?.addEventListener('input',renderArchivedTickets);
 $('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+if($('attDate'))$('attDate').value=new Date().toISOString().slice(0,10);
 try{
   if(await adminWait(requireAdmin(),'Admin workspace startup',18000)){
     adminWait(startStaffSession(),'Staff session setup',6000).catch(e=>console.warn(e));
@@ -963,7 +1023,8 @@ try{
       loadUsers().catch(e=>notify('Users: '+e.message,'error')),
       loadSettings().catch(e=>notify('Settings: '+e.message,'error','settingsNotice')),
       loadSupport().catch(e=>notify('Support: '+e.message,'error','supportNotice')),
-      loadAgentActivity().catch(e=>notify('Activity: '+e.message,'error'))
+      loadAgentActivity().catch(e=>notify('Activity: '+e.message,'error')),
+      runSystemHealth().catch(e=>notify('Health checks: '+e.message,'error','healthNotice'))
     ]),0);
     let activityRefreshBusy=false;window.setInterval(async()=>{if(document.visibilityState!=='visible'||activityRefreshBusy)return;activityRefreshBusy=true;try{await loadAgentActivity();if($('section-support')?.classList.contains('active'))await loadSupport();}catch(e){console.warn('Support live refresh failed:',e);}finally{activityRefreshBusy=false;}},20000);
   }
