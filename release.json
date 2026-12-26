@@ -1,11 +1,12 @@
 {
-  "version": "1.5.9",
-  "title": "PaySaathi 1.5.9 — smoother touch interactions",
+  "version": "1.6.0",
+  "title": "PaySaathi 1.6.0 — automatic app updates",
   "date": "2026-12-26",
   "notes": [
-    "Removed the default blue tap-highlight flash on supported pages across Android and mobile browsers.",
-    "Added a subtle press animation to buttons, links, service cards and other interactive surfaces.",
-    "Kept keyboard focus indicators accessible and respected reduced-motion preferences."
+    "New website and PWA builds now install automatically without an Update now prompt.",
+    "Open pages refresh automatically after the new service worker takes control.",
+    "Automatic refresh is deferred while form edits are unsaved to help protect user-entered data.",
+    "Update checks run hourly while the app is open and immediately when it starts."
   ],
   "minimumVersion": "1.1.0"
 }
