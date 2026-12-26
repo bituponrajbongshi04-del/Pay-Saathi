@@ -20,3 +20,40 @@
 @media(prefers-reduced-motion:reduce){
  .brand .logo:not([style*="background-image"])::after,.brand .mark:not([style*="background-image"])::after,.brand .ps-logo:not([style*="background-image"])::after,.desktop-sidebar .ps-logo:not([style*="background-image"])::after{animation:none;display:none}
 }
+
+/* Native-feeling touch feedback: remove Android's default blue tap flash and
+   give every interactive surface a small, consistent press response. */
+html,body,*,*::before,*::after{
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,[role="button"],[onclick],summary,
+.service,.card,.tile,.step,.benefit,.menu,.switcher button{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+button,a,[role="button"],[onclick],summary,
+.service,.card,.tile,.step,.benefit,.menu,.switcher button{
+  transition:transform .16s ease,filter .16s ease,box-shadow .2s ease;
+}
+button:active,a:active,[role="button"]:active,[onclick]:active,
+summary:active,.service:active,.card:active,.tile:active,
+.step:active,.benefit:active,.menu:active,.switcher button:active{
+  transform:scale(.975);
+  filter:brightness(.97);
+}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible){
+  outline:none;
+}
+@media(prefers-reduced-motion:reduce){
+  button,a,[role="button"],[onclick],summary,.service,.card,.tile,
+  .step,.benefit,.menu,.switcher button{
+    transition:none!important;
+  }
+  button:active,a:active,[role="button"]:active,[onclick]:active,
+  summary:active,.service:active,.card:active,.tile:active,
+  .step:active,.benefit:active,.menu:active,.switcher button:active{
+    transform:none;
+    filter:none;
+  }
+}
