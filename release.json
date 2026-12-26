@@ -1,13 +1,11 @@
 {
-  "version": "1.5.8",
-  "title": "PaySaathi 1.5.8 — payment safety and checkout diagnostics",
-  "date": "2026-12-24",
+  "version": "1.5.9",
+  "title": "PaySaathi 1.5.9 — smoother touch interactions",
+  "date": "2026-12-26",
   "notes": [
-    "Added a live System Health panel in the admin console for authentication, admin permission, core database RPCs, public app configuration and branding storage.",
-    "Added missing staff attendance editor controls with local-date defaults.",
-    "Retired the legacy wallet mutation endpoint that did not verify payment-provider proof.",
-    "Added an explicit fail-closed payment-order endpoint; checkout remains unavailable until a supported provider and signed webhook verification are configured.",
-    "Improved top-up amount validation and customer-facing payment error messages."
+    "Removed the default blue tap-highlight flash on supported pages across Android and mobile browsers.",
+    "Added a subtle press animation to buttons, links, service cards and other interactive surfaces.",
+    "Kept keyboard focus indicators accessible and respected reduced-motion preferences."
   ],
   "minimumVersion": "1.1.0"
 }
