@@ -1,6 +1,6 @@
 {
-  "version": "1.6.2",
-  "title": "PaySaathi 1.6.2 — Admin reliability & diagnostics",
+  "version": "1.6.3",
+  "title": "PaySaathi 1.6.3 — Admin reliability & diagnostics",
   "date": "2026-12-26",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
