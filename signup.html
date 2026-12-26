@@ -68,7 +68,7 @@ button,input{font:inherit}
 .submit:hover:after{transform:translateX(120%)}
 .submit:active{transform:scale(.985)}
 .submit:disabled{opacity:.65;cursor:wait;transform:none}
-.terms-consent{display:flex;align-items:flex-start;gap:9px;margin:2px 0 15px;padding:11px 12px;border:1px solid #e4edf5;border-radius:12px;background:#f8fbfe;color:#536b80;font-size:10px;line-height:1.65;cursor:pointer}.terms-consent input{width:15px;height:15px;flex:none;margin:2px 0 0;accent-color:#087fca}.terms-consent a{color:#087fca;font-weight:800;text-decoration:underline;text-underline-offset:2px}.terms-consent:focus-within{border-color:#55bde7;box-shadow:0 0 0 3px #36bce91b}
+.terms-consent{display:flex;align-items:flex-start;gap:9px;margin:2px 0 15px;padding:11px 12px;border:1px solid #e4edf5;border-radius:12px;background:#f8fbfe;color:#536b80;font-size:10px;line-height:1.65;cursor:pointer}.terms-consent input{appearance:none;-webkit-appearance:none;width:16px;height:16px;flex:none;margin:2px 0 0;border:1.5px solid #aebdca;border-radius:4px;background:#fff;display:grid;place-content:center;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s}.terms-consent input:checked{background:#087fca;border-color:#087fca}.terms-consent input:checked:after{content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}.terms-consent input:focus-visible{outline:3px solid #087fca30;outline-offset:2px}.terms-consent a{color:#087fca;font-weight:800;text-decoration:underline;text-underline-offset:2px}.terms-consent:focus-within{border-color:#55bde7;box-shadow:0 0 0 3px #36bce91b}
 .message{display:none;padding:12px 14px;border-radius:12px;font-size:11px;line-height:1.6;margin-bottom:17px;overflow-wrap:anywhere;animation:messageIn .25s ease both}
 .message.show{display:block}
 .message.error{background:#fff2f0;color:var(--red);border:1px solid #ffd8d2}
@@ -176,7 +176,7 @@ button,input{font:inherit}
         <div class="field"><label for="password">Create password</label><div class="pass"><input id="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required><button class="toggle" id="togglePassword" type="button">Show</button></div></div>
         <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" placeholder="Enter the same password again" autocomplete="new-password" minlength="8" required></div>
         <label class="terms-consent" for="acceptTerms"><input id="acceptTerms" type="checkbox" required><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-        <button class="submit" id="registerButton" type="submit">Sign up securely <span aria-hidden="true">→</span></button>
+        <button class="submit" id="registerButton" type="submit">Sign up <span aria-hidden="true">→</span></button>
       </form>
       <div class="otp-panel" id="otpPanel">
         <p class="otp-hint" id="otpHint">We sent a 6-digit verification code to your email address.</p>
@@ -288,7 +288,7 @@ form.addEventListener('submit', async (event) => {
   }
 
   pendingEmail = email.value.trim().toLowerCase();
-  setBusy(button, true, 'Sending verification code…', 'Sign up securely');
+  setBusy(button, true, 'Sending verification code…', 'Sign up');
 
   try {
     const { data, error } = await supabase.auth.signUp({
@@ -313,7 +313,7 @@ form.addEventListener('submit', async (event) => {
     // Stop here so an existing user is not shown the new-signup OTP flow.
     if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
       showMessage('You are already registered with this email. Please log in instead.', 'error');
-      setBusy(button, false, '', 'Sign up securely');
+      setBusy(button, false, '', 'Sign up');
       return;
     }
 
@@ -338,7 +338,7 @@ form.addEventListener('submit', async (event) => {
       msg = 'An account may already exist for this email. Try logging in instead.';
     }
     showMessage(msg);
-    setBusy(button, false, '', 'Sign up securely');
+    setBusy(button, false, '', 'Sign up');
   }
 });
 
@@ -389,7 +389,7 @@ changeButton.addEventListener('click', () => {
   form.style.display = '';
   otpCode.value = '';
   message.className = 'message';
-  setBusy(button, false, '', 'Sign up securely');
+  setBusy(button, false, '', 'Sign up');
   email.focus();
 });
 </script>
