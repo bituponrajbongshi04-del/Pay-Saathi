@@ -1,12 +1,13 @@
 {
-  "version": "1.6.1",
-  "title": "PaySaathi 1.6.1 — Admin reliability fixes",
+  "version": "1.6.2",
+  "title": "PaySaathi 1.6.2 — Admin reliability & diagnostics",
   "date": "2026-12-26",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
     "Fixed service deletion to call the correct Supabase RPC parameter.",
     "Added clearer connection error guidance for service and notification actions.",
     "Added a private Admin Error Log in System Health to review recent browser-side errors.",
+    "Added live read-only health checks for Service Manager and the customer notification inbox.",
     "Notification publishing now explains when an image upload may be the failing step."
   ],
   "minimumVersion": "1.1.0"
