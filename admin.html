@@ -358,6 +358,7 @@ const dateTime=v=>v?new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'sho
 const ADMIN_ERROR_LOG_KEY='paysaathi.admin.errors.v1';
 function recordAdminError(message,source='admin'){try{const safe=String(message||'Unknown error').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,'[email]').replace(/\\b[0-9a-f]{8}-[0-9a-f-]{27,}\\b/gi,'[id]').slice(0,320);const rows=JSON.parse(localStorage.getItem(ADMIN_ERROR_LOG_KEY)||'[]');rows.unshift({time:new Date().toISOString(),source,message:safe});localStorage.setItem(ADMIN_ERROR_LOG_KEY,JSON.stringify(rows.slice(0,20)));renderAdminErrorLog();}catch(_){}}
 function renderAdminErrorLog(){const el=$('adminErrorLog');if(!el)return;let rows=[];try{rows=JSON.parse(localStorage.getItem(ADMIN_ERROR_LOG_KEY)||'[]');}catch(_){}el.innerHTML=rows.length?rows.slice(0,10).map(x=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>'+esc(new Date(x.time).toLocaleString('en-IN'))+'</b> · '+esc(x.source)+'<br>'+esc(x.message)+'</div>').join(''):'No admin errors recorded in this browser.';}
+renderAdminErrorLog();
 $('clearAdminErrorLog')?.addEventListener('click',()=>{try{localStorage.removeItem(ADMIN_ERROR_LOG_KEY);}catch(_){}renderAdminErrorLog();});
 window.addEventListener('error',e=>recordAdminError(e.message||'JavaScript error','window.error'));
 window.addEventListener('unhandledrejection',e=>recordAdminError(e.reason?.message||e.reason||'Unhandled promise rejection','promise'));
