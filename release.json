@@ -1,6 +1,6 @@
 {
-  "version": "1.6.3",
-  "title": "PaySaathi 1.6.3 — Admin reliability & diagnostics",
+  "version": "1.6.4",
+  "title": "PaySaathi 1.6.4 — Signup consent",
   "date": "2026-12-26",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -8,7 +8,8 @@
     "Added clearer connection error guidance for service and notification actions.",
     "Added a private Admin Error Log in System Health to review recent browser-side errors.",
     "Added live read-only health checks for Service Manager and the customer notification inbox.",
-    "Notification publishing now explains when an image upload may be the failing step."
+    "Notification publishing now explains when an image upload may be the failing step.",
+    "Signup now requires users to accept the Terms & Conditions and acknowledge the Privacy Policy before account creation."
   ],
   "minimumVersion": "1.1.0"
 }
