@@ -68,6 +68,7 @@ button,input{font:inherit}
 .submit:hover:after{transform:translateX(120%)}
 .submit:active{transform:scale(.985)}
 .submit:disabled{opacity:.65;cursor:wait;transform:none}
+.terms-consent{display:flex;align-items:flex-start;gap:9px;margin:2px 0 15px;padding:11px 12px;border:1px solid #e4edf5;border-radius:12px;background:#f8fbfe;color:#536b80;font-size:10px;line-height:1.65;cursor:pointer}.terms-consent input{width:15px;height:15px;flex:none;margin:2px 0 0;accent-color:#087fca}.terms-consent a{color:#087fca;font-weight:800;text-decoration:underline;text-underline-offset:2px}.terms-consent:focus-within{border-color:#55bde7;box-shadow:0 0 0 3px #36bce91b}
 .message{display:none;padding:12px 14px;border-radius:12px;font-size:11px;line-height:1.6;margin-bottom:17px;overflow-wrap:anywhere;animation:messageIn .25s ease both}
 .message.show{display:block}
 .message.error{background:#fff2f0;color:var(--red);border:1px solid #ffd8d2}
@@ -152,6 +153,7 @@ button,input{font:inherit}
         <div class="field"><label for="pincode">PIN / Postal code</label><input id="pincode" type="text" autocomplete="postal-code" maxlength="12" placeholder="PIN / Postal code" required></div>
         <div class="field"><label for="password">Create password</label><div class="pass"><input id="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required><button class="toggle" id="togglePassword" type="button">Show</button></div></div>
         <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" placeholder="Enter the same password again" autocomplete="new-password" minlength="8" required></div>
+        <label class="terms-consent" for="acceptTerms"><input id="acceptTerms" type="checkbox" required><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <button class="submit" id="registerButton" type="submit">Sign up securely <span aria-hidden="true">→</span></button>
       </form>
       <div class="otp-panel" id="otpPanel">
@@ -232,6 +234,12 @@ document.getElementById('togglePassword').addEventListener('click', () => {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   message.className = 'message';
+
+  if (!document.getElementById('acceptTerms').checked) {
+    showMessage('Please accept the Terms & Conditions and Privacy Policy before creating your account.');
+    document.getElementById('acceptTerms').focus();
+    return;
+  }
 
   if (password.value !== document.getElementById('confirmPassword').value) {
     showMessage('The passwords do not match. Please check them.');
