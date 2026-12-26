@@ -245,7 +245,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   </div>
 </section>
 <section class="section" id="section-staff">
-  <div class="page-head"><div><h2>Staff & Payroll</h2><p>Review staff directory, attendance and payroll records.</p></div><button class="btn" id="staffRefresh">↻ Refresh staff</button></div>
+  <div class="page-head"><div><h2>Staff & Payroll</h2><p>Review staff directory, attendance and payroll records.</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="pill warning" id="staffRealtimeStatus">Live sync connecting…</span><button class="btn" id="staffRefresh">↻ Refresh staff</button></div></div>
   <div class="notice" id="staffNotice" role="status" aria-live="polite"></div>
   <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h3>Salary payment settings</h3><p>Manual payment works now. Automatic bank payouts can be switched on after this business connects and verifies its own payout provider account.</p></div><span class="pill warning" id="payoutConnectionBadge">Provider not connected</span></div>
   <div class="settings-grid">
@@ -366,6 +366,41 @@ window.addEventListener('unhandledrejection',e=>recordAdminError(e.reason?.messa
 function adminErrorText(error){const raw=String(error?.message||error||'Unknown error');recordAdminError(raw,'admin-action');if(/failed to fetch|fetch failed|networkerror|load failed/i.test(raw))return 'Supabase se network connection nahi ban paaya. Internet/VPN, browser connection aur Supabase status check karein; form dobara submit karne se pehle list refresh karke confirm karein ki change save hua ya nahi.';return raw;}
 function notify(text,type='ok',target='notice'){if(type==='error')recordAdminError(text,target);const el=$(target);el.textContent=text;el.className='notice show '+type;setTimeout(()=>el.classList.remove('show'),6500)}
 function setSection(name){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id==='section-'+name));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.section===name));$('sidebar').classList.remove('open');$('overlay').classList.remove('show');if(name==='health')runSystemHealth().catch(e=>notify('Health check failed: '+e.message,'error','healthNotice'));if(name==='users'){renderUsers();loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice'));}if(name==='transactions')renderTransactions();if(name==='refunds')loadRefundRequests().catch(e=>notify(e.message,'error','refundNotice'));if(name==='support'){loadSupport().catch(e=>notify(e.message,'error','supportNotice'));loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice'));}if(name==='staff'){loadStaff().catch(e=>notify(e.message,'error','staffNotice'));loadPayoutSettings().catch(e=>notify(e.message,'error','staffNotice'));}if(name==='audit')loadAudit().catch(e=>notify(e.message,'error','auditNotice'));if(name==='services')loadServices().catch(e=>notify(e.message,'error','serviceNotice'));if(name==='gateways')loadGateways().catch(e=>notify(e.message,'error','gatewayNotice'));if(name==='tutorials')loadTutorialsAdmin().catch(e=>notify(e.message,'error','tutorialNotice'));}
+let staffRealtimeChannel=null,staffRealtimeTimer=null,staffRealtimeBusy=false;
+function setStaffRealtimeStatus(label,type='warning'){
+ const el=$('staffRealtimeStatus');if(!el)return;
+ el.textContent=label;el.className='pill '+type;
+}
+async function refreshStaffFromRealtime(){
+ if(staffRealtimeBusy||document.visibilityState!=='visible'||!$('section-staff')?.classList.contains('active'))return;
+ staffRealtimeBusy=true;
+ try{
+  const results=await Promise.allSettled([loadStaff(),loadPayoutSettings()]);
+  const failed=results.find(x=>x.status==='rejected');
+  if(failed){setStaffRealtimeStatus('Live sync · refresh needed','warning');console.warn('Staff live refresh:',failed.reason);}
+  else setStaffRealtimeStatus('Live sync on','success');
+ }finally{staffRealtimeBusy=false;}
+}
+function startAdminRealtime(){
+ if(staffRealtimeChannel)return;
+ setStaffRealtimeStatus('Connecting live sync…','warning');
+ let channel=supabase.channel('paysaathi-admin-staff-payroll-live');
+ const tables=['ps_staff_directory','ps_staff_attendance','ps_staff_compensation','ps_staff_work_sessions','ps_staff_payroll','ps_staff_weekly_payroll','ps_payroll_payment_settings'];
+ for(const table of tables){
+  channel=channel.on('postgres_changes',{event:'*',schema:'public',table},()=>{
+   if(staffRealtimeTimer)clearTimeout(staffRealtimeTimer);
+   staffRealtimeTimer=setTimeout(()=>refreshStaffFromRealtime().catch(e=>console.warn('Staff live sync refresh failed:',e)),450);
+  });
+ }
+ staffRealtimeChannel=channel.subscribe((status,error)=>{
+  if(status==='SUBSCRIBED')setStaffRealtimeStatus('Live sync on','success');
+  else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   setStaffRealtimeStatus('Live sync unavailable · use Refresh','warning');
+   if(error)console.warn('Staff Realtime connection:',error);
+  }else if(status==='SUBSCRIBING')setStaffRealtimeStatus('Connecting live sync…','warning');
+ });
+}
+
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>setSection(b.dataset.section)));
 $('adminNavSearch')?.addEventListener('input',()=>{const q=$('adminNavSearch').value.trim().toLowerCase();document.querySelectorAll('.nav button').forEach(b=>{b.hidden=!!q&&!b.textContent.toLowerCase().includes(q);});document.querySelectorAll('.nav-group-label').forEach(label=>{let n=label.nextElementSibling,visible=false;while(n&&!n.classList.contains('nav-group-label')){if(n.matches('button')&&!n.hidden)visible=true;n=n.nextElementSibling;}label.hidden=!!q&&!visible;});});
 $('menuBtn').addEventListener('click',()=>{$('sidebar').classList.add('open');$('overlay').classList.add('show')});$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});
@@ -1013,7 +1048,7 @@ $('payPreview')?.addEventListener('click',()=>previewPayroll().catch(e=>notify(e
 $('staffSave')?.addEventListener('click',()=>saveStaff().catch(e=>notify(e.message,'error','staffNotice')));
 $('attendanceSave')?.addEventListener('click',()=>saveAttendance().catch(e=>notify(e.message,'error','staffNotice')));
 $('paySave')?.addEventListener('click',()=>savePayroll().catch(e=>notify(e.message,'error','staffNotice')));
-$('staffRefresh')?.addEventListener('click',()=>loadStaff().catch(e=>notify(e.message,'error','staffNotice')));
+$('staffRefresh')?.addEventListener('click',()=>Promise.all([loadStaff(),loadPayoutSettings()]).catch(e=>notify(e.message,'error','staffNotice')));
 $('savePayoutSettings')?.addEventListener('click',()=>savePayoutSettings().catch(e=>notify(e.message,'error','staffNotice')));
 $('auditRefresh')?.addEventListener('click',()=>loadAudit().catch(e=>notify(e.message,'error','auditNotice')));
 async function logout(){window.__paysaathiLoggingOut=true;await endStaffSession();await supabase.auth.signOut({scope:'local'});location.replace('login.html?next=admin.html');}
@@ -1025,6 +1060,7 @@ $('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long
 if($('attDate')){const d=new Date();$('attDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 try{
   if(await adminWait(requireAdmin(),'Admin workspace startup',18000)){
+    startAdminRealtime();
     adminWait(startStaffSession(),'Staff session setup',6000).catch(e=>console.warn(e));
     initControlManagers();
     // Unlock the workspace as soon as the admin role is verified. Load panels independently
