@@ -1,6 +1,6 @@
 {
-  "version": "1.6.4",
-  "title": "PaySaathi 1.6.4 — Signup consent",
+  "version": "1.6.5",
+  "title": "PaySaathi 1.6.5 — Mobile signup layout",
   "date": "2026-12-26",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -9,7 +9,8 @@
     "Added a private Admin Error Log in System Health to review recent browser-side errors.",
     "Added live read-only health checks for Service Manager and the customer notification inbox.",
     "Notification publishing now explains when an image upload may be the failing step.",
-    "Signup now requires users to accept the Terms & Conditions and acknowledge the Privacy Policy before account creation."
+    "Signup now requires users to accept the Terms & Conditions and acknowledge the Privacy Policy before account creation.",
+    "Improved signup readability on touch devices, including Android browsers using Desktop-site mode, while preserving the desktop layout."
   ],
   "minimumVersion": "1.1.0"
 }
