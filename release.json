@@ -1,12 +1,13 @@
 {
-  "version": "1.6.0",
-  "title": "PaySaathi 1.6.0 — automatic app updates",
+  "version": "1.6.1",
+  "title": "PaySaathi 1.6.1 — Admin reliability fixes",
   "date": "2026-12-26",
   "notes": [
-    "New website and PWA builds now install automatically without an Update now prompt.",
-    "Open pages refresh automatically after the new service worker takes control.",
-    "Automatic refresh is deferred while form edits are unsaved to help protect user-entered data.",
-    "Update checks run hourly while the app is open and immediately when it starts."
+    "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
+    "Fixed service deletion to call the correct Supabase RPC parameter.",
+    "Added clearer connection error guidance for service and notification actions.",
+    "Added a private Admin Error Log in System Health to review recent browser-side errors.",
+    "Notification publishing now explains when an image upload may be the failing step."
   ],
   "minimumVersion": "1.1.0"
 }
