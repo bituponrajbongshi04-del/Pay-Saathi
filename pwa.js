@@ -1,4 +1,4 @@
-/* PaySaathi install and user-approved app updates. */
+/* PaySaathi install prompt and automatic app updates. */
 (() => {
   "use strict";
   const base = new URL("./", location.href);
@@ -7,9 +7,20 @@
   let installPrompt = null;
   let registration = null;
   let reloading = false;
-  // Do not reload merely because a service worker takes control after a
-  // browser mode switch or another tab update. Reload only after the user
-  // explicitly approves an update in the update prompt.
+  let updatePending = false;
+  let hasUnsavedChanges = false;
+  const hadControllerAtStart = !!navigator.serviceWorker?.controller;
+  // New builds activate automatically. If a user is editing a form, defer
+  // the refresh until the form is submitted or the page is otherwise safe.
+  document.addEventListener("input", event => { if (event.target && event.target.closest && event.target.closest("form")) hasUnsavedChanges = true; }, true);
+  document.addEventListener("change", event => { if (event.target && event.target.closest && event.target.closest("form")) hasUnsavedChanges = true; }, true);
+  document.addEventListener("submit", () => { setTimeout(() => { hasUnsavedChanges = false; applyPendingUpdate(); }, 1800); }, true);
+  function applyPendingUpdate() {
+    if (!updatePending || hasUnsavedChanges || document.visibilityState !== "visible" || reloading) return;
+    reloading = true;
+    setTimeout(() => location.reload(), 500);
+  }
+  document.addEventListener("visibilitychange", applyPendingUpdate);
 
   const style = document.createElement("style");
   style.textContent = `
@@ -67,45 +78,7 @@
     later.textContent = "Not now";
     dock.hidden = false;
   }
-  function showUpdate(release) {
-    mode = "update";
-    title.textContent = release.title || "PaySaathi update available";
-    sub.textContent = "Version " + (release.version || "new") + " is ready. Review what changed:";
-    notes.innerHTML = "";
-    (Array.isArray(release.notes) ? release.notes : ["Performance and compatibility improvements."]).forEach(item => {
-      const li = document.createElement("li");
-      li.textContent = item;
-      notes.appendChild(li);
-    });
-    notes.hidden = false;
-    action.textContent = "Update now";
-    later.textContent = "Later";
-    dock.hidden = false;
-  }
-  async function readRelease() {
-    try {
-      const response = await fetch(url("release.json") + "?t=" + Date.now(), {cache:"no-store"});
-      if (!response.ok) throw new Error("Release notes unavailable");
-      return await response.json();
-    } catch (_) { return {version:"new",title:"PaySaathi update available",notes:["A new version is ready to install."]}; }
-  }
-  async function checkWaitingWorker() {
-    if (registration && registration.waiting && navigator.serviceWorker.controller) {
-      showUpdate(await readRelease());
-    }
-  }
-
   action.addEventListener("click", async () => {
-    if (mode === "update") {
-      if (!registration || !registration.waiting) { location.reload(); return; }
-      action.disabled = true;
-      action.textContent = "Updating…";
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!reloading) { reloading = true; location.reload(); }
-      }, {once:true});
-      registration.waiting.postMessage({type:"PWAY_SKIP_WAITING"});
-      return;
-    }
     if (installPrompt) {
       installPrompt.prompt();
       const choice = await installPrompt.userChoice;
@@ -134,19 +107,18 @@
   window.addEventListener("appinstalled", () => { installPrompt = null; dock.hidden = true; });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      // The first controller on a fresh install is not an update.
+      if (!hadControllerAtStart) return;
+      updatePending = true;
+      applyPendingUpdate();
+    });
     navigator.serviceWorker.register(url("service-worker.js"), {scope:base.pathname})
       .then(async reg => {
         registration = reg;
-        await checkWaitingWorker();
-        reg.addEventListener("updatefound", () => {
-          const worker = reg.installing;
-          if (!worker) return;
-          worker.addEventListener("statechange", async () => {
-            if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdate(await readRelease());
-          });
-        });
+        // Ask the browser to check immediately, then periodically while open.
         reg.update().catch(() => {});
-        setInterval(() => reg.update().catch(() => {}), 6 * 60 * 60 * 1000);
+        setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
       })
       .catch(error => console.warn("PaySaathi app update check:", error));
   }
