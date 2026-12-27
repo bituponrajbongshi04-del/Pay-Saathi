@@ -840,6 +840,7 @@ async function loadSettings(){
   $('promoDescription').value=String(site.promo_description??'Discover convenient digital services with PaySaathi.');
   $('promoCtaText').value=String(site.promo_cta_text??'Explore services');
   $('promoCtaUrl').value=String(site.promo_cta_url??'index.html#services');
+  updatePromoPreviewCopy();
   $('promoDesktopPreview').src=String(site.promo_desktop_image_url??'');$('promoDesktopPreview').style.display=site.promo_desktop_image_url?'block':'none';
   $('promoMobilePreview').src=String(site.promo_mobile_image_url??'');$('promoMobilePreview').style.display=site.promo_mobile_image_url?'block':'none';
   updateDashboardBannerPreview($('dashboardBannerImageUrl').value);
