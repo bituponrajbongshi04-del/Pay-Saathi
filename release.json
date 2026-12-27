@@ -1,6 +1,6 @@
 {
-  "version": "1.6.7",
-  "title": "PaySaathi 1.6.7 — Signup readiness",
+  "version": "1.6.8",
+  "title": "PaySaathi 1.6.8 — Central access control",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -13,7 +13,9 @@
     "Improved signup readability on touch devices, including Android browsers using Desktop-site mode, while preserving the desktop layout.",
     "Signup button label simplified to Sign up; consent checkbox stays neutral grey until checked, then turns PaySaathi blue.",
     "Staff & Payroll now subscribes to secure Supabase Realtime updates and refreshes the visible payroll workspace without a full-page reload. Manual refresh remains available as a fallback.",
-    "Signup button now stays grey and disabled until all required fields are valid, mobile number is valid, passwords match, and Terms & Conditions/Privacy Policy consent is checked. The button then activates with PaySaathi blue glow."
+    "Signup button now stays grey and disabled until all required fields are valid, mobile number is valid, passwords match, and Terms & Conditions/Privacy Policy consent is checked. The button then activates with PaySaathi blue glow.",
+    "Added Admin Platform Settings controls to pause or resume customer login and new signup independently, with editable temporary messages.",
+    "Login and signup pages now read their availability from Supabase and block the customer flow when disabled. Admin Login remains available to restore access."
   ],
   "minimumVersion": "1.1.0"
 }
