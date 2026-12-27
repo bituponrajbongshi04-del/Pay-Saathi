@@ -219,6 +219,11 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
     <div class="toolbar" style="margin-top:14px"><button class="btn primary" id="sendPersonalNotice">Publish update</button></div>
     <p class="muted" style="font-size:.75rem;margin:10px 0 0">Published updates are saved in Supabase. Customers see global updates on their dashboard and in Notifications after refreshing or reopening the app.</p>
   </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-head"><div><h3>Published updates</h3><p>Review, edit or remove the latest 50 customer announcements in this workspace.</p></div><button class="btn" id="noticeHistoryRefresh">↻ Refresh</button></div>
+    <div class="notice" id="noticeHistoryFeedback" role="status" aria-live="polite"></div>
+    <div class="table-wrap"><table><thead><tr><th>Update</th><th>Audience</th><th>Published</th><th>Image</th><th>Actions</th></tr></thead><tbody id="noticeHistoryBody"><tr><td colspan="5">Loading published updates…</td></tr></tbody></table></div>
+  </div>
 </section>
 <section class="section" id="section-settings">
   <div class="page-head"><div><h2>Platform Settings</h2><p>Manage customer-facing announcements, important notices, maintenance status and support contact details.</p></div><button class="btn" id="settingsRefresh">↻ Reload settings</button></div>
@@ -1128,45 +1133,51 @@ $('savePayoutSettings')?.addEventListener('click',()=>savePayoutSettings().catch
 $('auditRefresh')?.addEventListener('click',()=>loadAudit().catch(e=>notify(e.message,'error','auditNotice')));
 async function logout(){window.__paysaathiLoggingOut=true;await endStaffSession();await supabase.auth.signOut({scope:'local'});location.replace('login.html?next=admin.html');}
 $('testCreditCreate')?.addEventListener('click',()=>createTestCredit().catch(e=>notify(e.message,'error','testCreditNotice')));$('refundRefresh')?.addEventListener('click',()=>loadRefundRequests().catch(e=>notify(e.message,'error','refundNotice')));$('logoutBtn').addEventListener('click',logout);$('refreshBtn').addEventListener('click',refreshAll);$('usersRefresh').addEventListener('click',()=>loadUsers().catch(e=>notify(e.message,'error')));$('txRefresh').addEventListener('click',()=>loadTransactions().catch(e=>notify(e.message,'error')));$('analyticsRefresh').addEventListener('click',refreshAll);$('settingsRefresh').addEventListener('click',()=>loadSettings().catch(e=>notify(e.message,'error','settingsNotice')));$('personalNoticeImage')?.addEventListener('change',()=>{const file=$('personalNoticeImage').files?.[0],preview=$('personalNoticeImagePreview'),img=$('personalNoticePreviewImg');if(!file){preview.style.display='none';return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){$('personalNoticeImage').value='';preview.style.display='none';notify('Choose a PNG, JPG or WebP image up to 3 MB.','error','personalNoticeFeedback');return;}img.src=URL.createObjectURL(file);preview.style.display='block';});
+let editingNoticeId=null,noticeHistoryCache=[];
+function noticeFeedback(message,type=''){const el=$('noticeHistoryFeedback');if(el){el.className='notice show '+type;el.textContent=message;}}
+function clearNoticeEditor(){editingNoticeId=null;$('personalNoticeTitle').value='';$('personalNoticeMessage').value='';$('personalNoticeRecipient').value='';$('personalNoticeImage').value='';$('personalNoticeImagePreview').style.display='none';$('sendPersonalNotice').textContent='Publish update';$('cancelNoticeEdit')?.remove();}
+function renderNoticeHistory(){
+ const body=$('noticeHistoryBody');if(!body)return;
+ if(!noticeHistoryCache.length){body.innerHTML='<tr><td colspan="5">No published updates yet.</td></tr>';return;}
+ body.innerHTML=noticeHistoryCache.map(n=>'<tr><td><strong>'+esc(n.title)+'</strong><div class="muted" style="max-width:320px;white-space:normal">'+esc(n.message).slice(0,150)+'</div></td><td>'+(n.user_id?'Selected customer':'All customers')+'</td><td>'+esc(new Date(n.created_at).toLocaleString('en-IN'))+'</td><td>'+(n.image_url?'<a href="'+esc(n.image_url)+'" target="_blank" rel="noopener">View image</a>':'—')+'</td><td><div class="toolbar"><button class="btn" data-notice-edit="'+esc(n.id)+'">Edit</button><button class="btn danger" data-notice-delete="'+esc(n.id)+'">Delete</button></div></td></tr>').join('');
+}
+async function loadNoticeHistory(){
+ const body=$('noticeHistoryBody');if(body)body.innerHTML='<tr><td colspan="5">Loading published updates…</td></tr>';
+ const {data:tenantId,error:tenantError}=await supabase.rpc('ps_current_tenant_id');if(tenantError)throw tenantError;if(!tenantId)throw new Error('No active workspace is linked to this administrator account.');
+ const {data,error}=await supabase.from('ps_notifications').select('id,user_id,title,message,image_url,created_at,tenant_id').eq('tenant_id',tenantId).order('created_at',{ascending:false}).limit(50);if(error)throw error;noticeHistoryCache=data||[];renderNoticeHistory();
+}
+function noticeImagePath(url){const marker='/storage/v1/object/public/paysaathi-branding/',v=String(url||''),i=v.indexOf(marker);return i<0?null:decodeURIComponent(v.slice(i+marker.length).split('?')[0]);}
+async function cleanupNoticeImage(url){const path=noticeImagePath(url);if(!path)return;const {error}=await supabase.storage.from('paysaathi-branding').remove([path]);if(error)recordAdminError('Notification image cleanup failed: '+adminErrorText(error),'notification-image-cleanup');}
+$('noticeHistoryRefresh')?.addEventListener('click',()=>loadNoticeHistory().catch(e=>noticeFeedback('Could not load update history. '+adminErrorText(e),'error')));
+$('noticeHistoryBody')?.addEventListener('click',async ev=>{
+ const edit=ev.target.closest('[data-notice-edit]'),del=ev.target.closest('[data-notice-delete]');
+ if(edit){const n=noticeHistoryCache.find(x=>x.id===edit.dataset.noticeEdit);if(!n)return;editingNoticeId=n.id;$('personalNoticeTitle').value=n.title;$('personalNoticeMessage').value=n.message;$('personalNoticeRecipient').value=n.user_id||'';$('personalNoticeImage').value='';$('personalNoticeImagePreview').style.display='none';$('sendPersonalNotice').textContent='Save changes';if(!$('cancelNoticeEdit'))$('sendPersonalNotice').insertAdjacentHTML('afterend','<button class="btn" id="cancelNoticeEdit" type="button">Cancel edit</button>');$('cancelNoticeEdit').onclick=clearNoticeEditor;$('personalNoticeFeedback').className='notice show';$('personalNoticeFeedback').textContent='Editing selected update. Leave the image empty to keep its current image.';$('personalNoticeTitle').scrollIntoView({behavior:'smooth',block:'center'});return;}
+ if(del){const n=noticeHistoryCache.find(x=>x.id===del.dataset.noticeDelete);if(!n||!confirm('Delete this customer update? This cannot be undone.'))return;del.disabled=true;try{const {error}=await supabase.from('ps_notifications').delete().eq('id',n.id);if(error)throw error;await cleanupNoticeImage(n.image_url);noticeHistoryCache=noticeHistoryCache.filter(x=>x.id!==n.id);renderNoticeHistory();noticeFeedback('Update deleted successfully.','ok');if(editingNoticeId===n.id)clearNoticeEditor();}catch(e){noticeFeedback('Could not delete update. '+adminErrorText(e),'error');}finally{del.disabled=false;}}
+});
 $('sendPersonalNotice')?.addEventListener('click',async()=>{
- const button=$('sendPersonalNotice'),feedback=$('personalNoticeFeedback');
+ const button=$('sendPersonalNotice'),feedback=$('personalNoticeFeedback'),isEditing=!!editingNoticeId;
  const title=$('personalNoticeTitle').value.trim(),message=$('personalNoticeMessage').value.trim(),user_id=$('personalNoticeRecipient').value||null,file=$('personalNoticeImage').files?.[0]||null;
  if(!title||!message){feedback.className='notice show error';feedback.textContent='Please enter both an update title and message.';return;}
  if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024)){feedback.className='notice show error';feedback.textContent='Please choose a PNG, JPG or WebP image smaller than 3 MB.';return;}
- button.disabled=true;button.textContent='Publishing…';feedback.className='notice show';feedback.textContent='Checking administrator session and workspace…';
- let uploadedPath=null;
+ button.disabled=true;button.textContent=isEditing?'Saving…':'Publishing…';feedback.className='notice show';feedback.textContent='Checking administrator session and workspace…';
+ let uploadedPath=null,oldImageUrl=null;
  try{
-  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
-  if(sessionError)throw new Error('Session check failed: '+adminErrorText(sessionError));
-  if(!sessionData?.session)throw new Error('Your administrator session has expired. Sign in again and retry.');
-  const {data:tenantId,error:tenantError}=await supabase.rpc('ps_current_tenant_id');
-  if(tenantError)throw new Error('Workspace check failed: '+adminErrorText(tenantError));
-  if(!tenantId)throw new Error('No active workspace is linked to this administrator account. Contact the platform administrator.');
-  let image_url=null;
-  if(file){
-   feedback.textContent='Uploading the promotion image…';
-   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-   uploadedPath='promotions/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;
-   const {error:uploadError}=await supabase.storage.from('paysaathi-branding').upload(uploadedPath,file,{contentType:file.type,upsert:false,cacheControl:'3600'});
-   if(uploadError)throw new Error('Image upload failed: '+adminErrorText(uploadError));
-   image_url=supabase.storage.from('paysaathi-branding').getPublicUrl(uploadedPath).data.publicUrl;
-  }
-  feedback.textContent='Publishing the update to the selected audience…';
-  const {error:insertError}=await supabase.from('ps_notifications').insert({tenant_id:tenantId,user_id,title,message,image_url,is_read:false});
-  if(insertError)throw new Error('The image was uploaded, but the update could not be saved: '+adminErrorText(insertError));
-  feedback.className='notice show ok';
-  feedback.textContent=user_id?'Update published successfully to the selected customer.':'Update published successfully to all customers in this workspace.';
-  $('personalNoticeTitle').value='';$('personalNoticeMessage').value='';$('personalNoticeImage').value='';$('personalNoticeImagePreview').style.display='none';
- }catch(e){
-  const detail=String(e?.message||e);
-  if(uploadedPath&&/update could not be saved/i.test(detail)){
-   try{await supabase.storage.from('paysaathi-branding').remove([uploadedPath]);}catch(cleanupError){recordAdminError('Could not clean up unused promotion image: '+String(cleanupError?.message||cleanupError),'notification-cleanup');}
-  }
-  feedback.className='notice show error';
-  feedback.textContent='Could not publish update. '+detail+' If the connection was interrupted during publishing, refresh the Updates & Promotions list before retrying to avoid duplicate posts.';
-  recordAdminError(detail,'notification-publish');
- }finally{button.disabled=false;button.textContent='Publish update';}
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw new Error('Session check failed: '+adminErrorText(sessionError));if(!sessionData?.session)throw new Error('Your administrator session has expired. Sign in again and retry.');
+  const {data:tenantId,error:tenantError}=await supabase.rpc('ps_current_tenant_id');if(tenantError)throw new Error('Workspace check failed: '+adminErrorText(tenantError));if(!tenantId)throw new Error('No active workspace is linked to this administrator account. Contact the platform administrator.');
+  const existing=isEditing?noticeHistoryCache.find(x=>x.id===editingNoticeId):null;if(isEditing&&!existing)throw new Error('The selected update is no longer available. Refresh update history.');
+  oldImageUrl=existing?.image_url||null;let image_url=oldImageUrl;
+  if(file){feedback.textContent='Uploading the promotion image…';const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';uploadedPath='promotions/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;const {error}=await supabase.storage.from('paysaathi-branding').upload(uploadedPath,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(error)throw new Error('Image upload failed: '+adminErrorText(error));image_url=supabase.storage.from('paysaathi-branding').getPublicUrl(uploadedPath).data.publicUrl;}
+  feedback.textContent=isEditing?'Saving update changes…':'Publishing the update…';
+  const result=isEditing?await supabase.from('ps_notifications').update({title,message,user_id,image_url}).eq('id',editingNoticeId).eq('tenant_id',tenantId):await supabase.from('ps_notifications').insert({tenant_id:tenantId,user_id,title,message,image_url,is_read:false});
+  if(result.error)throw new Error('The update could not be saved: '+adminErrorText(result.error));
+  if(file&&oldImageUrl&&oldImageUrl!==image_url)await cleanupNoticeImage(oldImageUrl);
+  feedback.className='notice show ok';feedback.textContent=isEditing?'Update changes saved successfully.':(user_id?'Update published successfully to the selected customer.':'Update published successfully to all customers in this workspace.');
+  clearNoticeEditor();await loadNoticeHistory();
+ }catch(e){const detail=String(e?.message||e);if(uploadedPath){try{await supabase.storage.from('paysaathi-branding').remove([uploadedPath]);}catch(cleanupError){recordAdminError('Unused notification image cleanup failed: '+String(cleanupError?.message||cleanupError),'notification-cleanup');}}feedback.className='notice show error';feedback.textContent='Could not '+(isEditing?'save changes. ':'publish update. ')+detail+' Refresh update history before retrying if the connection was interrupted.';recordAdminError(detail,'notification-publish');}
+ finally{button.disabled=false;button.textContent=editingNoticeId?'Save changes':'Publish update';}
 });
+loadNoticeHistory().catch(e=>noticeFeedback('Could not load update history. '+adminErrorText(e),'error'));
+
 $('saveSupportContacts').addEventListener('click',async()=>{const b=$('saveSupportContacts');b.disabled=true;b.textContent='Saving…';try{await saveSupportBranding();}catch(e){notify('Could not publish support contacts: '+e.message,'error','settingsNotice');}finally{b.disabled=false;b.textContent='Save & publish support contacts';}});$('userSearch').addEventListener('input',renderUsers);$('walletAdjustSubmit')?.addEventListener('click',()=>submitWalletAdjustment().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('walletAdjustHistoryRefresh')?.addEventListener('click',()=>loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('txSearch').addEventListener('input',renderTransactions);$('txStatus').addEventListener('change',renderTransactions);$('exportBtn').addEventListener('click',exportCsv);document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveSetting(b.dataset.save)));
 $('archiveRefresh')?.addEventListener('click',()=>loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice')));$('archiveSearch')?.addEventListener('input',renderArchivedTickets);
 $('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
