@@ -162,6 +162,37 @@ main{padding:42px 20px 54px}
 .intro.has-promo .auth-promo picture{aspect-ratio:2/3!important;background:transparent!important;border-radius:14px!important}
 .intro.has-promo .auth-promo img{object-fit:cover!important;object-position:center!important;background:transparent!important;border-radius:14px!important}
 @media(max-width:850px){.intro.has-promo .auth-promo picture{aspect-ratio:16/9!important}.intro.has-promo .auth-promo img{object-fit:cover!important}}
+
+/* Shared PaySaathi ad display frame: same canvas on Signup and Login. */
+.auth-promo:not([hidden]){
+ display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
+ justify-content:stretch!important;align-items:stretch!important;
+ width:min(100%,390px)!important;height:auto!important;max-height:min(74vh,720px)!important;
+ aspect-ratio:2/3!important;min-height:0!important;margin:auto!important;padding:9px!important;
+ border:1px solid rgba(89,220,255,.72)!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#06172b,#0a4772 58%,#06172b)!important;
+ box-shadow:0 18px 48px rgba(0,10,30,.32),inset 0 0 0 1px rgba(255,255,255,.08)!important;
+ overflow:hidden!important;gap:0!important;
+}
+.auth-promo .promo-frame-top,.auth-promo .promo-frame-bottom{
+ flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;
+ color:#bcefff;background:linear-gradient(90deg,#071c32,#0b3659,#071c32);
+ font:800 9px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:1.5px;
+}
+.auth-promo .promo-frame-top{height:34px;border-radius:13px 13px 0 0;border-bottom:1px solid rgba(64,205,255,.22)}
+.auth-promo .promo-frame-bottom{height:38px;border-radius:0 0 13px 13px;border-top:1px solid rgba(64,205,255,.22);font-size:8px;letter-spacing:1px;color:#e1f8ff}
+.auth-promo picture{display:flex!important;flex:1 1 auto!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;
+ padding:10px 8px!important;overflow:hidden!important;background:linear-gradient(145deg,#041326,#092b4c)!important}
+.auth-promo img{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;background:transparent!important}
+.intro.has-promo{display:flex!important;align-items:center!important;justify-content:center!important}
+.intro.has-promo .auth-promo{position:relative!important;inset:auto!important;max-width:390px!important;height:auto!important;min-height:0!important}
+@media(max-width:850px){
+ .auth-promo:not([hidden]){width:min(100%,360px)!important;max-height: min(70vh,640px)!important}
+ .intro.has-promo{padding:18px!important}
+}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -185,7 +216,7 @@ main{padding:42px 20px 54px}
 <div class="benefit"><span class="check">✓</span><span>Services in one place</span></div>
 <div class="benefit"><span class="check">✓</span><span>Account-based access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Mobile-friendly design</span></div>
-</div></div><div class="auth-promo" id="authPromo" hidden><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
+</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">PAYSAATHI · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
 <div class="intro-foot">PaySaathi · A simpler way to access services</div>
 </section>
 <section class="form-panel">
