@@ -1154,29 +1154,39 @@ $('noticeHistoryBody')?.addEventListener('click',async ev=>{
  if(edit){const n=noticeHistoryCache.find(x=>x.id===edit.dataset.noticeEdit);if(!n)return;editingNoticeId=n.id;$('personalNoticeTitle').value=n.title;$('personalNoticeMessage').value=n.message;$('personalNoticeRecipient').value=n.user_id||'';$('personalNoticeImage').value='';$('personalNoticeImagePreview').style.display='none';$('sendPersonalNotice').textContent='Save changes';if(!$('cancelNoticeEdit'))$('sendPersonalNotice').insertAdjacentHTML('afterend','<button class="btn" id="cancelNoticeEdit" type="button">Cancel edit</button>');$('cancelNoticeEdit').onclick=clearNoticeEditor;$('personalNoticeFeedback').className='notice show';$('personalNoticeFeedback').textContent='Editing selected update. Leave the image empty to keep its current image.';$('personalNoticeTitle').scrollIntoView({behavior:'smooth',block:'center'});return;}
  if(del){const n=noticeHistoryCache.find(x=>x.id===del.dataset.noticeDelete);if(!n||!confirm('Delete this customer update? This cannot be undone.'))return;del.disabled=true;try{const {error}=await supabase.from('ps_notifications').delete().eq('id',n.id);if(error)throw error;await cleanupNoticeImage(n.image_url);noticeHistoryCache=noticeHistoryCache.filter(x=>x.id!==n.id);renderNoticeHistory();noticeFeedback('Update deleted successfully.','ok');if(editingNoticeId===n.id)clearNoticeEditor();}catch(e){noticeFeedback('Could not delete update. '+adminErrorText(e),'error');}finally{del.disabled=false;}}
 });
+async function noticeFileBase64(file){
+ const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
+ for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+ return btoa(binary);
+}
 $('sendPersonalNotice')?.addEventListener('click',async()=>{
  const button=$('sendPersonalNotice'),feedback=$('personalNoticeFeedback'),isEditing=!!editingNoticeId;
  const title=$('personalNoticeTitle').value.trim(),message=$('personalNoticeMessage').value.trim(),user_id=$('personalNoticeRecipient').value||null,file=$('personalNoticeImage').files?.[0]||null;
  if(!title||!message){feedback.className='notice show error';feedback.textContent='Please enter both an update title and message.';return;}
+ if(title.length>160){feedback.className='notice show error';feedback.textContent='The update title must be 160 characters or fewer.';return;}
  if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024)){feedback.className='notice show error';feedback.textContent='Please choose a PNG, JPG or WebP image smaller than 3 MB.';return;}
- button.disabled=true;button.textContent=isEditing?'Saving…':'Publishing…';feedback.className='notice show';feedback.textContent='Checking administrator session and workspace…';
- let uploadedPath=null,oldImageUrl=null;
+ button.disabled=true;button.textContent=isEditing?'Saving…':'Publishing…';feedback.className='notice show';feedback.textContent='Verifying administrator access…';
  try{
-  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw new Error('Session check failed: '+adminErrorText(sessionError));if(!sessionData?.session)throw new Error('Your administrator session has expired. Sign in again and retry.');
-  const {data:tenantId,error:tenantError}=await supabase.rpc('ps_current_tenant_id');if(tenantError)throw new Error('Workspace check failed: '+adminErrorText(tenantError));if(!tenantId)throw new Error('No active workspace is linked to this administrator account. Contact the platform administrator.');
-  const existing=isEditing?noticeHistoryCache.find(x=>x.id===editingNoticeId):null;if(isEditing&&!existing)throw new Error('The selected update is no longer available. Refresh update history.');
-  oldImageUrl=existing?.image_url||null;let image_url=oldImageUrl;
-  if(file){feedback.textContent='Uploading the promotion image…';const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';uploadedPath='promotions/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'.'+ext;const {error}=await supabase.storage.from('paysaathi-branding').upload(uploadedPath,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(error)throw new Error('Image upload failed: '+adminErrorText(error));image_url=supabase.storage.from('paysaathi-branding').getPublicUrl(uploadedPath).data.publicUrl;}
-  feedback.textContent=isEditing?'Saving update changes…':'Publishing the update…';
-  const result=isEditing?await supabase.from('ps_notifications').update({title,message,user_id,image_url}).eq('id',editingNoticeId).eq('tenant_id',tenantId):await supabase.from('ps_notifications').insert({tenant_id:tenantId,user_id,title,message,image_url,is_read:false});
-  if(result.error)throw new Error('The update could not be saved: '+adminErrorText(result.error));
-  if(file&&oldImageUrl&&oldImageUrl!==image_url)await cleanupNoticeImage(oldImageUrl);
-  feedback.className='notice show ok';feedback.textContent=isEditing?'Update changes saved successfully.':(user_id?'Update published successfully to the selected customer.':'Update published successfully to all customers in this workspace.');
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError)throw new Error('Session check failed: '+adminErrorText(sessionError));
+  if(!sessionData?.session)throw new Error('Your administrator session has expired. Sign in again and retry.');
+  let image=null;
+  if(file){feedback.textContent='Preparing the promotion image securely…';image={name:file.name,type:file.type,base64:await noticeFileBase64(file)};}
+  feedback.textContent=isEditing?'Saving update securely…':'Publishing update securely…';
+  const {data,error}=await supabase.functions.invoke('paysaathi-publish-notice',{body:{notice_id:editingNoticeId,user_id,title,message,image}});
+  if(error){
+   let detail=error.message||'The secure publishing service returned an error.';
+   try{const payload=await error.context?.json();if(payload?.error)detail=payload.error;}catch{}
+   throw new Error(detail);
+  }
+  if(!data?.success)throw new Error(data?.error||'The server did not confirm that the update was saved.');
+  feedback.className='notice show ok';feedback.textContent=data.message||(isEditing?'Update changes saved successfully.':'Update published successfully.');
   clearNoticeEditor();await loadNoticeHistory();
- }catch(e){const detail=String(e?.message||e);if(uploadedPath){try{await supabase.storage.from('paysaathi-branding').remove([uploadedPath]);}catch(cleanupError){recordAdminError('Unused notification image cleanup failed: '+String(cleanupError?.message||cleanupError),'notification-cleanup');}}feedback.className='notice show error';feedback.textContent='Could not '+(isEditing?'save changes. ':'publish update. ')+detail+' Refresh update history before retrying if the connection was interrupted.';recordAdminError(detail,'notification-publish');}
- finally{button.disabled=false;button.textContent=editingNoticeId?'Save changes':'Publish update';}
+ }catch(e){
+  const detail=String(e?.message||e);feedback.className='notice show error';feedback.textContent='Could not '+(isEditing?'save changes. ':'publish update. ')+detail+' No success will be shown unless the server confirms the save.';
+  recordAdminError(detail,'notification-publish');
+ }finally{button.disabled=false;button.textContent=editingNoticeId?'Save changes':'Publish update';}
 });
-loadNoticeHistory().catch(e=>noticeFeedback('Could not load update history. '+adminErrorText(e),'error'));
 
 $('saveSupportContacts').addEventListener('click',async()=>{const b=$('saveSupportContacts');b.disabled=true;b.textContent='Saving…';try{await saveSupportBranding();}catch(e){notify('Could not publish support contacts: '+e.message,'error','settingsNotice');}finally{b.disabled=false;b.textContent='Save & publish support contacts';}});$('userSearch').addEventListener('input',renderUsers);$('walletAdjustSubmit')?.addEventListener('click',()=>submitWalletAdjustment().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('walletAdjustHistoryRefresh')?.addEventListener('click',()=>loadWalletAdjustmentHistory().catch(e=>notify(e.message,'error','walletAdjustNotice')));$('txSearch').addEventListener('input',renderTransactions);$('txStatus').addEventListener('change',renderTransactions);$('exportBtn').addEventListener('click',exportCsv);document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveSetting(b.dataset.save)));
 $('archiveRefresh')?.addEventListener('click',()=>loadArchivedTickets().catch(e=>notify(e.message,'error','supportNotice')));$('archiveSearch')?.addEventListener('input',renderArchivedTickets);
