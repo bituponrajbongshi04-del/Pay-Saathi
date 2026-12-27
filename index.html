@@ -163,6 +163,20 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
  .visual{min-height:320px}
  .hero h1{font-size:clamp(34px,9vw,42px);letter-spacing:-2px}
 }
+
+/* Independent homepage campaign card: framed image, full artwork visible. */
+.home-promo:not([hidden]){display:grid!important;grid-template-rows:34px auto auto!important;gap:0!important;width:min(100%,420px)!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 auto 26px!important;padding:9px!important;border:1px solid rgba(72,207,255,.48)!important;border-radius:22px!important;background:linear-gradient(145deg,#06182d,#0a3d67 58%,#071d35)!important;box-shadow:0 18px 48px rgba(4,25,48,.22),inset 0 0 0 1px rgba(255,255,255,.08)!important;overflow:hidden!important}
+.home-promo-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;color:#bdefff;background:linear-gradient(90deg,#071c32,#0b3659,#071c32);font:800 9px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:1.2px;border-bottom:1px solid rgba(64,205,255,.22);border-radius:13px 13px 0 0}
+.home-promo picture{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;aspect-ratio:4/5!important;min-height:0!important;padding:8px!important;overflow:hidden!important;background:radial-gradient(circle at 50% 30%,#0c3d68,#041326 78%)!important}
+.home-promo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;background:transparent!important}
+.home-promo-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 12px 10px;border-top:1px solid rgba(64,205,255,.24);background:linear-gradient(90deg,#071c32,#0b3659,#071c32);color:#eaf9ff}
+.home-promo-copy{display:block!important;min-width:0!important}
+.home-promo-copy h2{margin:0 0 3px!important;color:#fff!important;font-size:clamp(14px,2vw,18px)!important;line-height:1.25!important;letter-spacing:-.3px!important}
+.home-promo-copy p{margin:0!important;color:#b9d8eb!important;font-size:10px!important;line-height:1.45!important}
+.home-promo-bottom>a{display:inline-flex;flex:none;align-items:center;justify-content:center;padding:9px 12px;border-radius:10px;background:linear-gradient(110deg,#159de0,#0872ba);color:#fff!important;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px #008bd433}
+@media(max-width:1100px){.home-promo:not([hidden]){width:min(100%,420px)!important;margin:0 auto 24px!important}}
+@media(max-width:600px){.home-promo:not([hidden]){width:min(100%,340px)!important;margin:0 auto 20px!important;padding:7px!important;border-radius:18px!important}.home-promo picture{aspect-ratio:4/5!important}.home-promo-bottom{align-items:flex-start;flex-direction:column}.home-promo-bottom>a{align-self:flex-start}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -180,7 +194,7 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 <div class="wrap mobile-nav" id="mobileNav"><a href="#services">Services</a><a href="#preview">Dashboard preview</a><a href="#why">Why PaySaathi</a><a href="#how">How it works</a><a href="business.html">For Business</a><a href="contact-support.html">Support</a><a href="login.html">Customer Login</a><a href="admin-login.html">Admin Login</a><a href="signup.html">Register</a></div></header>
 <main>
 <section class="hero" id="homeHero"><div class="wrap hero-grid"><div class="hero-copy">
-<div class="home-promo" id="homePromo" hidden><picture><source id="homePromoMobileSource" media="(max-width:850px)"><img id="homePromoImage" alt="PaySaathi promotion"></picture><div class="home-promo-copy"><span>PAYSAATHI FEATURE</span><h2 id="homePromoHeadline"></h2><p id="homePromoDescription"></p><a id="homePromoCta" href="index.html#services" hidden></a></div></div>
+<div class="home-promo" id="homePromo" hidden><div class="home-promo-top"><span>PAYSAATHI</span><span>FEATURED PROMOTION</span></div><picture><source id="homePromoMobileSource" media="(max-width:850px)"><img id="homePromoImage" alt="PaySaathi promotion"></picture><div class="home-promo-bottom"><div class="home-promo-copy"><h2 id="homePromoHeadline"></h2><p id="homePromoDescription"></p></div><a id="homePromoCta" href="index.html#services" hidden>Explore services&nbsp; →</a></div></div>
 <div class="eyebrow"><i class="pulse"></i> Your trusted digital service companion</div>
 <h1>Your everyday services.<br><em>One smart Saathi.</em></h1>
 <p class="lead">Create your account, complete KYC and get verified. Once your account is activated, add funds and access supported recharges, bill payments and other digital services — all from one simple dashboard.</p>
@@ -284,7 +298,7 @@ try{const {data,error}=await supabase.rpc('paysaathi_get_public_branding');if(er
 async function loadHomeSiteUpdates(){
  try{const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');if(error)throw error;const status=data||{};
   const promo=document.getElementById('homePromo');
-  if(promo&&status.promo_enabled===true&&status.promo_show_home!==false){
+  if(promo&&status.promo_show_home===true){
    const image=document.getElementById('homePromoImage'),mobileSource=document.getElementById('homePromoMobileSource'),desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
    const safe=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}}; 
    const d=safe(desktop),m=safe(mobile);if(d){image.src=d;image.style.display='block';}else{image.removeAttribute('src');image.style.display='none';}
