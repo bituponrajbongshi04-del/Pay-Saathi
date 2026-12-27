@@ -1,6 +1,6 @@
 {
-  "version": "1.7.5",
-  "title": "PaySaathi 1.7.5 — Responsive shared promotions",
+  "version": "1.7.6",
+  "title": "PaySaathi 1.7.6 — Exact-size promotion studio",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -30,7 +30,8 @@
     "Customer update publishing now uses an authenticated server-side function for image upload and notification saving, avoiding browser direct Storage upload failures.",
     "The publishing endpoint verifies the active administrator session and workspace, validates selected customer membership, limits images to 3 MB, and cleans up failed uploads.",
     "Fixed Android browser promotion-image reading by using FileReader instead of File.arrayBuffer, with clearer retry errors.",
-    "Unified the admin-controlled promotion banner across Home, Signup and Login. Uploaded portrait and landscape images now use a contained, reserved image frame to avoid cropping and layout shifts on refresh."
+    "Unified the admin-controlled promotion banner across Home, Signup and Login. Uploaded portrait and landscape images now use a contained, reserved image frame to avoid cropping and layout shifts on refresh.",
+    "Admin promotion editor now shows live desktop and phone previews, original image dimensions/aspect ratio/file size, and exact published output dimensions. Uploaded creatives are automatically fitted to 1200×1500 desktop and 1200×675 phone WebP canvases without cropping."
   ],
   "minimumVersion": "1.1.0"
 }
