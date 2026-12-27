@@ -215,6 +215,33 @@ html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd
 @media(max-width:850px){.intro.has-promo{width:100%!important;min-height:0!important;padding:18px!important;border-radius:20px 20px 0 0!important}.intro.has-promo .auth-promo:not([hidden]){width:min(100%,340px)!important;max-height:min(68vh,620px)!important}}
 @media(max-width:600px){.intro.has-promo{padding:16px!important}.intro.has-promo .auth-promo:not([hidden]){width:min(100%,340px)!important;max-height:min(66vh,600px)!important;border-radius:18px!important}}
 
+
+/* Mobile-first auth flow: keep the form first and move the promotion below it. */
+@media(max-width:850px){
+ .auth-shell,.layout{grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important}
+ .auth-shell>.form-panel,.layout>.form-panel{order:1!important}
+ .auth-shell>.intro,.layout>.intro{order:2!important;min-height:0!important;border-radius:0 0 20px 20px!important}
+ .intro.has-promo{padding:20px 16px 22px!important}
+ .intro.has-promo .auth-promo:not([hidden]){width:min(100%,360px)!important;max-height:none!important;aspect-ratio:2/3!important;margin:0 auto!important}
+ .auth-shell{min-height:0!important}
+}
+.auth-afterglow{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;margin:24px auto 0;padding:20px 24px;border:1px solid #cce8f7;border-radius:22px;background:linear-gradient(115deg,#ffffffed,#edf8ffed 55%,#e3f5ffed);box-shadow:0 14px 36px rgba(12,76,117,.08)}
+.auth-afterglow:before{content:"";position:absolute;z-index:-1;inset:-60% -20%;background:linear-gradient(105deg,transparent 38%,#ffffffa8 48%,transparent 58%);transform:translateX(-65%);animation:authGlowSweep 9s ease-in-out infinite}
+.auth-afterglow:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:15%;top:-140px;border:1px solid #52c5ed55;border-radius:50%;box-shadow:0 0 0 22px #52c5ed0d,0 0 0 46px #52c5ed0a;animation:authOrbit 8s ease-in-out infinite alternate}
+.auth-afterglow-copy small{display:block;margin-bottom:4px;color:#087db9;font-size:9px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.auth-afterglow-copy strong{display:block;color:#102c46;font-size:15px;letter-spacing:-.35px}
+.auth-afterglow-copy p{margin:4px 0 0;color:#6b8092;font-size:11px;line-height:1.55}
+.auth-afterglow-items{display:flex;align-items:center;gap:9px}
+.auth-afterglow-item{display:grid;justify-items:center;gap:5px;min-width:76px;padding:10px 11px;border:1px solid #d5eaf6;border-radius:14px;background:#ffffffc9;color:#315a77;font-size:9px;font-weight:800;text-align:center;animation:authFloat 4.8s ease-in-out infinite}
+.auth-afterglow-item:nth-child(2){animation-delay:-1.4s}
+.auth-afterglow-item:nth-child(3){animation-delay:-2.8s}
+.auth-afterglow-item span{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;background:linear-gradient(145deg,#d8f5ff,#e9f3ff);color:#087fca;font-size:16px}
+@keyframes authGlowSweep{0%,65%{transform:translateX(-65%)}100%{transform:translateX(65%)}}
+@keyframes authOrbit{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(-16px,12px,0) rotate(22deg)}}
+@keyframes authFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:850px){.auth-afterglow{grid-template-columns:1fr;gap:13px;margin-top:16px;padding:17px 15px;border-radius:18px}.auth-afterglow-copy strong{font-size:14px}.auth-afterglow-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.auth-afterglow-item{min-width:0;padding:9px 5px;font-size:8px}.auth-afterglow-item span{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.auth-afterglow:before,.auth-afterglow:after,.auth-afterglow-item{animation:none!important}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -285,6 +312,7 @@ html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd
       <div class="note"><span>🔒</span><span>Your account is protected by Supabase authentication. Never share your email verification code with anyone.</span></div>
     </section>
   </div>
+<section class="auth-afterglow" aria-label="PaySaathi service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section>
 </main>
 <footer class="site-footer">© <span id="year"></span> <strong>PaySaathi</strong>. All rights reserved.</footer>
 <script type="module">
