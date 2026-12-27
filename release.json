@@ -1,6 +1,6 @@
 {
-  "version": "1.7.2",
-  "title": "PaySaathi 1.7.2 — Storage and update manager",
+  "version": "1.7.3",
+  "title": "PaySaathi 1.7.3 — Secure promotion publishing",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -26,7 +26,9 @@
     "System Health now checks the active workspace context alongside notification table access.",
     "Restored the missing paysaathi-branding Supabase Storage bucket with a 3 MB image limit and PNG/JPG/WebP restrictions.",
     "Added tenant-scoped published customer update history with edit and delete controls, plus administrator-only delete permission.",
-    "Update history loads after administrator access is verified. Editing keeps the existing image unless a replacement is uploaded."
+    "Update history loads after administrator access is verified. Editing keeps the existing image unless a replacement is uploaded.",
+    "Customer update publishing now uses an authenticated server-side function for image upload and notification saving, avoiding browser direct Storage upload failures.",
+    "The publishing endpoint verifies the active administrator session and workspace, validates selected customer membership, limits images to 3 MB, and cleans up failed uploads."
   ],
   "minimumVersion": "1.1.0"
 }
