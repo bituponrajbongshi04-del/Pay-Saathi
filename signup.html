@@ -128,6 +128,15 @@ html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd
 .auth-promo picture{height:auto;aspect-ratio:4/5;}
 .auth-promo img{aspect-ratio:4/5;}
 @media(max-width:850px){.auth-promo picture{height:auto;aspect-ratio:16/9;}.auth-promo img{aspect-ratio:16/9;}}
+
+/* Full-bleed promotion mode: the uploaded creative becomes the entire blue intro panel. */
+.intro.has-promo{position:relative;display:block;overflow:hidden;padding:0!important;gap:0!important;}
+.intro.has-promo .intro-content,.intro.has-promo .intro-foot{display:none!important;}
+.intro.has-promo .auth-promo{position:absolute;inset:0;width:100%;height:100%;min-height:100%;margin:0;border:0;border-radius:inherit;box-shadow:none;background:#082d58;display:block!important;overflow:hidden;}
+.intro.has-promo .auth-promo picture{position:absolute;inset:0;width:100%;height:100%;min-height:100%;aspect-ratio:auto;display:block;overflow:hidden;background:#082d58;}
+.intro.has-promo .auth-promo img{display:block!important;width:100%;height:100%;min-height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:center;background:#082d58;}
+.intro.has-promo .auth-promo-copy{display:none!important;}
+@media(max-width:850px){.intro.has-promo{min-height:0!important}.intro.has-promo .auth-promo picture{height:100%;aspect-ratio:auto}.intro.has-promo .auth-promo img{height:100%;aspect-ratio:auto;object-fit:cover}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
