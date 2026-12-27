@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.documentElement.classList.add('auth-promo-pending');</script>
 <meta name="theme-color" content="#071d35">
 <meta name="description" content="Sign up for PaySaathi and access everyday digital services from one simple dashboard.">
 <title>Sign Up | PaySaathi</title>
@@ -117,6 +118,8 @@ button,input{font:inherit}
 .auth-promo-copy a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border-radius:10px;background:#fff;color:#075b91;font-size:11px;font-weight:900;text-shadow:none;}
 .intro.has-promo{justify-content:center;gap:14px;padding:30px;}
 .intro.has-promo .intro-content{display:none;}
+html.auth-promo-pending .intro-content{visibility:hidden;}
+html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd);}
 .intro.has-promo .intro-foot{margin-top:0;}
 @media(max-width:850px){.intro.has-promo{justify-content:flex-start;gap:12px;padding:22px 22px 18px}.auth-promo{border-radius:15px}.auth-promo picture{height:clamp(170px,38vw,250px)}.auth-promo-copy{padding:14px 16px}.auth-promo-copy h2{font-size:21px;margin:5px 0}.auth-promo-copy p{font-size:11px;margin-bottom:8px}.auth-promo-copy a{min-height:34px}}
 @media(max-width:600px){.intro.has-promo{padding:17px 16px 15px}.auth-promo picture{height:clamp(170px,58vw,235px)}.auth-promo-copy{padding:13px 14px}.auth-promo-copy h2{font-size:19px}.auth-promo-copy p{font-size:10px}.intro.has-promo .intro-foot{font-size:9px}}
@@ -213,7 +216,7 @@ let signupAllowed = false;
 function renderAuthPromo(status,placement){
  const host=document.getElementById('authPromo');if(!host)return;
  const enabled=status?.promo_enabled===true && status?.['promo_show_'+placement]!==false;
- if(!enabled){host.hidden=true;document.querySelector('.intro')?.classList.remove('has-promo');return;}
+ if(!enabled){host.hidden=true;document.querySelector('.intro')?.classList.remove('has-promo');document.documentElement.classList.remove('auth-promo-pending');return;}
  const desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
  const img=document.getElementById('authPromoImage'),source=document.getElementById('authPromoMobileSource');
  const safeImage=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}};
@@ -224,7 +227,7 @@ function renderAuthPromo(status,placement){
  document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with PaySaathi.');
  const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
- host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');
+ host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');document.documentElement.classList.remove('auth-promo-pending');
 }
 async function refreshSignupAvailability(){
   const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');
@@ -232,6 +235,7 @@ async function refreshSignupAvailability(){
     signupAllowed=false;
     signupAccessNotice.textContent='We cannot verify registration availability right now. Please try again in a moment.';
     signupAccessNotice.style.display='block';
+    document.documentElement.classList.remove('auth-promo-pending');
     updateSignupReadiness();
     return false;
   }
@@ -297,7 +301,7 @@ acceptTerms.addEventListener('change', updateSignupReadiness);
 phoneInput.addEventListener('countrychange', updateSignupReadiness);
 phonePicker.promise.then(updateSignupReadiness).catch(() => updateSignupReadiness());
 updateSignupReadiness();
-refreshSignupAvailability().catch(()=>{signupAllowed=false;signupAccessNotice.textContent='Registration availability could not be checked. Please try again.';signupAccessNotice.style.display='block';updateSignupReadiness();});
+refreshSignupAvailability().catch(()=>{signupAllowed=false;document.documentElement.classList.remove('auth-promo-pending');signupAccessNotice.textContent='Registration availability could not be checked. Please try again.';signupAccessNotice.style.display='block';updateSignupReadiness();});
 
 function showMessage(text, type='error') {
   message.textContent = text;
