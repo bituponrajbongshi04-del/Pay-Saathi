@@ -145,6 +145,13 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 .promo-preview-art{display:flex;flex:1 1 auto;min-height:0;align-items:center;justify-content:center;padding:10px 7px;overflow:hidden;background:linear-gradient(145deg,#041326,#092b4c)}
 .promo-preview-art img{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;background:transparent!important;aspect-ratio:auto!important}
 
+
+.promo-home-switch{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 0 18px;padding:16px 18px;border:1px solid #b8dff2;border-radius:15px;background:linear-gradient(115deg,#f1faff,#fff);box-shadow:0 8px 22px rgba(7,70,112,.06)}
+.promo-home-switch strong{display:block;color:#103b5b;font-size:13px;margin-bottom:3px}
+.promo-home-switch p{margin:0 0 9px;color:#657c90;font-size:11px;line-height:1.55}
+.promo-home-switch .checkline{margin:0;font-weight:800;color:#0b6398}
+@media(max-width:640px){.promo-home-switch{align-items:stretch;flex-direction:column}.promo-home-switch button{width:100%}}
+
 </style>
 <link rel="stylesheet" href="./brand-system.css">
 </head>
@@ -279,7 +286,8 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
       <article class="setting" style="grid-column:1/-1"><h4>Home banner · image and message</h4><p>Publish the customer dashboard banner in one step. Upload PNG, JPG or WebP images up to 12 MB; large images are automatically compressed to fit secure storage. You can also paste a public image URL. Your current live banner stays unchanged if publishing fails.</p><label for="dashboardBannerText">Banner message</label><textarea id="dashboardBannerText" maxlength="500" placeholder="Explore your available services and check announcements for the latest updates."></textarea><label for="dashboardBannerFile">Banner image (optional)</label><input id="dashboardBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="dashboardBannerImageUrl">Or public image URL</label><input id="dashboardBannerImageUrl" type="url" maxlength="500" placeholder="https://example.com/banner.jpg"><div id="dashboardBannerPreviewWrap" style="display:none;margin-top:10px"><img id="dashboardBannerPreview" alt="Dashboard banner preview" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div><div class="setting-actions"><button class="btn primary" id="publishDashboardBanner">Publish banner</button></div><div class="notice" id="dashboardBannerNotice" role="status" aria-live="polite"></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>PaySaathi Promotional Banner</h4><p>Upload your own advertisement. Signup and Login use the same fixed banner frame at each screen size. Upload one desktop creative and one phone creative; the crop editor prepares exact-size versions and previews the final result.</p>
 <label class="checkline"><input id="promoEnabled" type="checkbox"> Enable promotional banner</label>
-<div class="color-grid"><label class="checkline"><input id="promoShowSignup" type="checkbox" checked> Show on Signup</label><label class="checkline"><input id="promoShowLogin" type="checkbox" checked> Show on Login</label><label class="checkline"><input id="promoShowHome" type="checkbox" checked> Show on Homepage</label></div>
+<div class="color-grid"><label class="checkline"><input id="promoShowSignup" type="checkbox" checked> Show on Signup</label><label class="checkline"><input id="promoShowLogin" type="checkbox" checked> Show on Login</label></div>
+<div class="promo-home-switch"><div><strong>Homepage advertisement frame</strong><p>This placement is independent of Signup and Login. Turn it on to show the framed promotion card on the public homepage, or turn it off to hide the card completely.</p><label class="checkline"><input id="promoShowHome" type="checkbox"> Enable homepage promotion</label></div><button class="btn primary" id="saveHomePromoToggle" type="button">Save homepage ON/OFF</button></div>
 <label for="promoHeadline">Headline</label><input id="promoHeadline" maxlength="120" placeholder="Your business. Your services. One Saathi.">
 <label for="promoDescription">Description</label><textarea id="promoDescription" maxlength="300" placeholder="Describe your offer or feature in a short line."></textarea>
 <div class="color-grid"><div><label for="promoCtaText">Button text</label><input id="promoCtaText" maxlength="35" placeholder="Explore services"></div><div><label for="promoCtaUrl">Button destination</label><input id="promoCtaUrl" maxlength="500" placeholder="index.html#services"></div></div>
@@ -858,7 +866,7 @@ async function loadSettings(){
   $('promoEnabled').checked=site.promo_enabled===true;
   $('promoShowSignup').checked=site.promo_show_signup!==false;
   $('promoShowLogin').checked=site.promo_show_login!==false;
-  $('promoShowHome').checked=site.promo_show_home!==false;
+  $('promoShowHome').checked=site.promo_show_home===true;
   $('promoHeadline').value=String(site.promo_headline??'Your business. Your services. One Saathi.');
   $('promoDescription').value=String(site.promo_description??'Discover convenient digital services with PaySaathi.');
   $('promoCtaText').value=String(site.promo_cta_text??'Explore services');
@@ -1072,10 +1080,23 @@ $('publishPromo')?.addEventListener('click',async()=>{
   $('promoDesktopFile').value='';$('promoMobileFile').value='';
   if(desktopUrl){$('promoDesktopPreview').src=desktopUrl;promoPreparedFiles.desktop=null;}
   if(mobileUrl){$('promoMobilePreview').src=mobileUrl;promoPreparedFiles.mobile=null;}
-  notice.className='notice show ok';notice.textContent='Promotion published. Signup, Login and Homepage will load the new settings from Supabase.';
+  notice.className='notice show ok';notice.textContent='Promotion settings saved. Signup and Login use their shared frame; Homepage visibility is controlled independently by its ON/OFF switch.';
  }catch(e){notice.className='notice show error';notice.textContent='Promotion was not fully saved: '+adminErrorText(e)+'. Please reload settings and verify before publishing again.';}
  finally{button.disabled=false;button.textContent='Save & publish promotion';}
 });
+
+$('saveHomePromoToggle')?.addEventListener('click',async()=>{
+ const button=$('saveHomePromoToggle'),notice=$('promoNotice'),enabled=$('promoShowHome').checked;
+ button.disabled=true;button.textContent='Saving…';
+ try{
+  const {data,error}=await supabase.rpc('paysaathi_admin_set_site_setting',{p_key:'promo_show_home',p_value:enabled});
+  if(error)throw error;if(data!==true)throw new Error('The server did not confirm the homepage visibility setting.');
+  notice.className='notice show ok';
+  notice.textContent=enabled?'Homepage promotion is ON. The framed advertisement will appear on the public homepage only.':'Homepage promotion is OFF. The advertisement frame is now hidden from the public homepage.';
+ }catch(e){notice.className='notice show error';notice.textContent='Could not update homepage visibility: '+adminErrorText(e);}
+ finally{button.disabled=false;button.textContent='Save homepage ON/OFF';}
+});
+
 async function syncPublicSetting(key,value){
   if(key==='notification_enabled'||key==='notification_title'||key==='notification_message'){
     const enabled=$('notificationEnabled').value==='true';
