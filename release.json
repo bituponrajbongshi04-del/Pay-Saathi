@@ -1,8 +1,9 @@
 {
-  "version": "1.8.3",
-  "title": "PaySaathi 1.8.3 — Full-panel promotion",
+  "version": "1.8.4",
+  "title": "PaySaathi 1.8.4 — Aspect-matched promotions",
   "date": "2026-12-27",
   "notes": [
+    "Promotion Studio now preserves each uploaded image's original aspect ratio for desktop and phone creatives. Signup and Login render the complete creative at its native ratio without forced fixed-height cropping or letterbox cards.",
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
     "Fixed service deletion to call the correct Supabase RPC parameter.",
     "Added clearer connection error guidance for service and notification actions.",
