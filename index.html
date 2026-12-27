@@ -136,20 +136,13 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;will-change:auto}
 }
-/* Shared PaySaathi campaign creative: never crop portrait or landscape uploads. */
-.home-promo{display:none;position:relative;isolation:isolate;overflow:hidden;border:1px solid #d4eafa;border-radius:18px;margin:0 0 22px;background:linear-gradient(130deg,#0a3154,#087fbd);box-shadow:0 15px 38px #0b31501c;min-height:0;}
-.home-promo:not([hidden]){display:flex;flex-direction:column;align-items:stretch;}
-.home-promo img{display:block;width:100%;height:clamp(190px,28vw,330px);min-height:0;object-fit:contain;object-position:center;background:#061b30;}
-.home-promo-copy{padding:18px 20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#fff;background:linear-gradient(135deg,#092c4b,#075b91);}
-.home-promo-copy>span{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#9be8ff;}
-.home-promo-copy h2{font-size:clamp(18px,2vw,25px);line-height:1.18;letter-spacing:-.7px;margin:7px 0;color:#fff;}
-.home-promo-copy p{font-size:11px;line-height:1.6;color:#d9efff;margin:0 0 10px;}
-.home-promo-copy a{background:#fff;color:#075b91;padding:9px 13px;border-radius:10px;font-size:10px;font-weight:900;}
-@media(max-width:600px){.home-promo{margin-bottom:16px;border-radius:14px}.home-promo img{height:clamp(170px,55vw,235px)}.home-promo-copy{padding:13px 14px}.home-promo-copy h2{font-size:17px;margin:5px 0}.home-promo-copy p{font-size:10px;margin-bottom:7px}.home-promo-copy a{padding:7px 10px;font-size:9px}}
-
-/* Keep the live homepage creative on the same 16:9 canvas as the admin phone preview. */
-.home-promo img{height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;}
-@media(max-width:600px){.home-promo img{height:auto;aspect-ratio:16/9;}}
+/* Homepage campaign creative follows its actual uploaded dimensions, just like Signup and Login. */
+.home-promo{display:none;position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:0;margin:0 0 22px;background:transparent;box-shadow:none;min-height:0;}
+.home-promo:not([hidden]){display:block;}
+.home-promo picture{display:block;width:100%;height:auto;}
+.home-promo img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;object-position:center;background:transparent;}
+.home-promo-copy{display:none!important;}
+@media(max-width:600px){.home-promo{margin-bottom:16px;border-radius:0}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -167,7 +160,7 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 <div class="wrap mobile-nav" id="mobileNav"><a href="#services">Services</a><a href="#preview">Dashboard preview</a><a href="#why">Why PaySaathi</a><a href="#how">How it works</a><a href="business.html">For Business</a><a href="contact-support.html">Support</a><a href="login.html">Customer Login</a><a href="admin-login.html">Admin Login</a><a href="signup.html">Register</a></div></header>
 <main>
 <section class="hero" id="homeHero"><div class="wrap hero-grid"><div class="hero-copy">
-<div class="home-promo" id="homePromo" hidden><img id="homePromoImage" alt="PaySaathi promotion"><div class="home-promo-copy"><span>PAYSAATHI FEATURE</span><h2 id="homePromoHeadline"></h2><p id="homePromoDescription"></p><a id="homePromoCta" href="index.html#services" hidden></a></div></div>
+<div class="home-promo" id="homePromo" hidden><picture><source id="homePromoMobileSource" media="(max-width:850px)"><img id="homePromoImage" alt="PaySaathi promotion"></picture><div class="home-promo-copy"><span>PAYSAATHI FEATURE</span><h2 id="homePromoHeadline"></h2><p id="homePromoDescription"></p><a id="homePromoCta" href="index.html#services" hidden></a></div></div>
 <div class="eyebrow"><i class="pulse"></i> Your trusted digital service companion</div>
 <h1>Your everyday services.<br><em>One smart Saathi.</em></h1>
 <p class="lead">Create your account, complete KYC and get verified. Once your account is activated, add funds and access supported recharges, bill payments and other digital services — all from one simple dashboard.</p>
@@ -272,10 +265,10 @@ async function loadHomeSiteUpdates(){
  try{const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');if(error)throw error;const status=data||{};
   const promo=document.getElementById('homePromo');
   if(promo&&status.promo_enabled===true&&status.promo_show_home!==false){
-   const image=document.getElementById('homePromoImage'),desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
-   const safe=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}};
+   const image=document.getElementById('homePromoImage'),mobileSource=document.getElementById('homePromoMobileSource'),desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
+   const safe=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}}; 
    const d=safe(desktop),m=safe(mobile);if(d){image.src=d;image.style.display='block';}else{image.removeAttribute('src');image.style.display='none';}
-   if(m){image.srcset=m+' 600w'+(d?', '+d+' 1200w':'');image.sizes='(max-width: 600px) 38vw, 43vw';}
+   if(m&&mobileSource){mobileSource.srcset=m;mobileSource.media='(max-width:850px)';}else if(mobileSource){mobileSource.removeAttribute('srcset');}
    document.getElementById('homePromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
    document.getElementById('homePromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with PaySaathi.');
    const cta=document.getElementById('homePromoCta'),raw=String(status.promo_cta_url||'index.html#services');
