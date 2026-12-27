@@ -148,6 +148,15 @@ main{padding:42px 20px 54px}
  .intro.has-promo .auth-promo{border-radius:13px!important}
 }
 
+/* Full-panel promotion correction: no inset card, no clipping, preserve the complete artwork. */
+.intro.has-promo{position:relative!important;display:block!important;overflow:hidden!important;padding:0!important;gap:0!important;}
+.intro.has-promo .intro-content,.intro.has-promo .intro-foot{display:none!important;}
+.intro.has-promo .auth-promo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;box-shadow:none!important;overflow:hidden!important;background-color:#07375d!important;background-size:cover!important;background-position:center!important;}
+.intro.has-promo .auth-promo:before{content:"";position:absolute;inset:-22px;z-index:0;background:inherit;filter:blur(22px) saturate(1.18);transform:scale(1.08);opacity:.78;pointer-events:none;}
+.intro.has-promo .auth-promo picture{position:absolute!important;inset:0!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-height:100%!important;margin:0!important;padding:0!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important;}
+.intro.has-promo .auth-promo img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;background:transparent!important;}
+.intro.has-promo .auth-promo-copy{display:none!important;}
+@media(max-width:850px){.intro.has-promo{min-height:clamp(190px,56vw,300px)!important}.intro.has-promo .auth-promo picture{height:100%!important}.intro.has-promo .auth-promo img{width:100%!important;height:100%!important;object-fit:contain!important;}}
 /* Promotion visual correction: remove the oversized dark letterbox and use a clean integrated portrait frame. */
 .intro.has-promo .auth-promo{border:0!important;border-radius:14px!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important}
 .intro.has-promo .auth-promo picture{aspect-ratio:2/3!important;background:transparent!important;border-radius:14px!important}
@@ -266,8 +275,12 @@ function applyAuthPromoDisplay(){
  const prefix=mobile?'promo_mobile':'promo_desktop';
  const mode=String(img.dataset[prefix+'Fit']||'fit');
  const x=String(img.dataset[prefix+'CropX']||'50'),y=String(img.dataset[prefix+'CropY']||'50');
- img.style.objectFit=mode==='fit'?'contain':'cover';
- img.style.objectPosition=mode==='crop'?x+'% '+y+'%':'50% 50%';
+ // Always preserve the complete uploaded creative; the panel backdrop fills any aspect-ratio difference.
+ img.style.objectFit='contain';
+ img.style.objectPosition='50% 50%';
+ const host=document.getElementById('authPromo');
+ const activeUrl=mobile?(document.getElementById('authPromoMobileSource')?.srcset||img.currentSrc||img.src):(img.currentSrc||img.src);
+ if(host&&activeUrl){host.style.backgroundImage='linear-gradient(145deg,rgba(5,28,52,.28),rgba(5,70,112,.18)),url("'+activeUrl.replace(/["\\]/g,'')+'")';host.style.backgroundSize='cover';host.style.backgroundPosition='center';}
 }
 function renderAuthPromo(status,placement){
  const host=document.getElementById('authPromo');if(!host)return;
