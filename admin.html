@@ -115,8 +115,8 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 .promo-exact-preview.desktop{max-width:300px;margin-left:auto;margin-right:auto}
 .promo-exact-preview.mobile{width:100%;max-width:340px;margin-left:auto;margin-right:auto}
 .promo-preview-kicker{padding:7px 10px;font-size:8px;letter-spacing:1.2px;font-weight:900;color:#a8eaff;background:#092c4b}
-.promo-exact-preview img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:center;background:#061b30}
-.promo-exact-preview.mobile img{aspect-ratio:16/9}
+.promo-exact-preview img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;object-position:center;background:#061b30}
+.promo-exact-preview.mobile img{aspect-ratio:auto}
 .promo-crop-controls{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:9px 0;padding:9px;border:1px solid var(--line);border-radius:10px;background:#f7fbff}
 .promo-crop-controls label{font-size:10px;font-weight:750;color:var(--muted)}
 .promo-crop-controls input{grid-column:1/-1;width:100%;margin:0 0 5px;accent-color:#087fca}
@@ -273,7 +273,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 <div class="promo-upload-grid">
  <section class="promo-upload-card">
   <label for="promoDesktopFile">Desktop advertisement image</label>
-  <div class="promo-size-hint"><b>Shared desktop frame: 600 × 900 px</b><span>Tall portrait · PNG / JPG / WebP · up to 12 MB</span></div>
+  <div class="promo-size-hint"><b>Original image ratio · up to 1200 × 2400 px output</b><span>Portrait or landscape · exact ratio preserved · PNG / JPG / WebP · up to 12 MB</span></div>
   <input id="promoDesktopFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoDesktopFit">Desktop image display</label><select id="promoDesktopFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop" selected>Crop — adjust image framing</option></select>
   <div class="promo-crop-controls" id="promoDesktopCropControls"><label for="promoDesktopZoom">Zoom <span id="promoDesktopZoomValue">100%</span></label><input id="promoDesktopZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoDesktopCropX">Horizontal framing <span id="promoDesktopCropXValue">50%</span></label><input id="promoDesktopCropX" type="range" min="0" max="100" value="50"><label for="promoDesktopCropY">Vertical framing <span id="promoDesktopCropYValue">50%</span></label><input id="promoDesktopCropY" type="range" min="0" max="100" value="50"></div>
@@ -282,7 +282,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
  </section>
  <section class="promo-upload-card">
   <label for="promoMobileFile">Phone advertisement image</label>
-  <div class="promo-size-hint"><b>Shared phone frame: 1200 × 675 px</b><span>16:9 landscape · PNG / JPG / WebP · up to 12 MB</span></div>
+  <div class="promo-size-hint"><b>Original image ratio · up to 1200 × 2400 px output</b><span>Portrait or landscape · exact ratio preserved · PNG / JPG / WebP · up to 12 MB</span></div>
   <input id="promoMobileFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoMobileFit">Phone image display</label><select id="promoMobileFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop">Crop — adjust image framing</option></select>
   <div class="promo-crop-controls" id="promoMobileCropControls"><label for="promoMobileZoom">Zoom <span id="promoMobileZoomValue">100%</span></label><input id="promoMobileZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoMobileCropX">Horizontal framing <span id="promoMobileCropXValue">50%</span></label><input id="promoMobileCropX" type="range" min="0" max="100" value="50"><label for="promoMobileCropY">Vertical framing <span id="promoMobileCropYValue">50%</span></label><input id="promoMobileCropY" type="range" min="0" max="100" value="50"></div>
@@ -290,7 +290,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <div class="promo-image-meta" id="promoMobileMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
 </div>
-<div class="promo-preview-note"><b>What you see is what gets published.</b> The image is automatically fitted to the recommended canvas without cropping. Original width, height, aspect ratio and final output size are shown below each preview. Extra space is filled with a clean dark background so no text or logo is cut off.</div>
+<div class="promo-preview-note"><b>What you see is what gets published.</b> The uploaded image ratio is preserved for both desktop and phone placements. The frame on Signup and Login follows the creative dimensions, so the image is not stretched, cropped, or padded with letterbox bars. Use the Fit option to keep every part of your artwork visible; Crop is optional.</div>
 <div class="setting-actions"><button class="btn primary" id="publishPromo">Save & publish promotion</button></div><div class="notice" id="promoNotice" role="status" aria-live="polite"></div></article>
 <article class="setting" style="grid-column:1/-1"><h4>Latest announcement</h4><p>Show a prominent announcement banner on the customer dashboard home tab.</p><textarea id="siteAnnouncement" maxlength="500" placeholder="Example: New services and improvements are now available on PaySaathi."></textarea><div class="setting-actions"><button class="btn primary" data-save="site_announcement">Publish announcement</button></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Important site notification</h4><p>Publish a highlighted notice below the dashboard announcement banner.</p><select id="notificationEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select><label for="notificationTitle">Notification title</label><input id="notificationTitle" maxlength="100" placeholder="Important update"><label for="notificationMessage">Notification message</label><textarea id="notificationMessage" maxlength="400" placeholder="Write the important information for customers."></textarea><div class="setting-actions"><button class="btn primary" data-save="notification_message">Save & publish notification</button></div></article>
@@ -970,11 +970,15 @@ function promoLoadImage(file){
 async function preparePromoCreative(file,variant){
  if(!file)return null;
  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw new Error('Choose a PNG, JPG or WebP image up to 12 MB.');
- const target=variant==='desktop'?{width:600,height:900}:{width:1200,height:675};
  const bitmap=await promoLoadImage(file);
  try{
   const originalWidth=bitmap.width||bitmap.naturalWidth,originalHeight=bitmap.height||bitmap.naturalHeight;
   if(!originalWidth||!originalHeight)throw new Error('Image dimensions could not be detected.');
+  // Keep the uploaded aspect ratio exactly. Limit the longest edge for
+  // efficient mobile loading while retaining the original composition.
+  const maxWidth=1200,maxHeight=2400;
+  const scale=Math.min(1,maxWidth/originalWidth,maxHeight/originalHeight);
+  const target={width:Math.max(1,Math.round(originalWidth*scale)),height:Math.max(1,Math.round(originalHeight*scale))};
   const canvas=document.createElement('canvas');canvas.width=target.width;canvas.height=target.height;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image preview is unavailable in this browser.');
   ctx.fillStyle='#061b30';ctx.fillRect(0,0,target.width,target.height);
@@ -1011,8 +1015,8 @@ async function previewPromoFile(inputId,previewId,metaId,variant){
   meta.textContent='Original: '+prepared.width+' × '+prepared.height+' px · ratio '+prepared.ratio+' · '+(file.size/1024).toFixed(0)+' KB. Published output: '+prepared.outputWidth+' × '+prepared.outputHeight+' px WebP · '+(prepared.bytes/1024).toFixed(0)+' KB. The crop preview matches the final uploaded image.';
  }catch(error){input.value='';promoPreparedFiles[variant]=null;meta.textContent='Image could not be prepared.';notify(error.message||'Could not prepare image.','error','promoNotice');}
 }
-$('promoDesktopFile')?.addEventListener('change',()=>{if($('promoDesktopFile').files?.length)$('promoDesktopFit').value='crop';previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop');});
-$('promoMobileFile')?.addEventListener('change',()=>{if($('promoMobileFile').files?.length)$('promoMobileFit').value='crop';previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile');});
+$('promoDesktopFile')?.addEventListener('change',()=>{if($('promoDesktopFile').files?.length)$('promoDesktopFit').value='fit';previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop');});
+$('promoMobileFile')?.addEventListener('change',()=>{if($('promoMobileFile').files?.length)$('promoMobileFit').value='fit';previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile');});
 function refreshPromoCrop(variant){
  const prefix=variant==='desktop'?'promoDesktop':'promoMobile';
  const x=$(prefix+'CropX'),y=$(prefix+'CropY');
