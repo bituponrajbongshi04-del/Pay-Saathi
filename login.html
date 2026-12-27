@@ -121,7 +121,7 @@ html.admin-session-checking .layout{visibility:hidden}
 </section>
 <section class="form-panel">
 <h2 id="loginHeading">Customer login</h2><p class="sub" id="loginSub">Choose how you want to sign in. Your existing email login will continue to work.</p>
-<div id="message" class="message" role="status" aria-live="polite"></div>
+<div id="message" class="message" role="status" aria-live="polite"></div>\n<div id="loginAccessNotice" class="message" role="status" aria-live="polite" style="display:none;background:#fff7e8;color:#8a5200;border:1px solid #f1d39b;padding:13px 15px;border-radius:12px;margin:0 0 15px;font-size:12px;line-height:1.65"></div>
 <div class="login-methods" id="loginMethods" role="group aria-label="Choose login method">
 <button class="login-method" id="emailMethod" type="button" aria-pressed="true">✉️ Email login</button>
 <button class="login-method" id="phoneMethod" type="button" aria-pressed="false" disabled title="Mobile OTP login will be enabled after SMS setup">📱 Mobile login · Soon</button>
@@ -196,6 +196,32 @@ async function saveRoleSession(role, session) {
 }
 
 const message = document.getElementById('message');
+const loginAccessNotice = document.getElementById('loginAccessNotice');
+let customerLoginAllowed = true;
+let customerLoginStatusReady = requestedRole !== 'customer';
+async function refreshCustomerLoginAccess(){
+  if(requestedRole !== 'customer') return true;
+  const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');
+  if(error||!data){
+    customerLoginAllowed=false;customerLoginStatusReady=false;
+    loginAccessNotice.textContent='We cannot verify login availability right now. Please try again in a moment.';
+    loginAccessNotice.style.display='block';
+    passwordLoginButton.disabled=true;
+    return false;
+  }
+  customerLoginAllowed=data.login_enabled!==false;
+  customerLoginStatusReady=true;
+  if(!customerLoginAllowed){
+    loginAccessNotice.textContent=String(data.login_message||'Customer login is temporarily unavailable. Please try again shortly.');
+    loginAccessNotice.style.display='block';
+    passwordLoginButton.disabled=true;
+  }else{
+    loginAccessNotice.style.display='none';
+    passwordLoginButton.disabled=false;
+  }
+  return customerLoginAllowed;
+}
+refreshCustomerLoginAccess().catch(()=>{customerLoginAllowed=false;passwordLoginButton.disabled=true;loginAccessNotice.textContent='Login availability could not be checked. Please try again.';loginAccessNotice.style.display='block';});
 const passwordForm = document.getElementById('passwordForm');
 const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('passwordInput');
@@ -351,6 +377,9 @@ async function routeAuthenticatedUser(session) {
 
   const { data: siteStatus, error: statusError } = await supabase.rpc('paysaathi_get_public_site_status');
   if (statusError) throw new Error('Website status could not be checked right now. Your login is still saved; please retry.');
+  if (siteStatus?.login_enabled === false) {
+    throw new Error(siteStatus.login_message || 'Customer login is temporarily unavailable. Please try again shortly.');
+  }
   if (siteStatus?.maintenance_mode === true) {
     throw new Error(siteStatus.maintenance_message || 'PaySaathi is under maintenance. Please try again later. Your login remains saved.');
   }
@@ -402,6 +431,10 @@ document.getElementById('togglePassword').addEventListener('click', () => {
 passwordForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   message.className = 'message';
+  if(requestedRole==='customer' && !(await refreshCustomerLoginAccess())){
+    if(loginAccessNotice.style.display==='none')loginAccessNotice.style.display='block';
+    return;
+  }
   if (loginMethod === 'phone') {
     pendingPhone = identifierInput.value.replace(/[\s()-]/g, '');
     if (!/^\+[1-9]\d{7,14}$/.test(pendingPhone)) {
