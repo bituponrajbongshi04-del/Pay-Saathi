@@ -1155,9 +1155,19 @@ $('noticeHistoryBody')?.addEventListener('click',async ev=>{
  if(del){const n=noticeHistoryCache.find(x=>x.id===del.dataset.noticeDelete);if(!n||!confirm('Delete this customer update? This cannot be undone.'))return;del.disabled=true;try{const {error}=await supabase.from('ps_notifications').delete().eq('id',n.id);if(error)throw error;await cleanupNoticeImage(n.image_url);noticeHistoryCache=noticeHistoryCache.filter(x=>x.id!==n.id);renderNoticeHistory();noticeFeedback('Update deleted successfully.','ok');if(editingNoticeId===n.id)clearNoticeEditor();}catch(e){noticeFeedback('Could not delete update. '+adminErrorText(e),'error');}finally{del.disabled=false;}}
 });
 async function noticeFileBase64(file){
- const bytes=new Uint8Array(await file.arrayBuffer());let binary='';
- for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
- return btoa(binary);
+ return await new Promise((resolve,reject)=>{
+  if(!file||typeof FileReader==='undefined'){reject(new Error('This browser cannot read the selected image. Please reopen the page in Chrome and select the image again.'));return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const result=String(reader.result||'');
+   const comma=result.indexOf(',');
+   if(comma<0){reject(new Error('The selected image could not be encoded. Please choose it again.'));return;}
+   resolve(result.slice(comma+1));
+  };
+  reader.onerror=()=>reject(new Error('Your browser could not read this image. Please select it again or choose a smaller JPG/PNG/WebP file.'));
+  reader.onabort=()=>reject(new Error('Image reading was interrupted. Please select the image again.'));
+  try{reader.readAsDataURL(file);}catch(error){reject(new Error('Could not access the selected image: '+(error?.message||'Please choose it again.')));}
+ });
 }
 $('sendPersonalNotice')?.addEventListener('click',async()=>{
  const button=$('sendPersonalNotice'),feedback=$('personalNoticeFeedback'),isEditing=!!editingNoticeId;
