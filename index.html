@@ -143,6 +143,26 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 .home-promo img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;object-position:center;background:transparent;}
 .home-promo-copy{display:none!important;}
 @media(max-width:600px){.home-promo{margin-bottom:16px;border-radius:0}}
+
+/* Responsive homepage hero: prevent desktop two-column layout on narrow/tablet browser viewports. */
+@media(max-width:1100px){
+ .hero{padding:clamp(30px,5vw,54px) 0 46px}
+ .hero-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+ .hero-copy{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+ .home-promo{width:min(100%,340px);max-width:100%;height:auto!important;max-height:none!important;min-height:0!important;flex:none;align-self:center;margin:0 auto 24px}
+ .home-promo picture{display:block;width:100%;height:auto!important;max-height:none!important}
+ .home-promo img{display:block;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important}
+ .home-promo-copy{display:none!important}
+ .hero-copy .lead{margin-left:auto;margin-right:auto}
+ .cta,.trust{justify-content:center}
+ .visual{width:100%;max-width:650px;min-height:360px;margin:0 auto}
+}
+@media(max-width:600px){
+ .hero{padding:28px 0 38px}
+ .home-promo{width:min(100%,320px);margin-bottom:20px}
+ .visual{min-height:320px}
+ .hero h1{font-size:clamp(34px,9vw,42px);letter-spacing:-2px}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
