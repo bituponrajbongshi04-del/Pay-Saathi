@@ -94,7 +94,7 @@ html.admin-session-checking body::before{
   font:800 14px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;
 }
 html.admin-session-checking .layout{visibility:hidden}
-</style>
+.auth-promo{display:none;position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff30;border-radius:20px;background:linear-gradient(145deg,#092c4b,#087fbd);box-shadow:0 18px 45px #001a3038;min-height:360px;flex:1;margin:4px 0 18px;animation:rise .45s ease both}.auth-promo:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end}.auth-promo picture{position:absolute;inset:0;z-index:-2}.auth-promo picture:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#061c2b08 18%,#061c2bbf 100%)}.auth-promo img{display:block;width:100%;height:100%;min-height:360px;object-fit:cover}.auth-promo-copy{padding:22px;color:#fff;text-shadow:0 2px 12px #00162975}.auth-promo-label{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#a8eaff}.auth-promo-copy h2{font-size:clamp(22px,2.5vw,32px);line-height:1.16;letter-spacing:-.8px;margin:9px 0;color:#fff}.auth-promo-copy p{font-size:12px;line-height:1.65;color:#e1f4ff;margin:0 0 13px}.auth-promo-copy a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:10px;background:#fff;color:#075b91;font-size:11px;font-weight:900;text-shadow:none}.intro.has-promo .intro-content{display:none}.intro.has-promo .intro-foot{margin-top:0}@media(max-width:850px){.auth-promo{min-height:0;flex:none;margin:0 0 18px;border-radius:15px}.auth-promo img{height:clamp(150px,34vw,230px);min-height:0;max-height:230px}.auth-promo-copy{padding:15px 17px}.auth-promo-copy h2{font-size:22px;margin:5px 0}.auth-promo-copy p{font-size:11px;margin-bottom:9px}.auth-promo-copy a{min-height:34px}}@media(prefers-reduced-motion:reduce){.auth-promo{animation:none}}\n</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -117,7 +117,7 @@ html.admin-session-checking .layout{visibility:hidden}
 <div class="benefit"><span class="check">✓</span><span>Services in one place</span></div>
 <div class="benefit"><span class="check">✓</span><span>Account-based access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Mobile-friendly design</span></div>
-</div></div><div class="intro-foot">PaySaathi · A simpler way to access services</div>
+</div></div><div class="auth-promo" id="authPromo" hidden><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>\n<div class="intro-foot">PaySaathi · A simpler way to access services</div>
 </section>
 <section class="form-panel">
 <h2 id="loginHeading">Customer login</h2><p class="sub" id="loginSub">Choose how you want to sign in. Your existing email login will continue to work.</p>
@@ -200,7 +200,22 @@ const message = document.getElementById('message');
 const loginAccessNotice = document.getElementById('loginAccessNotice');
 let customerLoginAllowed = true;
 let customerLoginStatusReady = requestedRole !== 'customer';
-async function refreshCustomerLoginAccess(){
+function renderAuthPromo(status,placement){
+ const host=document.getElementById('authPromo');if(!host)return;
+ const enabled=status?.promo_enabled===true && status?.['promo_show_'+placement]!==false;
+ if(!enabled){host.hidden=true;document.querySelector('.intro')?.classList.remove('has-promo');return;}
+ const desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
+ const img=document.getElementById('authPromoImage'),source=document.getElementById('authPromoMobileSource');
+ const safeImage=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}};
+ const d=safeImage(desktop),m=safeImage(mobile);
+ if(d){img.src=d;img.style.display='block';}else{img.removeAttribute('src');img.style.display='none';}
+ if(m){source.srcset=m;source.media='(max-width:850px)';}else{source.removeAttribute('srcset');}
+ document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
+ document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with PaySaathi.');
+ const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
+ try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
+ host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');
+}\nasync function refreshCustomerLoginAccess(){
   if(requestedRole !== 'customer') return true;
   const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');
   if(error||!data){
@@ -210,7 +225,7 @@ async function refreshCustomerLoginAccess(){
     passwordLoginButton.disabled=true;
     return false;
   }
-  customerLoginAllowed=data.login_enabled!==false;
+  customerLoginAllowed=data.login_enabled!==false;\n  renderAuthPromo(data,'login');
   customerLoginStatusReady=true;
   if(!customerLoginAllowed){
     loginAccessNotice.textContent=String(data.login_message||'Customer login is temporarily unavailable. Please try again shortly.');
