@@ -111,6 +111,11 @@ html.admin-session-checking .layout{visibility:hidden}
 .intro.has-promo .intro-foot{margin-top:0;}
 @media(max-width:850px){.intro.has-promo{justify-content:flex-start;gap:12px;padding:22px 22px 18px}.auth-promo{border-radius:15px}.auth-promo picture{height:clamp(170px,38vw,250px)}.auth-promo-copy{padding:14px 16px}.auth-promo-copy h2{font-size:21px;margin:5px 0}.auth-promo-copy p{font-size:11px;margin-bottom:8px}.auth-promo-copy a{min-height:34px}}
 @media(max-width:600px){.intro.has-promo{padding:17px 16px 15px}.auth-promo picture{height:clamp(170px,58vw,235px)}.auth-promo-copy{padding:13px 14px}.auth-promo-copy h2{font-size:19px}.auth-promo-copy p{font-size:10px}.intro.has-promo .intro-foot{font-size:9px}}
+
+/* Public auth banner frames match the exact canvases shown in Admin promotion previews. */
+.auth-promo picture{height:auto;aspect-ratio:4/5;}
+.auth-promo img{aspect-ratio:4/5;}
+@media(max-width:850px){.auth-promo picture{height:auto;aspect-ratio:16/9;}.auth-promo img{aspect-ratio:16/9;}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
