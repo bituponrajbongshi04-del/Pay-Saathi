@@ -1,6 +1,6 @@
 {
-  "version": "1.7.6",
-  "title": "PaySaathi 1.7.6 — Exact-size promotion studio",
+  "version": "1.7.7",
+  "title": "PaySaathi 1.7.7 — Smooth auth page loading",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -31,7 +31,8 @@
     "The publishing endpoint verifies the active administrator session and workspace, validates selected customer membership, limits images to 3 MB, and cleans up failed uploads.",
     "Fixed Android browser promotion-image reading by using FileReader instead of File.arrayBuffer, with clearer retry errors.",
     "Unified the admin-controlled promotion banner across Home, Signup and Login. Uploaded portrait and landscape images now use a contained, reserved image frame to avoid cropping and layout shifts on refresh.",
-    "Admin promotion editor now shows live desktop and phone previews, original image dimensions/aspect ratio/file size, and exact published output dimensions. Uploaded creatives are automatically fitted to 1200×1500 desktop and 1200×675 phone WebP canvases without cropping."
+    "Admin promotion editor now shows live desktop and phone previews, original image dimensions/aspect ratio/file size, and exact published output dimensions. Uploaded creatives are automatically fitted to 1200×1500 desktop and 1200×675 phone WebP canvases without cropping.",
+    "Removed the brief default welcome-copy flash on Signup and customer Login while admin-controlled promotion settings load. The auth panel now reveals the correct content only after the status check resolves, with a safe fallback if the request fails."
   ],
   "minimumVersion": "1.1.0"
 }
