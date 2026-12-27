@@ -1,6 +1,6 @@
 {
-  "version": "1.6.8",
-  "title": "PaySaathi 1.6.8 — Central access control",
+  "version": "1.6.9",
+  "title": "PaySaathi 1.6.9 — Responsive auth polish",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -10,12 +10,14 @@
     "Added live read-only health checks for Service Manager and the customer notification inbox.",
     "Notification publishing now explains when an image upload may be the failing step.",
     "Signup now requires users to accept the Terms & Conditions and acknowledge the Privacy Policy before account creation.",
-    "Improved signup readability on touch devices, including Android browsers using Desktop-site mode, while preserving the desktop layout.",
     "Signup button label simplified to Sign up; consent checkbox stays neutral grey until checked, then turns PaySaathi blue.",
     "Staff & Payroll now subscribes to secure Supabase Realtime updates and refreshes the visible payroll workspace without a full-page reload. Manual refresh remains available as a fallback.",
     "Signup button now stays grey and disabled until all required fields are valid, mobile number is valid, passwords match, and Terms & Conditions/Privacy Policy consent is checked. The button then activates with PaySaathi blue glow.",
     "Added Admin Platform Settings controls to pause or resume customer login and new signup independently, with editable temporary messages.",
-    "Login and signup pages now read their availability from Supabase and block the customer flow when disabled. Admin Login remains available to restore access."
+    "Login and signup pages now read their availability from Supabase and block the customer flow when disabled. Admin Login remains available to restore access.",
+    "Fixed stray literal newline text above the temporary signup/login availability notices.",
+    "Signup and login now follow viewport-based responsive breakpoints: compact stacked layouts on normal phone viewports and the original two-column layout on desktop-width viewports, including Android Desktop-site mode.",
+    "Added safe-area viewport support to the login page."
   ],
   "minimumVersion": "1.1.0"
 }
