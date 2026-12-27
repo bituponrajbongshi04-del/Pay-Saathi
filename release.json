@@ -1,6 +1,6 @@
 {
-  "version": "1.6.9",
-  "title": "PaySaathi 1.6.9 — Responsive auth polish",
+  "version": "1.7.0",
+  "title": "PaySaathi 1.7.0 — Admin promotional banners",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -17,7 +17,10 @@
     "Login and signup pages now read their availability from Supabase and block the customer flow when disabled. Admin Login remains available to restore access.",
     "Fixed stray literal newline text above the temporary signup/login availability notices.",
     "Signup and login now follow viewport-based responsive breakpoints: compact stacked layouts on normal phone viewports and the original two-column layout on desktop-width viewports, including Android Desktop-site mode.",
-    "Added safe-area viewport support to the login page."
+    "Added safe-area viewport support to the login page.",
+    "Added a central promotional banner manager in Admin Platform Settings with separate desktop portrait and phone landscape image uploads, image preview, enable/disable, headline, description, CTA and placement controls.",
+    "Connected promotional content to Signup, Login and Homepage through the public Supabase site-status settings. Existing customer dashboard banner and carousel remain independent.",
+    "Promotional images are uploaded to the existing private-admin/public-read PaySaathi branding storage bucket; image URLs and placement settings are managed centrally in Supabase."
   ],
   "minimumVersion": "1.1.0"
 }
