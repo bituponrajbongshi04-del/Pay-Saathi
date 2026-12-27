@@ -104,7 +104,29 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 .mark{background:linear-gradient(135deg,#36c5ed,#087fca)}
 .nav button:hover,.nav button.active{background:#36c5ed22;color:#fff}
 :focus-visible{outline:3px solid #36c5ed88;outline-offset:2px}
- .admin-nav-search{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff2b;border-radius:10px;background:#ffffff12;color:#fff;outline:none;font-size:.8rem}.admin-nav-search::placeholder{color:#a9bed6}.nav-group-label{margin:12px 0 -3px!important}.page-file-links{display:grid;gap:8px}.page-file-links a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fbff;color:#155d9a;font-size:.8rem;font-weight:750;text-decoration:none}.page-file-links a:hover{border-color:#9cc9e7;background:#eff7ff}.nav button[hidden],.nav-group-label[hidden]{display:none!important}</style>
+ .admin-nav-search{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff2b;border-radius:10px;background:#ffffff12;color:#fff;outline:none;font-size:.8rem}.admin-nav-search::placeholder{color:#a9bed6}.nav-group-label{margin:12px 0 -3px!important}.page-file-links{display:grid;gap:8px}.page-file-links a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fbff;color:#155d9a;font-size:.8rem;font-weight:750;text-decoration:none}.page-file-links a:hover{border-color:#9cc9e7;background:#eff7ff}.nav button[hidden],.nav-group-label[hidden]{display:none!important}
+/* Promotion studio: live previews mirror the public creative frames. */
+.promo-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.promo-upload-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--surface,#fff)}
+.promo-upload-card>label{display:block;font-weight:800;margin-bottom:7px}
+.promo-size-hint{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;font-size:11px;color:var(--muted)}
+.promo-size-hint b{color:var(--ink,#18344a)}
+.promo-exact-preview{overflow:hidden;border-radius:13px;border:1px solid #cfe2f0;background:#061b30;margin-top:10px;color:white}
+.promo-exact-preview.desktop{max-width:300px;margin-left:auto;margin-right:auto}
+.promo-exact-preview.mobile{width:100%;max-width:340px;margin-left:auto;margin-right:auto}
+.promo-preview-kicker{padding:7px 10px;font-size:8px;letter-spacing:1.2px;font-weight:900;color:#a8eaff;background:#092c4b}
+.promo-exact-preview img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center;background:#061b30}
+.promo-exact-preview.mobile img{aspect-ratio:16/9}
+.promo-preview-copy{display:flex;flex-direction:column;gap:5px;padding:11px 12px;background:linear-gradient(135deg,#092c4b,#075b91)}
+.promo-preview-copy b{font-size:13px;line-height:1.2;color:#fff}
+.promo-preview-copy span{font-size:10px;line-height:1.45;color:#e1f4ff}
+.promo-preview-copy em{align-self:flex-start;padding:6px 10px;border-radius:8px;background:#fff;color:#075b91;font-size:9px;font-style:normal;font-weight:900}
+.promo-image-meta{min-height:34px;margin-top:9px;padding:8px;border-radius:9px;background:#f2f7fb;color:#496477;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.promo-phone-stage{padding:10px 0;background:linear-gradient(135deg,#edf6fc,#e1eff8);border-radius:12px;margin-top:10px}
+.promo-preview-note{margin-top:13px;padding:12px 14px;border:1px solid #cfe2f0;border-radius:12px;background:#f2f8fc;color:#496477;font-size:11px;line-height:1.55}
+.promo-preview-note b{display:block;color:#123d5c;margin-bottom:3px}
+@media(max-width:700px){.promo-upload-grid{grid-template-columns:1fr}.promo-exact-preview.desktop{max-width:min(100%,300px)}}
+</style>
 <link rel="stylesheet" href="./brand-system.css">
 </head>
 <body>
@@ -242,8 +264,23 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 <label for="promoHeadline">Headline</label><input id="promoHeadline" maxlength="120" placeholder="Your business. Your services. One Saathi.">
 <label for="promoDescription">Description</label><textarea id="promoDescription" maxlength="300" placeholder="Describe your offer or feature in a short line."></textarea>
 <div class="color-grid"><div><label for="promoCtaText">Button text</label><input id="promoCtaText" maxlength="35" placeholder="Explore services"></div><div><label for="promoCtaUrl">Button destination</label><input id="promoCtaUrl" maxlength="500" placeholder="index.html#services"></div></div>
-<div class="color-grid"><div><label for="promoDesktopFile">Desktop image · portrait</label><input id="promoDesktopFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="promoDesktopPreview" alt="Desktop promotion preview" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px"></div><div><label for="promoMobileFile">Phone image · landscape</label><input id="promoMobileFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="promoMobilePreview" alt="Mobile promotion preview" style="display:none;width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-top:8px"></div></div>
-<p class="muted" style="font-size:.72rem">Recommended: desktop 4:5 portrait, phone 16:9 landscape. PNG, JPG or WebP up to 12 MB each. Existing published images stay active until you publish new ones.</p>
+<div class="promo-upload-grid">
+ <section class="promo-upload-card">
+  <label for="promoDesktopFile">Desktop advertisement image</label>
+  <div class="promo-size-hint"><b>Recommended canvas: 1200 × 1500 px</b><span>4:5 portrait · PNG / JPG / WebP · up to 12 MB</span></div>
+  <input id="promoDesktopFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <div class="promo-exact-preview desktop"><div class="promo-preview-kicker">DESKTOP · SIGNUP / LOGIN</div><img id="promoDesktopPreview" alt="Exact desktop advertisement preview"><div class="promo-preview-copy"><b class="promo-preview-title">Your business. Your services. One Saathi.</b><span class="promo-preview-description">Discover convenient digital services with PaySaathi.</span><em class="promo-preview-cta">Explore services</em></div></div>
+  <div class="promo-image-meta" id="promoDesktopMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
+ </section>
+ <section class="promo-upload-card">
+  <label for="promoMobileFile">Phone advertisement image</label>
+  <div class="promo-size-hint"><b>Recommended canvas: 1200 × 675 px</b><span>16:9 landscape · PNG / JPG / WebP · up to 12 MB</span></div>
+  <input id="promoMobileFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <div class="promo-phone-stage"><div class="promo-exact-preview mobile"><div class="promo-preview-kicker">PHONE · SIGNUP / LOGIN</div><img id="promoMobilePreview" alt="Exact phone advertisement preview"><div class="promo-preview-copy"><b class="promo-preview-title">Your business. Your services. One Saathi.</b><span class="promo-preview-description">Discover convenient digital services with PaySaathi.</span><em class="promo-preview-cta">Explore services</em></div></div></div>
+  <div class="promo-image-meta" id="promoMobileMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
+ </section>
+</div>
+<div class="promo-preview-note"><b>What you see is what gets published.</b> The image is automatically fitted to the recommended canvas without cropping. Original width, height, aspect ratio and final output size are shown below each preview. Extra space is filled with a clean dark background so no text or logo is cut off.</div>
 <div class="setting-actions"><button class="btn primary" id="publishPromo">Save & publish promotion</button></div><div class="notice" id="promoNotice" role="status" aria-live="polite"></div></article>
 <article class="setting" style="grid-column:1/-1"><h4>Latest announcement</h4><p>Show a prominent announcement banner on the customer dashboard home tab.</p><textarea id="siteAnnouncement" maxlength="500" placeholder="Example: New services and improvements are now available on PaySaathi."></textarea><div class="setting-actions"><button class="btn primary" data-save="site_announcement">Publish announcement</button></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Important site notification</h4><p>Publish a highlighted notice below the dashboard announcement banner.</p><select id="notificationEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select><label for="notificationTitle">Notification title</label><input id="notificationTitle" maxlength="100" placeholder="Important update"><label for="notificationMessage">Notification message</label><textarea id="notificationMessage" maxlength="400" placeholder="Write the important information for customers."></textarea><div class="setting-actions"><button class="btn primary" data-save="notification_message">Save & publish notification</button></div></article>
@@ -886,15 +923,64 @@ $('publishDashboardBanner')?.addEventListener('click',async()=>{
       :'Banner was not published: '+msg;
   }finally{button.disabled=false;button.textContent='Publish banner';}
 });
-function previewPromoFile(inputId,previewId){const file=$(inputId)?.files?.[0],img=$(previewId);if(!img)return;if(!file){img.style.display=img.src?'block':'none';return;}if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024){$(inputId).value='';notify('Choose PNG, JPG or WebP up to 12 MB.','error','promoNotice');return;}img.src=URL.createObjectURL(file);img.style.display='block';}
-$('promoDesktopFile')?.addEventListener('change',()=>previewPromoFile('promoDesktopFile','promoDesktopPreview'));
-$('promoMobileFile')?.addEventListener('change',()=>previewPromoFile('promoMobileFile','promoMobilePreview'));
+const promoPreparedFiles={desktop:null,mobile:null};
+const promoPreviewUrls={desktop:null,mobile:null};
+function updatePromoPreviewCopy(){
+ document.querySelectorAll('.promo-preview-title').forEach(el=>el.textContent=$('promoHeadline').value.trim()||'Your business. Your services. One Saathi.');
+ document.querySelectorAll('.promo-preview-description').forEach(el=>el.textContent=$('promoDescription').value.trim()||'Discover convenient digital services with PaySaathi.');
+ document.querySelectorAll('.promo-preview-cta').forEach(el=>el.textContent=$('promoCtaText').value.trim()||'Explore services');
+}
+['promoHeadline','promoDescription','promoCtaText'].forEach(id=>$(id)?.addEventListener('input',updatePromoPreviewCopy));
+function promoLoadImage(file){
+ return new Promise((resolve,reject)=>{
+  if(typeof createImageBitmap==='function'){createImageBitmap(file).then(resolve).catch(reject);return;}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('The selected image could not be opened. Please choose another image.'));};
+  img.src=url;
+ });
+}
+async function preparePromoCreative(file,variant){
+ if(!file)return null;
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw new Error('Choose a PNG, JPG or WebP image up to 12 MB.');
+ const target=variant==='desktop'?{width:1200,height:1500}:{width:1200,height:675};
+ const bitmap=await promoLoadImage(file);
+ try{
+  const originalWidth=bitmap.width||bitmap.naturalWidth,originalHeight=bitmap.height||bitmap.naturalHeight;
+  if(!originalWidth||!originalHeight)throw new Error('Image dimensions could not be detected.');
+  const canvas=document.createElement('canvas');canvas.width=target.width;canvas.height=target.height;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image preview is unavailable in this browser.');
+  ctx.fillStyle='#061b30';ctx.fillRect(0,0,target.width,target.height);
+  const scale=Math.min(target.width/originalWidth,target.height/originalHeight);
+  const drawWidth=Math.round(originalWidth*scale),drawHeight=Math.round(originalHeight*scale);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(bitmap,Math.round((target.width-drawWidth)/2),Math.round((target.height-drawHeight)/2),drawWidth,drawHeight);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Could not prepare the image. Please try a JPG or PNG.')),'image/webp',.9));
+  const output=new File([blob],'paysaathi-promo-'+variant+'.webp',{type:'image/webp',lastModified:Date.now()});
+  const ratio=(originalWidth/originalHeight).toFixed(3);
+  return {file:output,width:originalWidth,height:originalHeight,ratio,outputWidth:target.width,outputHeight:target.height,bytes:output.size};
+ }finally{bitmap.close?.();}
+}
+async function previewPromoFile(inputId,previewId,metaId,variant){
+ const input=$(inputId),img=$(previewId),meta=$(metaId),file=input?.files?.[0];
+ if(!file){promoPreparedFiles[variant]=null;if(promoPreviewUrls[variant])URL.revokeObjectURL(promoPreviewUrls[variant]);promoPreviewUrls[variant]=null;meta.textContent='No new image selected. The currently published image will remain active.';return;}
+ meta.textContent='Preparing an exact-size preview…';
+ try{
+  const prepared=await preparePromoCreative(file,variant);promoPreparedFiles[variant]=prepared.file;
+  if(promoPreviewUrls[variant])URL.revokeObjectURL(promoPreviewUrls[variant]);
+  promoPreviewUrls[variant]=URL.createObjectURL(prepared.file);img.src=promoPreviewUrls[variant];
+  meta.textContent='Original: '+prepared.width+' × '+prepared.height+' px · ratio '+prepared.ratio+' · '+(file.size/1024).toFixed(0)+' KB. Published output: '+prepared.outputWidth+' × '+prepared.outputHeight+' px WebP · '+(prepared.bytes/1024).toFixed(0)+' KB. Full image preserved; no crop.';
+ }catch(error){input.value='';promoPreparedFiles[variant]=null;meta.textContent='Image could not be prepared.';notify(error.message||'Could not prepare image.','error','promoNotice');}
+}
+$('promoDesktopFile')?.addEventListener('change',()=>previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop'));
+$('promoMobileFile')?.addEventListener('change',()=>previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile'));
+updatePromoPreviewCopy();
 async function uploadPromoImage(file,label){
  if(!file)return null;
- const prepared=await prepareDashboardBannerFile(file);
- const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg';
- const key='promotions/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'-'+label+'.'+ext;
- const {error}=await supabase.storage.from('paysaathi-branding').upload(key,prepared,{contentType:prepared.type,upsert:false,cacheControl:'3600'});
+ const variant=label==='desktop'?'desktop':'mobile';
+ const prepared=promoPreparedFiles[variant]|| (await preparePromoCreative(file,variant)).file;
+ const key='promotions/'+(crypto.randomUUID?crypto.randomUUID():Date.now())+'-'+label+'.webp';
+ const {error}=await supabase.storage.from('paysaathi-branding').upload(key,prepared,{contentType:'image/webp',upsert:false,cacheControl:'3600'});
  if(error)throw error;
  return supabase.storage.from('paysaathi-branding').getPublicUrl(key).data.publicUrl;
 }
@@ -915,8 +1001,8 @@ $('publishPromo')?.addEventListener('click',async()=>{
   notice.textContent='Saving promotion settings…';
   for(const [key,value] of Object.entries(values)){const {data,error}=await supabase.rpc('paysaathi_admin_set_site_setting',{p_key:key,p_value:value});if(error)throw error;if(data!==true)throw new Error('Server did not confirm '+key);}
   $('promoDesktopFile').value='';$('promoMobileFile').value='';
-  if(desktopUrl)$('promoDesktopPreview').src=desktopUrl;
-  if(mobileUrl)$('promoMobilePreview').src=mobileUrl;
+  if(desktopUrl){$('promoDesktopPreview').src=desktopUrl;promoPreparedFiles.desktop=null;}
+  if(mobileUrl){$('promoMobilePreview').src=mobileUrl;promoPreparedFiles.mobile=null;}
   notice.className='notice show ok';notice.textContent='Promotion published. Signup, Login and Homepage will load the new settings from Supabase.';
  }catch(e){notice.className='notice show error';notice.textContent='Promotion was not fully saved: '+adminErrorText(e)+'. Please reload settings and verify before publishing again.';}
  finally{button.disabled=false;button.textContent='Save & publish promotion';}
