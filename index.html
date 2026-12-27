@@ -146,6 +146,10 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 .home-promo-copy p{font-size:11px;line-height:1.6;color:#d9efff;margin:0 0 10px;}
 .home-promo-copy a{background:#fff;color:#075b91;padding:9px 13px;border-radius:10px;font-size:10px;font-weight:900;}
 @media(max-width:600px){.home-promo{margin-bottom:16px;border-radius:14px}.home-promo img{height:clamp(170px,55vw,235px)}.home-promo-copy{padding:13px 14px}.home-promo-copy h2{font-size:17px;margin:5px 0}.home-promo-copy p{font-size:10px;margin-bottom:7px}.home-promo-copy a{padding:7px 10px;font-size:9px}}
+
+/* Keep the live homepage creative on the same 16:9 canvas as the admin phone preview. */
+.home-promo img{height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;}
+@media(max-width:600px){.home-promo img{height:auto;aspect-ratio:16/9;}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
