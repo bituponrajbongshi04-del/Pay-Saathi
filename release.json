@@ -1,6 +1,6 @@
 {
-  "version": "1.7.1",
-  "title": "PaySaathi 1.7.1 — Notification publishing fix",
+  "version": "1.7.2",
+  "title": "PaySaathi 1.7.2 — Storage and update manager",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -23,7 +23,10 @@
     "Promotional images are uploaded to the existing private-admin/public-read PaySaathi branding storage bucket; image URLs and placement settings are managed centrally in Supabase.",
     "Fixed tenant-scoped customer update publishing by including the active workspace ID required by the restrictive notification isolation policy.",
     "Replaced the Hinglish network fallback with professional English error guidance and separate session, workspace, image-upload and database-save stages.",
-    "System Health now checks the active workspace context alongside notification table access."
+    "System Health now checks the active workspace context alongside notification table access.",
+    "Restored the missing paysaathi-branding Supabase Storage bucket with a 3 MB image limit and PNG/JPG/WebP restrictions.",
+    "Added tenant-scoped published customer update history with edit and delete controls, plus administrator-only delete permission.",
+    "Update history loads after administrator access is verified. Editing keeps the existing image unless a replacement is uploaded."
   ],
   "minimumVersion": "1.1.0"
 }
