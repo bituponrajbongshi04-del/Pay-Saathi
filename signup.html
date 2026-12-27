@@ -161,7 +161,7 @@ button,input{font:inherit}
       <div class="form-topline">Create your PaySaathi account</div>
       <h2>Sign up</h2>
       <p class="sub">Enter your details below. Use an email address you can access.</p>
-      <div id="message" class="message" role="status" aria-live="polite"></div>
+      <div id="message" class="message" role="status" aria-live="polite"></div>\n      <div id="signupAccessNotice" class="message" role="status" aria-live="polite" style="display:none;background:#fff7e8;color:#8a5200;border:1px solid #f1d39b;padding:13px 15px;border-radius:12px;margin:0 0 15px;font-size:12px;line-height:1.65"></div>
       <form id="registerForm">
         <div class="field"><label for="fullName">Full name</label><input id="fullName" type="text" placeholder="Your full name" autocomplete="name" maxlength="80" required></div>
         <div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></div>
@@ -206,6 +206,27 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { 
 const form = document.getElementById('registerForm');
 const message = document.getElementById('message');
 const button = document.getElementById('registerButton');
+const signupAccessNotice = document.getElementById('signupAccessNotice');
+let signupAllowed = false;
+async function refreshSignupAvailability(){
+  const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');
+  if(error||!data){
+    signupAllowed=false;
+    signupAccessNotice.textContent='We cannot verify registration availability right now. Please try again in a moment.';
+    signupAccessNotice.style.display='block';
+    updateSignupReadiness();
+    return false;
+  }
+  signupAllowed=data.signup_enabled!==false;
+  if(!signupAllowed){
+    signupAccessNotice.textContent=String(data.signup_message||'New registrations are temporarily unavailable. Please try again shortly.');
+    signupAccessNotice.style.display='block';
+  }else{
+    signupAccessNotice.style.display='none';
+  }
+  updateSignupReadiness();
+  return signupAllowed;
+}
 const password = document.getElementById('password');
 const email = document.getElementById('email');
 const phoneInput = document.getElementById('phone');
@@ -241,7 +262,7 @@ function updateSignupReadiness() {
   try {
     phoneValid = !!phoneInput.value.trim() && phonePicker.isValidNumber();
   } catch (_) {}
-  const ready = fieldsValid && phoneValid && passwordMatches && acceptTerms.checked;
+  const ready = signupAllowed && fieldsValid && phoneValid && passwordMatches && acceptTerms.checked;
   button.disabled = !ready;
   button.classList.toggle('is-ready', ready);
   button.setAttribute('aria-disabled', String(!ready));
@@ -257,6 +278,7 @@ acceptTerms.addEventListener('change', updateSignupReadiness);
 phoneInput.addEventListener('countrychange', updateSignupReadiness);
 phonePicker.promise.then(updateSignupReadiness).catch(() => updateSignupReadiness());
 updateSignupReadiness();
+refreshSignupAvailability().catch(()=>{signupAllowed=false;signupAccessNotice.textContent='Registration availability could not be checked. Please try again.';signupAccessNotice.style.display='block';updateSignupReadiness();});
 
 function showMessage(text, type='error') {
   message.textContent = text;
@@ -296,6 +318,8 @@ document.getElementById('togglePassword').addEventListener('click', () => {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   message.className = 'message';
+
+  if (!(await refreshSignupAvailability())) return;
 
   if (!updateSignupReadiness()) {
     form.reportValidity();
@@ -341,6 +365,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
+  if (!(await refreshSignupAvailability())) return;
   pendingEmail = email.value.trim().toLowerCase();
   setBusy(button, true, 'Sending verification code…', 'Sign up');
 
