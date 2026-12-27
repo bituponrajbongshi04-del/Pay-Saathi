@@ -1,6 +1,6 @@
 {
-  "version": "1.7.7",
-  "title": "PaySaathi 1.7.7 — Smooth auth page loading",
+  "version": "1.7.8",
+  "title": "PaySaathi 1.7.8 — Full-panel promotions",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -32,7 +32,8 @@
     "Fixed Android browser promotion-image reading by using FileReader instead of File.arrayBuffer, with clearer retry errors.",
     "Unified the admin-controlled promotion banner across Home, Signup and Login. Uploaded portrait and landscape images now use a contained, reserved image frame to avoid cropping and layout shifts on refresh.",
     "Admin promotion editor now shows live desktop and phone previews, original image dimensions/aspect ratio/file size, and exact published output dimensions. Uploaded creatives are automatically fitted to 1200×1500 desktop and 1200×675 phone WebP canvases without cropping.",
-    "Removed the brief default welcome-copy flash on Signup and customer Login while admin-controlled promotion settings load. The auth panel now reveals the correct content only after the status check resolves, with a safe fallback if the request fails."
+    "Removed the brief default welcome-copy flash on Signup and customer Login while admin-controlled promotion settings load. The auth panel now reveals the correct content only after the status check resolves, with a safe fallback if the request fails.",
+    "Signup and customer Login promotions now fill the entire left intro panel. The old inset image card, dark letterbox area, and separate promotion copy are hidden while the admin-managed image remains linked to the live promotion settings."
   ],
   "minimumVersion": "1.1.0"
 }
