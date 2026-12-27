@@ -227,6 +227,8 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
     <div class="panel-head"><div><h3>Customer dashboard announcements</h3><p>These settings publish directly to the signed-in customer dashboard.</p></div><span class="pill success">Connected</span></div>
     <div class="settings-grid">
       <article class="setting"><h4>Maintenance mode</h4><p>Turn maintenance mode on only when customer services must be temporarily unavailable.</p><select id="maintenanceMode"><option value="false">Off · Website available</option><option value="true">On · Maintenance notice</option></select><div class="setting-actions"><button class="btn primary" data-save="maintenance_mode">Save maintenance status</button></div></article>
+      <article class="setting"><h4>Customer Login access</h4><p>Temporarily allow or pause customer sign-in. Admin Login stays available so you can turn access back on.</p><select id="loginEnabled"><option value="true">ON · Customer login available</option><option value="false">OFF · Pause customer login</option></select><label for="loginMessage">Message shown when login is paused</label><textarea id="loginMessage" maxlength="500" placeholder="Customer login is temporarily unavailable. Please try again shortly."></textarea><div class="setting-actions"><button class="btn primary" data-save="login_enabled">Save login access</button><button class="btn" data-save="login_message">Save login message</button></div></article>
+      <article class="setting"><h4>New Signup access</h4><p>Temporarily allow or pause new customer registrations. Existing customers can still sign in if Login is ON.</p><select id="signupEnabled"><option value="true">ON · New signup available</option><option value="false">OFF · Pause new signup</option></select><label for="signupMessage">Message shown when signup is paused</label><textarea id="signupMessage" maxlength="500" placeholder="New registrations are temporarily unavailable. Please try again shortly."></textarea><div class="setting-actions"><button class="btn primary" data-save="signup_enabled">Save signup access</button><button class="btn" data-save="signup_message">Save signup message</button></div></article>
       <article class="setting"><h4>Maintenance message</h4><p>Message shown while maintenance mode is enabled.</p><textarea id="maintenanceMessage" maxlength="500" placeholder="PaySaathi is under maintenance. Please check back shortly."></textarea><div class="setting-actions"><button class="btn primary" data-save="maintenance_message">Save message</button></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Home banner · image and message</h4><p>Publish the customer dashboard banner in one step. Upload PNG, JPG or WebP images up to 12 MB; large images are automatically compressed to fit secure storage. You can also paste a public image URL. Your current live banner stays unchanged if publishing fails.</p><label for="dashboardBannerText">Banner message</label><textarea id="dashboardBannerText" maxlength="500" placeholder="Explore your available services and check announcements for the latest updates."></textarea><label for="dashboardBannerFile">Banner image (optional)</label><input id="dashboardBannerFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="dashboardBannerImageUrl">Or public image URL</label><input id="dashboardBannerImageUrl" type="url" maxlength="500" placeholder="https://example.com/banner.jpg"><div id="dashboardBannerPreviewWrap" style="display:none;margin-top:10px"><img id="dashboardBannerPreview" alt="Dashboard banner preview" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"></div><div class="setting-actions"><button class="btn primary" id="publishDashboardBanner">Publish banner</button></div><div class="notice" id="dashboardBannerNotice" role="status" aria-live="polite"></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Latest announcement</h4><p>Show a prominent announcement banner on the customer dashboard home tab.</p><textarea id="siteAnnouncement" maxlength="500" placeholder="Example: New services and improvements are now available on PaySaathi."></textarea><div class="setting-actions"><button class="btn primary" data-save="site_announcement">Publish announcement</button></div></article>
@@ -761,6 +763,10 @@ async function loadSettings(){
   const site=Object.fromEntries((siteData||[]).map(x=>[x.setting_key,x.setting_value]));
   $('maintenanceMode').value=String(site.maintenance_mode??false);
   $('maintenanceMessage').value=String(site.maintenance_message??'PaySaathi is under maintenance. Please check back shortly.');
+  $('loginEnabled').value=String(site.login_enabled??true);
+  $('loginMessage').value=String(site.login_message??'Customer login is temporarily unavailable. Please try again shortly.');
+  $('signupEnabled').value=String(site.signup_enabled??true);
+  $('signupMessage').value=String(site.signup_message??'New registrations are temporarily unavailable. Please try again shortly.');
   $('siteAnnouncement').value=String(site.site_announcement??'');
   $('dashboardBannerText').value=String(site.dashboard_banner_text??'Explore your available services and check announcements for the latest updates.');
   $('dashboardBannerImageUrl').value=String(site.dashboard_banner_image_url??'');
@@ -861,6 +867,10 @@ async function saveSetting(key){
   let value;
   if(key==='maintenance_mode')value=$('maintenanceMode').value==='true';
   if(key==='maintenance_message')value=$('maintenanceMessage').value.trim();
+  if(key==='login_enabled')value=$('loginEnabled').value==='true';
+  if(key==='login_message')value=$('loginMessage').value.trim();
+  if(key==='signup_enabled')value=$('signupEnabled').value==='true';
+  if(key==='signup_message')value=$('signupMessage').value.trim();
   if(key==='support_email')value=$('supportEmail').value.trim();
   if(key==='site_announcement')value=$('siteAnnouncement').value.trim();
   if(key==='notification_enabled')value=$('notificationEnabled').value==='true';
