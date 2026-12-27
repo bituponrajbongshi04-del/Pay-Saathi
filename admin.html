@@ -1187,6 +1187,7 @@ try{
     startAdminRealtime();
     adminWait(startStaffSession(),'Staff session setup',6000).catch(e=>console.warn(e));
     initControlManagers();
+    loadNoticeHistory().catch(e=>noticeFeedback('Could not load update history. '+adminErrorText(e),'error'));
     // Unlock the workspace as soon as the admin role is verified. Load panels independently
     // so one slow optional table cannot trap the entire app behind the boot screen.
     window.setTimeout(()=>Promise.allSettled([
