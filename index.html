@@ -136,7 +136,17 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;will-change:auto}
 }
-.home-promo{display:none;position:relative;isolation:isolate;overflow:hidden;border:1px solid #d4eafa;border-radius:18px;min-height:180px;margin:0 0 22px;background:linear-gradient(130deg,#0a3154,#087fbd);box-shadow:0 15px 38px #0b31501c}.home-promo:not([hidden]){display:flex;align-items:stretch}.home-promo img{width:43%;min-width:0;object-fit:cover}.home-promo-copy{padding:18px;display:flex;flex:1;flex-direction:column;align-items:flex-start;justify-content:center;color:#fff}.home-promo-copy>span{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#9be8ff}.home-promo-copy h2{font-size:clamp(18px,2vw,25px);line-height:1.18;letter-spacing:-.7px;margin:7px 0;color:#fff}.home-promo-copy p{font-size:11px;line-height:1.6;color:#d9efff;margin:0 0 10px}.home-promo-copy a{background:#fff;color:#075b91;padding:9px 13px;border-radius:10px;font-size:10px;font-weight:900}@media(max-width:600px){.home-promo{min-height:125px;margin-bottom:16px;border-radius:14px}.home-promo img{width:38%;min-height:125px}.home-promo-copy{padding:12px}.home-promo-copy h2{font-size:16px;margin:5px 0}.home-promo-copy p{font-size:10px;margin-bottom:7px}.home-promo-copy a{padding:7px 10px;font-size:9px}}</style>
+/* Shared PaySaathi campaign creative: never crop portrait or landscape uploads. */
+.home-promo{display:none;position:relative;isolation:isolate;overflow:hidden;border:1px solid #d4eafa;border-radius:18px;margin:0 0 22px;background:linear-gradient(130deg,#0a3154,#087fbd);box-shadow:0 15px 38px #0b31501c;min-height:0;}
+.home-promo:not([hidden]){display:flex;flex-direction:column;align-items:stretch;}
+.home-promo img{display:block;width:100%;height:clamp(190px,28vw,330px);min-height:0;object-fit:contain;object-position:center;background:#061b30;}
+.home-promo-copy{padding:18px 20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#fff;background:linear-gradient(135deg,#092c4b,#075b91);}
+.home-promo-copy>span{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#9be8ff;}
+.home-promo-copy h2{font-size:clamp(18px,2vw,25px);line-height:1.18;letter-spacing:-.7px;margin:7px 0;color:#fff;}
+.home-promo-copy p{font-size:11px;line-height:1.6;color:#d9efff;margin:0 0 10px;}
+.home-promo-copy a{background:#fff;color:#075b91;padding:9px 13px;border-radius:10px;font-size:10px;font-weight:900;}
+@media(max-width:600px){.home-promo{margin-bottom:16px;border-radius:14px}.home-promo img{height:clamp(170px,55vw,235px)}.home-promo-copy{padding:13px 14px}.home-promo-copy h2{font-size:17px;margin:5px 0}.home-promo-copy p{font-size:10px;margin-bottom:7px}.home-promo-copy a{padding:7px 10px;font-size:9px}}
+</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
