@@ -1,8 +1,9 @@
 {
-  "version": "1.8.6",
-  "title": "PaySaathi 1.8.6 — Unified aspect-matched promotions",
-  "date": "2026-12-27",
+  "version": "1.8.7",
+  "title": "PaySaathi 1.8.7 — Mobile homepage layout fix",
+  "date": "2026-12-28",
   "notes": [
+    "Fixed the homepage hero on narrow and Android desktop-site viewports: the promotion now sits in a centered, correctly sized column, its full image keeps its original ratio without forced tall frames or letterbox bars, and the dashboard visual stacks cleanly below.",
     "Homepage promotion now uses the same original-ratio rendering as Signup and Login, including the dedicated phone creative, without fixed 16:9 stretching or duplicate text panels.",
     "Signup and Login promotion frames now use the full available desktop panel height while preserving the uploaded artwork ratio; on phones, the creative scales to full width with no forced crop.",
     "Promotion Studio now preserves each uploaded image's original aspect ratio for desktop and phone creatives. Signup and Login render the complete creative at its native ratio without forced fixed-height cropping or letterbox cards.",
