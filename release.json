@@ -1,6 +1,6 @@
 {
-  "version": "1.7.3",
-  "title": "PaySaathi 1.7.3 — Secure promotion publishing",
+  "version": "1.7.4",
+  "title": "PaySaathi 1.7.4 — Android image upload compatibility",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -28,7 +28,8 @@
     "Added tenant-scoped published customer update history with edit and delete controls, plus administrator-only delete permission.",
     "Update history loads after administrator access is verified. Editing keeps the existing image unless a replacement is uploaded.",
     "Customer update publishing now uses an authenticated server-side function for image upload and notification saving, avoiding browser direct Storage upload failures.",
-    "The publishing endpoint verifies the active administrator session and workspace, validates selected customer membership, limits images to 3 MB, and cleans up failed uploads."
+    "The publishing endpoint verifies the active administrator session and workspace, validates selected customer membership, limits images to 3 MB, and cleans up failed uploads.",
+    "Fixed Android browser promotion-image reading by using FileReader instead of File.arrayBuffer, with clearer retry errors."
   ],
   "minimumVersion": "1.1.0"
 }
