@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
-  "title": "PaySaathi 1.7.0 — Admin promotional banners",
+  "version": "1.7.1",
+  "title": "PaySaathi 1.7.1 — Notification publishing fix",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -20,7 +20,10 @@
     "Added safe-area viewport support to the login page.",
     "Added a central promotional banner manager in Admin Platform Settings with separate desktop portrait and phone landscape image uploads, image preview, enable/disable, headline, description, CTA and placement controls.",
     "Connected promotional content to Signup, Login and Homepage through the public Supabase site-status settings. Existing customer dashboard banner and carousel remain independent.",
-    "Promotional images are uploaded to the existing private-admin/public-read PaySaathi branding storage bucket; image URLs and placement settings are managed centrally in Supabase."
+    "Promotional images are uploaded to the existing private-admin/public-read PaySaathi branding storage bucket; image URLs and placement settings are managed centrally in Supabase.",
+    "Fixed tenant-scoped customer update publishing by including the active workspace ID required by the restrictive notification isolation policy.",
+    "Replaced the Hinglish network fallback with professional English error guidance and separate session, workspace, image-upload and database-save stages.",
+    "System Health now checks the active workspace context alongside notification table access."
   ],
   "minimumVersion": "1.1.0"
 }
