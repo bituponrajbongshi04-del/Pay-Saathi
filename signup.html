@@ -263,8 +263,12 @@ function showMessage(text, type='error') {
   message.className = 'message show ' + type;
 }
 function setBusy(control, busy, busyText, normalText) {
-  control.disabled = busy;
   control.textContent = busy ? busyText : normalText;
+  if (control === button && !busy) {
+    updateSignupReadiness();
+    return;
+  }
+  control.disabled = busy;
 }
 function startResendCountdown(seconds=30) {
   clearInterval(resendTimer);
