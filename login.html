@@ -235,6 +235,15 @@ const message = document.getElementById('message');
 const loginAccessNotice = document.getElementById('loginAccessNotice');
 let customerLoginAllowed = true;
 let customerLoginStatusReady = requestedRole !== 'customer';
+function applyAuthPromoDisplay(){
+ const img=document.getElementById('authPromoImage');if(!img)return;
+ const mobile=window.matchMedia('(max-width:850px)').matches;
+ const prefix=mobile?'promo_mobile':'promo_desktop';
+ const mode=String(img.dataset[prefix+'Fit']||'fit');
+ const x=String(img.dataset[prefix+'CropX']||'50'),y=String(img.dataset[prefix+'CropY']||'50');
+ img.style.objectFit=mode==='fit'?'contain':'cover';
+ img.style.objectPosition=mode==='crop'?x+'% '+y+'%':'50% 50%';
+}
 function renderAuthPromo(status,placement){
  const host=document.getElementById('authPromo');if(!host)return;
  const enabled=status?.promo_enabled===true && status?.['promo_show_'+placement]!==false;
@@ -245,12 +254,20 @@ function renderAuthPromo(status,placement){
  const d=safeImage(desktop),m=safeImage(mobile);
  if(d){img.src=d;img.style.display='block';}else{img.removeAttribute('src');img.style.display='none';}
  if(m){source.srcset=m;source.media='(max-width:850px)';}else{source.removeAttribute('srcset');}
+ img.dataset.promo_desktopFit=String(status.promo_desktop_fit||'fit');
+ img.dataset.promo_mobileFit=String(status.promo_mobile_fit||'fit');
+ img.dataset.promo_desktopCropX=String(status.promo_desktop_crop_x||'50');
+ img.dataset.promo_desktopCropY=String(status.promo_desktop_crop_y||'50');
+ img.dataset.promo_mobileCropX=String(status.promo_mobile_crop_x||'50');
+ img.dataset.promo_mobileCropY=String(status.promo_mobile_crop_y||'50');
+ applyAuthPromoDisplay();
  document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
  document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with PaySaathi.');
  const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
  host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');document.documentElement.classList.remove('auth-promo-pending');
 }
+window.addEventListener('resize',applyAuthPromoDisplay,{passive:true});
 async function refreshCustomerLoginAccess(){
   if(requestedRole !== 'customer'){document.documentElement.classList.remove('auth-promo-pending');return true;}
   const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');
