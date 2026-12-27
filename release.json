@@ -1,8 +1,9 @@
 {
-  "version": "1.8.5",
-  "title": "PaySaathi 1.8.5 — Full-height aspect-matched promotions",
+  "version": "1.8.6",
+  "title": "PaySaathi 1.8.6 — Unified aspect-matched promotions",
   "date": "2026-12-27",
   "notes": [
+    "Homepage promotion now uses the same original-ratio rendering as Signup and Login, including the dedicated phone creative, without fixed 16:9 stretching or duplicate text panels.",
     "Signup and Login promotion frames now use the full available desktop panel height while preserving the uploaded artwork ratio; on phones, the creative scales to full width with no forced crop.",
     "Promotion Studio now preserves each uploaded image's original aspect ratio for desktop and phone creatives. Signup and Login render the complete creative at its native ratio without forced fixed-height cropping or letterbox cards.",
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
