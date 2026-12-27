@@ -1,6 +1,6 @@
 {
-  "version": "1.8.2",
-  "title": "PaySaathi 1.8.2 — Auth promotion layout",
+  "version": "1.8.3",
+  "title": "PaySaathi 1.8.3 — Full-panel promotion",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -41,7 +41,8 @@
     "Promotion images are exported at higher WebP quality and keep their intended framing consistently across Signup and Login.",
     "Added automatic crop mode on image selection, plus zoom and horizontal/vertical framing sliders for precise desktop and phone promotion composition.",
     "Refined Signup and Login promotion layout with a clean 2:3 desktop portrait frame, reduced visual framing, and corrected image crop to remove letterbox-like empty bands.",
-    "Admin promotion desktop crop and exact preview now use 600 × 900 px; phone creative remains 1200 × 675 px."
+    "Admin promotion desktop crop and exact preview now use 600 × 900 px; phone creative remains 1200 × 675 px.",
+    "Signup and Login promotion artwork now spans the entire left panel edge-to-edge with no inset card or frame; the complete uploaded image remains visible without clipping, with a soft matching backdrop filling aspect-ratio space."
   ],
   "minimumVersion": "1.1.0"
 }
