@@ -132,6 +132,19 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 .promo-preview-note{margin-top:13px;padding:12px 14px;border:1px solid #cfe2f0;border-radius:12px;background:#f2f8fc;color:#496477;font-size:11px;line-height:1.55}
 .promo-preview-note b{display:block;color:#123d5c;margin-bottom:3px}
 @media(max-width:700px){.promo-upload-grid{grid-template-columns:1fr}.promo-exact-preview.desktop{max-width:min(100%,300px)}}
+
+/* Exact admin mock-up of the shared Signup/Login promotion frame. */
+.promo-exact-preview{display:flex;flex-direction:column;aspect-ratio:2/3;padding:8px!important;border:1px solid rgba(89,220,255,.72)!important;border-radius:18px!important;
+ background:linear-gradient(145deg,#06172b,#0a4772 58%,#06172b)!important;box-shadow:0 12px 28px rgba(0,20,50,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+.promo-exact-preview.desktop{width:min(100%,300px);height:auto}
+.promo-exact-preview.mobile{width:min(100%,340px);height:auto}
+.promo-preview-kicker,.promo-preview-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;
+ color:#bcefff;background:linear-gradient(90deg,#071c32,#0b3659,#071c32);font:800 8px/1.2 system-ui,sans-serif;letter-spacing:1.2px}
+.promo-preview-kicker{height:32px;border-radius:11px 11px 0 0;border-bottom:1px solid rgba(64,205,255,.22)}
+.promo-preview-footer{height:36px;border-radius:0 0 11px 11px;border-top:1px solid rgba(64,205,255,.22);color:#e1f8ff}
+.promo-preview-art{display:flex;flex:1 1 auto;min-height:0;align-items:center;justify-content:center;padding:10px 7px;overflow:hidden;background:linear-gradient(145deg,#041326,#092b4c)}
+.promo-preview-art img{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;background:transparent!important;aspect-ratio:auto!important}
+
 </style>
 <link rel="stylesheet" href="./brand-system.css">
 </head>
@@ -277,7 +290,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <input id="promoDesktopFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoDesktopFit">Desktop image display</label><select id="promoDesktopFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop" selected>Crop — adjust image framing</option></select>
   <div class="promo-crop-controls" id="promoDesktopCropControls"><label for="promoDesktopZoom">Zoom <span id="promoDesktopZoomValue">100%</span></label><input id="promoDesktopZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoDesktopCropX">Horizontal framing <span id="promoDesktopCropXValue">50%</span></label><input id="promoDesktopCropX" type="range" min="0" max="100" value="50"><label for="promoDesktopCropY">Vertical framing <span id="promoDesktopCropYValue">50%</span></label><input id="promoDesktopCropY" type="range" min="0" max="100" value="50"></div>
-  <div class="promo-exact-preview desktop"><img id="promoDesktopPreview" alt="Exact desktop advertisement preview"></div>
+  <div class="promo-exact-preview desktop"><div class="promo-preview-kicker">PAYSAATHI · FEATURED</div><div class="promo-preview-art"><img id="promoDesktopPreview" alt="Exact desktop advertisement preview"></div><div class="promo-preview-footer">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div></div>
   <div class="promo-image-meta" id="promoDesktopMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
  <section class="promo-upload-card">
@@ -286,11 +299,11 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <input id="promoMobileFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoMobileFit">Phone image display</label><select id="promoMobileFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop">Crop — adjust image framing</option></select>
   <div class="promo-crop-controls" id="promoMobileCropControls"><label for="promoMobileZoom">Zoom <span id="promoMobileZoomValue">100%</span></label><input id="promoMobileZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoMobileCropX">Horizontal framing <span id="promoMobileCropXValue">50%</span></label><input id="promoMobileCropX" type="range" min="0" max="100" value="50"><label for="promoMobileCropY">Vertical framing <span id="promoMobileCropYValue">50%</span></label><input id="promoMobileCropY" type="range" min="0" max="100" value="50"></div>
-  <div class="promo-phone-stage"><div class="promo-exact-preview mobile"><img id="promoMobilePreview" alt="Exact phone advertisement preview"></div></div>
+  <div class="promo-phone-stage"><div class="promo-exact-preview mobile"><div class="promo-preview-kicker">PAYSAATHI · FEATURED</div><div class="promo-preview-art"><img id="promoMobilePreview" alt="Exact phone advertisement preview"></div><div class="promo-preview-footer">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div></div></div>
   <div class="promo-image-meta" id="promoMobileMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
 </div>
-<div class="promo-preview-note"><b>What you see is what gets published.</b> The uploaded image ratio is preserved for both desktop and phone placements. The frame on Signup and Login follows the creative dimensions, so the image is not stretched, cropped, or padded with letterbox bars. Use the Fit option to keep every part of your artwork visible; Crop is optional.</div>
+<div class="promo-preview-note"><b>What you see is what gets published.</b> The uploaded image ratio is preserved for both desktop and phone placements. Signup and Login use one matching 2:3 advertisement frame. The full uploaded image is contained inside the artwork area; the top and bottom branded strips are part of the frame. Use the Fit option to keep every part of your artwork visible; Crop is optional.</div>
 <div class="setting-actions"><button class="btn primary" id="publishPromo">Save & publish promotion</button></div><div class="notice" id="promoNotice" role="status" aria-live="polite"></div></article>
 <article class="setting" style="grid-column:1/-1"><h4>Latest announcement</h4><p>Show a prominent announcement banner on the customer dashboard home tab.</p><textarea id="siteAnnouncement" maxlength="500" placeholder="Example: New services and improvements are now available on PaySaathi."></textarea><div class="setting-actions"><button class="btn primary" data-save="site_announcement">Publish announcement</button></div></article>
       <article class="setting" style="grid-column:1/-1"><h4>Important site notification</h4><p>Publish a highlighted notice below the dashboard announcement banner.</p><select id="notificationEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select><label for="notificationTitle">Notification title</label><input id="notificationTitle" maxlength="100" placeholder="Important update"><label for="notificationMessage">Notification message</label><textarea id="notificationMessage" maxlength="400" placeholder="Write the important information for customers."></textarea><div class="setting-actions"><button class="btn primary" data-save="notification_message">Save & publish notification</button></div></article>
