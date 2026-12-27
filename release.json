@@ -1,8 +1,10 @@
 {
-  "version": "1.8.8",
-  "title": "PaySaathi 1.8.8 — Shared promotion frame",
+  "version": "1.8.9",
+  "title": "PaySaathi 1.8.9 — Independent homepage promotion",
   "date": "2026-12-28",
   "notes": [
+    "Homepage now has a separate branded advertisement frame with its own independent ON/OFF switch in Admin Platform Settings; turning it off hides the homepage card without disabling Signup/Login promotion.",
+    "Signup and Login now share one identical 2:3 promotion frame at desktop and phone breakpoints, with the full uploaded image contained without stretching or cropping.",
     "Added one premium 2:3 PaySaathi promotion frame shared by Signup and Login, with branded top and bottom strips and full-image contain rendering. Admin previews now mirror the same frame before publishing.",
     "Fixed the homepage hero on narrow and Android desktop-site viewports: the promotion now sits in a centered, correctly sized column, its full image keeps its original ratio without forced tall frames or letterbox bars, and the dashboard visual stacks cleanly below.",
     "Homepage promotion now uses the same original-ratio rendering as Signup and Login, including the dedicated phone creative, without fixed 16:9 stretching or duplicate text panels.",
