@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   // Avoid flashing the administrator password form while checking a saved session.
   if (new URLSearchParams(location.search).get('next') === 'admin.html') {
@@ -121,7 +121,8 @@ html.admin-session-checking .layout{visibility:hidden}
 </section>
 <section class="form-panel">
 <h2 id="loginHeading">Customer login</h2><p class="sub" id="loginSub">Choose how you want to sign in. Your existing email login will continue to work.</p>
-<div id="message" class="message" role="status" aria-live="polite"></div>\n<div id="loginAccessNotice" class="message" role="status" aria-live="polite" style="display:none;background:#fff7e8;color:#8a5200;border:1px solid #f1d39b;padding:13px 15px;border-radius:12px;margin:0 0 15px;font-size:12px;line-height:1.65"></div>
+<div id="message" class="message" role="status" aria-live="polite"></div>
+<div id="loginAccessNotice" class="message" role="status" aria-live="polite" style="display:none;background:#fff7e8;color:#8a5200;border:1px solid #f1d39b;padding:13px 15px;border-radius:12px;margin:0 0 15px;font-size:12px;line-height:1.65"></div>
 <div class="login-methods" id="loginMethods" role="group aria-label="Choose login method">
 <button class="login-method" id="emailMethod" type="button" aria-pressed="true">✉️ Email login</button>
 <button class="login-method" id="phoneMethod" type="button" aria-pressed="false" disabled title="Mobile OTP login will be enabled after SMS setup">📱 Mobile login · Soon</button>
