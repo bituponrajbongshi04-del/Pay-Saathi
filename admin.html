@@ -276,7 +276,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <div class="promo-size-hint"><b>Shared desktop frame: 600 × 1900 px</b><span>Tall portrait · PNG / JPG / WebP · up to 12 MB</span></div>
   <input id="promoDesktopFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoDesktopFit">Desktop image display</label><select id="promoDesktopFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop">Crop — adjust image framing</option></select>
-  <div class="promo-crop-controls" id="promoDesktopCropControls"><label for="promoDesktopCropX">Horizontal framing <span id="promoDesktopCropXValue">50%</span></label><input id="promoDesktopCropX" type="range" min="0" max="100" value="50"><label for="promoDesktopCropY">Vertical framing <span id="promoDesktopCropYValue">50%</span></label><input id="promoDesktopCropY" type="range" min="0" max="100" value="50"></div>
+  <div class="promo-crop-controls" id="promoDesktopCropControls"><label for="promoDesktopZoom">Zoom <span id="promoDesktopZoomValue">100%</span></label><input id="promoDesktopZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoDesktopCropX">Horizontal framing <span id="promoDesktopCropXValue">50%</span></label><input id="promoDesktopCropX" type="range" min="0" max="100" value="50"><label for="promoDesktopCropY">Vertical framing <span id="promoDesktopCropYValue">50%</span></label><input id="promoDesktopCropY" type="range" min="0" max="100" value="50"></div>
   <div class="promo-exact-preview desktop"><img id="promoDesktopPreview" alt="Exact desktop advertisement preview"></div>
   <div class="promo-image-meta" id="promoDesktopMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
@@ -285,7 +285,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <div class="promo-size-hint"><b>Shared phone frame: 1200 × 675 px</b><span>16:9 landscape · PNG / JPG / WebP · up to 12 MB</span></div>
   <input id="promoMobileFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoMobileFit">Phone image display</label><select id="promoMobileFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop">Crop — adjust image framing</option></select>
-  <div class="promo-crop-controls" id="promoMobileCropControls"><label for="promoMobileCropX">Horizontal framing <span id="promoMobileCropXValue">50%</span></label><input id="promoMobileCropX" type="range" min="0" max="100" value="50"><label for="promoMobileCropY">Vertical framing <span id="promoMobileCropYValue">50%</span></label><input id="promoMobileCropY" type="range" min="0" max="100" value="50"></div>
+  <div class="promo-crop-controls" id="promoMobileCropControls"><label for="promoMobileZoom">Zoom <span id="promoMobileZoomValue">100%</span></label><input id="promoMobileZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoMobileCropX">Horizontal framing <span id="promoMobileCropXValue">50%</span></label><input id="promoMobileCropX" type="range" min="0" max="100" value="50"><label for="promoMobileCropY">Vertical framing <span id="promoMobileCropYValue">50%</span></label><input id="promoMobileCropY" type="range" min="0" max="100" value="50"></div>
   <div class="promo-phone-stage"><div class="promo-exact-preview mobile"><img id="promoMobilePreview" alt="Exact phone advertisement preview"></div></div>
   <div class="promo-image-meta" id="promoMobileMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
@@ -987,7 +987,8 @@ async function preparePromoCreative(file,variant){
    const drawWidth=Math.round(originalWidth*scale),drawHeight=Math.round(originalHeight*scale);
    ctx.drawImage(bitmap,Math.round((target.width-drawWidth)/2),Math.round((target.height-drawHeight)/2),drawWidth,drawHeight);
   }else{
-   const scale=Math.max(target.width/originalWidth,target.height/originalHeight);
+   const zoom=Number($(variant==='desktop'?'promoDesktopZoom':'promoMobileZoom')?.value??100)/100;
+   const scale=Math.max(target.width/originalWidth,target.height/originalHeight)*zoom;
    const sourceWidth=target.width/scale,sourceHeight=target.height/scale;
    const sx=Math.max(0,Math.min(originalWidth-sourceWidth,(originalWidth-sourceWidth)*cropX));
    const sy=Math.max(0,Math.min(originalHeight-sourceHeight,(originalHeight-sourceHeight)*cropY));
@@ -1010,17 +1011,17 @@ async function previewPromoFile(inputId,previewId,metaId,variant){
   meta.textContent='Original: '+prepared.width+' × '+prepared.height+' px · ratio '+prepared.ratio+' · '+(file.size/1024).toFixed(0)+' KB. Published output: '+prepared.outputWidth+' × '+prepared.outputHeight+' px WebP · '+(prepared.bytes/1024).toFixed(0)+' KB. The crop preview matches the final uploaded image.';
  }catch(error){input.value='';promoPreparedFiles[variant]=null;meta.textContent='Image could not be prepared.';notify(error.message||'Could not prepare image.','error','promoNotice');}
 }
-$('promoDesktopFile')?.addEventListener('change',()=>previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop'));
-$('promoMobileFile')?.addEventListener('change',()=>previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile'));
+$('promoDesktopFile')?.addEventListener('change',()=>{if($('promoDesktopFile').files?.length)$('promoDesktopFit').value='crop';previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop');});
+$('promoMobileFile')?.addEventListener('change',()=>{if($('promoMobileFile').files?.length)$('promoMobileFit').value='crop';previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile');});
 function refreshPromoCrop(variant){
  const prefix=variant==='desktop'?'promoDesktop':'promoMobile';
  const x=$(prefix+'CropX'),y=$(prefix+'CropY');
- $(prefix+'CropXValue').textContent=(x?.value||50)+'%';$(prefix+'CropYValue').textContent=(y?.value||50)+'%';
+ $(prefix+'CropXValue').textContent=(x?.value||50)+'%';$(prefix+'CropYValue').textContent=(y?.value||50)+'%';$(prefix+'ZoomValue').textContent=($(prefix+'Zoom')?.value||100)+'%';
  const file=$(prefix+'File')?.files?.[0];if(file)previewPromoFile(prefix+'File',prefix+'Preview',prefix+'Meta',variant);
 }
 ['desktop','mobile'].forEach(variant=>{
  const prefix=variant==='desktop'?'promoDesktop':'promoMobile';
- [prefix+'Fit',prefix+'CropX',prefix+'CropY'].forEach(id=>$(id)?.addEventListener('input',()=>refreshPromoCrop(variant)));
+ [prefix+'Fit',prefix+'CropX',prefix+'CropY',prefix+'Zoom'].forEach(id=>$(id)?.addEventListener('input',()=>refreshPromoCrop(variant)));
 });
 updatePromoPreviewCopy();
 async function uploadPromoImage(file,label){
