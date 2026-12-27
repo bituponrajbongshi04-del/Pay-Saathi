@@ -1,6 +1,6 @@
 {
-  "version": "1.8.0",
-  "title": "PaySaathi 1.8.0 — Unified promotion frames",
+  "version": "1.8.1",
+  "title": "PaySaathi 1.8.1 — Promotion crop and zoom",
   "date": "2026-12-27",
   "notes": [
     "Fixed service catalogue list/edit mapping between the Admin Panel and database.",
@@ -38,7 +38,8 @@
     "Desktop promotional images are prepared on a tall 600 × 1900 px canvas to better suit the full-height auth panel.",
     "Signup and Login now share the same desktop and phone promotion frame dimensions and responsive layout.",
     "Admin Promotion Studio now performs real image cropping into exact 600 × 1900 desktop and 1200 × 675 phone WebP canvases, with zoom framing controls and matching final-image previews.",
-    "Promotion images are exported at higher WebP quality and keep their intended framing consistently across Signup and Login."
+    "Promotion images are exported at higher WebP quality and keep their intended framing consistently across Signup and Login.",
+    "Added automatic crop mode on image selection, plus zoom and horizontal/vertical framing sliders for precise desktop and phone promotion composition."
   ],
   "minimumVersion": "1.1.0"
 }
