@@ -105,20 +105,24 @@ button,input{font:inherit}
 @media(max-width:370px){.nav,.main{width:calc(100% - 22px)}.intro{padding:24px 19px}.form-panel{padding:25px 18px}.benefits{grid-template-columns:1fr}.home-link{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
-/* Promotion frame follows the uploaded creative's exact aspect ratio.
-   No fixed-height image box, forced crop, letterbox card, or extra promo copy. */
-.auth-promo{display:none;position:relative;isolation:isolate;overflow:hidden;width:100%;min-width:0;flex:0 0 auto;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;animation:none;}
-.auth-promo:not([hidden]){display:block;}
-.auth-promo picture{position:relative;display:block;width:100%;height:auto;overflow:visible;background:transparent;}
+/* Promotion uses the uploaded creative's own ratio. Desktop fills the panel height;
+   phones use the full available width. The artwork itself is never stretched or cropped. */
+.auth-promo{display:none;position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;min-width:0;flex:1 1 auto;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;animation:none;}
+.auth-promo:not([hidden]){display:flex;flex-direction:column;justify-content:center;align-items:center;}
+.auth-promo picture{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;overflow:hidden;background:transparent;}
 .auth-promo picture:after{display:none;}
-.auth-promo img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:transparent;}
+.auth-promo img{display:block;width:auto;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:transparent;}
 .auth-promo-copy{display:none!important;}
-.intro.has-promo{justify-content:flex-start;gap:0;padding:0;background:#061b30;}
+.intro.has-promo{justify-content:stretch;align-items:stretch;gap:0;padding:0;background:#061b30;}
 .intro.has-promo .intro-content,.intro.has-promo .intro-foot{display:none!important;}
 html.auth-promo-pending .intro-content{visibility:hidden;}
 html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd);}
-@media(max-width:850px){.intro.has-promo{padding:0;gap:0}.auth-promo{border-radius:0}.auth-promo picture{height:auto}}
-@media(max-width:600px){.intro.has-promo{padding:0}.auth-promo img{width:100%;height:auto}}
+@media(max-width:850px){
+ .intro.has-promo{height:auto;min-height:0;padding:0;gap:0;display:block}
+ .auth-promo{display:block!important;width:100%;height:auto;min-height:0}
+ .auth-promo picture{display:block;width:100%;height:auto;overflow:visible}
+ .auth-promo img{width:100%;height:auto;max-width:100%;max-height:none;object-fit:contain}
+}
 
 /* Public auth banner frames match the exact canvases shown in Admin promotion previews. */
 .auth-promo picture{height:auto;aspect-ratio:4/5;}
