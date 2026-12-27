@@ -136,7 +136,7 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;will-change:auto}
 }
-</style>
+.home-promo{display:none;position:relative;isolation:isolate;overflow:hidden;border:1px solid #d4eafa;border-radius:18px;min-height:180px;margin:0 0 22px;background:linear-gradient(130deg,#0a3154,#087fbd);box-shadow:0 15px 38px #0b31501c}.home-promo:not([hidden]){display:flex;align-items:stretch}.home-promo img{width:43%;min-width:0;object-fit:cover}.home-promo-copy{padding:18px;display:flex;flex:1;flex-direction:column;align-items:flex-start;justify-content:center;color:#fff}.home-promo-copy>span{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#9be8ff}.home-promo-copy h2{font-size:clamp(18px,2vw,25px);line-height:1.18;letter-spacing:-.7px;margin:7px 0;color:#fff}.home-promo-copy p{font-size:11px;line-height:1.6;color:#d9efff;margin:0 0 10px}.home-promo-copy a{background:#fff;color:#075b91;padding:9px 13px;border-radius:10px;font-size:10px;font-weight:900}@media(max-width:600px){.home-promo{min-height:125px;margin-bottom:16px;border-radius:14px}.home-promo img{width:38%;min-height:125px}.home-promo-copy{padding:12px}.home-promo-copy h2{font-size:16px;margin:5px 0}.home-promo-copy p{font-size:10px;margin-bottom:7px}.home-promo-copy a{padding:7px 10px;font-size:9px}}</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -153,7 +153,7 @@ header{background:rgba(255,255,255,.76);backdrop-filter:blur(24px) saturate(160%
 <div class="wrap mobile-nav" id="mobileNav"><a href="#services">Services</a><a href="#preview">Dashboard preview</a><a href="#why">Why PaySaathi</a><a href="#how">How it works</a><a href="business.html">For Business</a><a href="contact-support.html">Support</a><a href="login.html">Customer Login</a><a href="admin-login.html">Admin Login</a><a href="signup.html">Register</a></div></header>
 <main>
 <section class="hero" id="homeHero"><div class="wrap hero-grid"><div class="hero-copy">
-<div class="eyebrow"><i class="pulse"></i> Your trusted digital service companion</div>
+<div class="home-promo" id="homePromo" hidden><img id="homePromoImage" alt="PaySaathi promotion"><div class="home-promo-copy"><span>PAYSAATHI FEATURE</span><h2 id="homePromoHeadline"></h2><p id="homePromoDescription"></p><a id="homePromoCta" href="index.html#services" hidden></a></div></div>\n<div class="eyebrow"><i class="pulse"></i> Your trusted digital service companion</div>
 <h1>Your everyday services.<br><em>One smart Saathi.</em></h1>
 <p class="lead">Create your account, complete KYC and get verified. Once your account is activated, add funds and access supported recharges, bill payments and other digital services — all from one simple dashboard.</p>
 <div class="cta"><a class="btn primary" href="signup.html">Create your account <span>→</span></a><a class="btn ghost" href="#preview">Explore the dashboard <span>⌄</span></a><a class="btn ghost" href="business.html">For business owners ↗</a></div>
@@ -254,6 +254,18 @@ try{const {data,error}=await supabase.rpc('paysaathi_get_public_branding');if(er
 
 async function loadHomeSiteUpdates(){
  try{const {data,error}=await supabase.rpc('paysaathi_get_public_site_status');if(error)throw error;const status=data||{};
+  const promo=document.getElementById('homePromo');
+  if(promo&&status.promo_enabled===true&&status.promo_show_home!==false){
+   const image=document.getElementById('homePromoImage'),desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
+   const safe=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}};
+   const d=safe(desktop),m=safe(mobile);if(d){image.src=d;image.style.display='block';}else{image.removeAttribute('src');image.style.display='none';}
+   if(m){image.srcset=m+' 600w'+(d?', '+d+' 1200w':'');image.sizes='(max-width: 600px) 38vw, 43vw';}
+   document.getElementById('homePromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
+   document.getElementById('homePromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with PaySaathi.');
+   const cta=document.getElementById('homePromoCta'),raw=String(status.promo_cta_url||'index.html#services');
+   try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=String(status.promo_cta_text||'Explore services');cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
+   promo.hidden=false;
+  }else if(promo)promo.hidden=true;
   const maintenance=status.maintenance_mode===true||status.maintenance_mode==='true';
   let gate=document.getElementById('paysaathi-maintenance-gate');
   if(maintenance){if(!gate){gate=document.createElement('div');gate.id='paysaathi-maintenance-gate';gate.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:rgba(5,22,40,.94);color:white;text-align:center';const panel=document.createElement('div');panel.style.cssText='max-width:520px;padding:32px;border:1px solid #ffffff30;border-radius:22px;background:#ffffff12';const title=document.createElement('h1');title.textContent='PaySaathi is under maintenance';title.style.cssText='font-size:26px;font-weight:800;margin:0 0 12px';const msg=document.createElement('p');msg.id='paysaathi-maintenance-copy';msg.style.cssText='color:#d8eaff;line-height:1.6';const reload=document.createElement('button');reload.type='button';reload.textContent='Check again';reload.style.cssText='margin-top:20px;padding:12px 20px;border-radius:999px;background:#fff;color:#075b8c;font-weight:800';reload.onclick=()=>location.reload();panel.append(title,msg,reload);gate.appendChild(panel);document.body.appendChild(gate);}const copy=document.getElementById('paysaathi-maintenance-copy');if(copy)copy.textContent=String(status.maintenance_message||'We are updating PaySaathi. Please check back shortly.');document.body.style.overflow='hidden';}
