@@ -294,6 +294,19 @@ html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd
 }
 @media(prefers-reduced-motion:reduce){.auth-promo *{animation:none!important;transition:none!important}}
 
+
+/* Higher-specificity overrides remove the legacy 2:3 poster geometry. */
+.intro.has-promo .auth-promo:not([hidden]){
+  display:grid!important;grid-template-rows:auto minmax(110px,170px) auto!important;
+  width:min(100%,410px)!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;
+  min-height:0!important;margin:0 auto!important;padding:13px!important;gap:0!important;
+}
+.intro.has-promo .auth-promo .auth-promo-copy{display:block!important;min-width:0!important;padding:12px 3px 2px!important}
+.intro.has-promo .auth-promo .promo-frame-bottom{display:none!important}
+@media(max-width:850px){
+  .intro.has-promo .auth-promo:not([hidden]){width:min(100%,390px)!important;max-height:none!important;aspect-ratio:auto!important;grid-template-rows:auto minmax(100px,145px) auto!important}
+}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
