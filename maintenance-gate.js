@@ -9,7 +9,7 @@
   const next = new URLSearchParams(location.search).get("next") || "";
   const isAdminLogin = /\/admin-login\.html$/.test(path) || /admin\.html$/i.test(next);
   const isAdminPanel = /\/admin\.html$/.test(path);
-  if (isAdminLogin || isAdminPanel) return;
+  if (isAdminLogin || isAdminPanel) { root.classList.remove("ps-access-pending"); return; }
 
   const SUPABASE_URL = "https://hhqcycwfvxoxjizlbivv.supabase.co";
   const SUPABASE_KEY = "sb_publishable_NdrUA-ubf67oW5hiS-Yw4A_-r2xbJRV";
