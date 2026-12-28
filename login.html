@@ -299,6 +299,30 @@ main{padding:42px 20px 54px}
   .intro.has-promo .auth-promo:not([hidden]){width:min(100%,390px)!important;max-height:none!important;aspect-ratio:auto!important;grid-template-rows:auto minmax(100px,145px) auto!important}
 }
 
+
+/* The promotion belongs below the account task, never above login/signup on phones. */
+.form-panel.has-promo{justify-content:flex-start!important}
+.form-panel.has-promo .auth-promo:not([hidden]){
+ display:grid!important;grid-template-rows:auto minmax(110px,160px) auto!important;
+ position:relative!important;inset:auto!important;align-self:stretch!important;
+ width:100%!important;max-width:410px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:auto!important;margin:22px auto 0!important;padding:12px!important;gap:0!important;
+ border:1px solid rgba(105,207,245,.45)!important;border-radius:18px!important;
+ background:linear-gradient(145deg,#08233d,#0a4772 68%,#075b8d)!important;
+ box-shadow:0 14px 34px rgba(0,16,35,.2),inset 0 1px 0 #ffffff18!important;overflow:hidden!important;
+}
+.form-panel.has-promo .promo-frame-top{display:flex!important;position:relative!important;inset:auto!important;align-items:center!important;min-height:24px!important;padding:0 3px 9px!important;background:transparent!important;border:0!important;color:#aeeaff!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.4px!important}
+.form-panel.has-promo .auth-promo picture{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-height:0!important;padding:8px!important;margin:0!important;border:1px solid #ffffff18!important;border-radius:12px!important;background:#061a2d!important;overflow:hidden!important}
+.form-panel.has-promo .auth-promo img{display:block!important;position:static!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:7px!important;background:transparent!important}
+.form-panel.has-promo .promo-frame-bottom,.form-panel.has-promo .auth-promo-label{display:none!important}
+.form-panel.has-promo .auth-promo-copy{display:block!important;position:relative!important;padding:11px 3px 2px!important;background:transparent!important;color:#fff!important}
+.form-panel.has-promo .auth-promo-copy h2{margin:0 0 4px!important;color:#fff!important;font-size:14px!important;line-height:1.3!important;letter-spacing:-.2px!important}
+.form-panel.has-promo .auth-promo-copy p{margin:0!important;color:#d0e7f5!important;font-size:10px!important;line-height:1.55!important}
+.form-panel.has-promo .auth-promo-copy a{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin-top:9px!important;min-height:36px!important;padding:0 14px!important;border-radius:10px!important;background:#fff!important;color:#075b8c!important;font-size:10px!important;font-weight:900!important;text-decoration:none!important}
+.form-panel.has-promo .auth-promo-copy a[hidden]{display:none!important}
+@media(max-width:850px){.form-panel.has-promo .auth-promo:not([hidden]){max-width:390px!important;grid-template-rows:auto minmax(100px,140px) auto!important;margin-top:18px!important}}
+@media(max-width:600px){.form-panel.has-promo .auth-promo:not([hidden]){padding:10px!important;border-radius:16px!important}.form-panel.has-promo .auth-promo-copy h2{font-size:13px!important}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -322,7 +346,7 @@ main{padding:42px 20px 54px}
 <div class="benefit"><span class="check">✓</span><span>Services in one place</span></div>
 <div class="benefit"><span class="check">✓</span><span>Account-based access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Mobile-friendly design</span></div>
-</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">PAYSAATHI · FOR YOUR SHOP</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
+</div></div>
 <div class="intro-foot">PaySaathi · A simpler way to access services</div>
 </section>
 <section class="form-panel">
@@ -348,7 +372,7 @@ main{padding:42px 20px 54px}
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
 <p class="signup" id="roleLoginLink">Are you a PaySaathi administrator? <a href="admin-login.html?force=1">Admin Login</a></p>
 <div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
-</section></div><section class="auth-afterglow" aria-label="PaySaathi service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section></main>
+<div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">PAYSAATHI · FOR YOUR SHOP</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div></section></div><section class="auth-afterglow" aria-label="PaySaathi service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section></main>
 <footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
 <script type="module">
 function psRandomUUID() {
@@ -422,7 +446,7 @@ function applyAuthPromoDisplay(){
 function renderAuthPromo(status,placement){
  const host=document.getElementById('authPromo');if(!host)return;
  const enabled=status?.promo_enabled===true && status?.['promo_show_'+placement]!==false;
- if(!enabled){host.hidden=true;document.querySelector('.intro')?.classList.remove('has-promo');document.documentElement.classList.remove('auth-promo-pending');return;}
+ if(!enabled){host.hidden=true;document.querySelector('.form-panel')?.classList.remove('has-promo');document.documentElement.classList.remove('auth-promo-pending');return;}
  const desktop=String(status.promo_desktop_image_url||'').trim(),mobile=String(status.promo_mobile_image_url||'').trim();
  const img=document.getElementById('authPromoImage'),source=document.getElementById('authPromoMobileSource');
  const safeImage=u=>{try{const x=new URL(u,location.href);return x.protocol==='https:'?x.href:'';}catch{return '';}};
@@ -440,7 +464,7 @@ function renderAuthPromo(status,placement){
  document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Find supported services in one place, with clear steps and helpful support.');
  const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'See available services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
- host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');document.documentElement.classList.remove('auth-promo-pending');
+ host.hidden=false;document.querySelector('.form-panel')?.classList.add('has-promo');document.documentElement.classList.remove('auth-promo-pending');
 }
 window.addEventListener('resize',applyAuthPromoDisplay,{passive:true});
 async function refreshCustomerLoginAccess(){
