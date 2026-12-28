@@ -322,7 +322,7 @@ main{padding:42px 20px 54px}
 <div class="benefit"><span class="check">✓</span><span>Services in one place</span></div>
 <div class="benefit"><span class="check">✓</span><span>Account-based access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Mobile-friendly design</span></div>
-</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">PAYSAATHI · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
+</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">PAYSAATHI · FOR YOUR SHOP</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
 <div class="intro-foot">PaySaathi · A simpler way to access services</div>
 </section>
 <section class="form-panel">
@@ -438,7 +438,7 @@ function renderAuthPromo(status,placement){
  applyAuthPromoDisplay();
  document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your everyday services, made simpler.');
  document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Find supported services in one place, with clear steps and helpful support.');
- const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
+ const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'See available services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
  host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');document.documentElement.classList.remove('auth-promo-pending');
 }
