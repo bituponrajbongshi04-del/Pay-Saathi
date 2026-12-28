@@ -119,4 +119,7 @@
   }, 15000);
   window.addEventListener("focus", checkAvailability, { passive: true });
   window.addEventListener("pageshow", checkAvailability, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkAvailability();
+  }, { passive: true });
 })();
