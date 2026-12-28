@@ -8,7 +8,7 @@
   const path = location.pathname.toLowerCase();
   const next = new URLSearchParams(location.search).get("next") || "";
   const isAdminLogin = /\/admin-login\.html$/.test(path) || (/\/login\.html$/.test(path) && /admin\.html$/i.test(next));
-  const isAdminPanel = /\/admin\.html$/.test(path);
+  const isAdminPanel = /\/(admin|admin-kyc)\.html$/.test(path);
   if (isAdminLogin || isAdminPanel) { root.classList.remove("ps-access-pending"); return; }
 
   const SUPABASE_URL = "https://hhqcycwfvxoxjizlbivv.supabase.co";
