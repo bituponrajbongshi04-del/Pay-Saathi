@@ -82,7 +82,10 @@
     else document.addEventListener("DOMContentLoaded", render, { once: true });
   }
 
+  let checkInFlight = false;
   async function checkAvailability() {
+    if (checkInFlight) return;
+    checkInFlight = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
@@ -98,7 +101,7 @@
       const data = await response.json();
       if (!data || typeof data !== "object") throw new Error("Invalid site status response.");
       if (data.maintenance_mode === true) {
-        showGate("We’ll be back shortly", String(data.maintenance_message || "PaySaathi is undergoing scheduled maintenance. Please check back soon."), "Scheduled maintenance in progress", false);
+        if (!gateVisible) showGate("We’ll be back shortly", String(data.maintenance_message || "PaySaathi is undergoing scheduled maintenance. Please check back soon."), "Scheduled maintenance in progress", false);
         return;
       }
       if (gateVisible) {
@@ -107,9 +110,10 @@
       }
       root.classList.remove("ps-access-pending");
     } catch (_) {
-      showGate("We’re checking things", "PaySaathi could not verify that the service is available right now. For your security, this page is temporarily paused. Please try again.", "Unable to verify service status", true);
+      if (!gateVisible) showGate("We’re checking things", "PaySaathi could not verify that the service is available right now. For your security, this page is temporarily paused. Please try again.", "Unable to verify service status", true);
     } finally {
       clearTimeout(timeout);
+      checkInFlight = false;
     }
   }
 
