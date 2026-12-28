@@ -1,8 +1,15 @@
 {
-  "version": "1.9.0",
-  "title": "PaySaathi 1.9.0 — Mobile auth layout",
+  "version": "1.9.1",
+  "title": "PaySaathi 1.9.1 — Maintenance & customer-first promotion",
   "date": "2026-12-28",
   "notes": [
+    "Added an early central maintenance gate to customer and business routes so the page is not displayed until service availability is verified.",
+    "Maintenance status is rechecked while the page is open; active customer pages switch to the maintenance screen when maintenance is enabled.",
+    "Maintenance checks fail closed when Supabase availability cannot be verified, and the admin login route remains available for recovery.",
+    "Added a server-side Supabase Auth trigger to reject direct new-account creation while maintenance mode is enabled; existing-user login is not disabled by this trigger.",
+    "Added the maintenance gate to the PWA shell cache and incremented the service-worker version.",
+    "Reworked Login and Signup promotion into a compact customer-first card; on phones it appears below the account form rather than interrupting the main task.",
+    "Updated promotion copy to explain the benefit to shop owners clearly and aligned the Admin Promotion Studio preview with the customer-facing card.",
     "Added a subtle animated PaySaathi service-highlight panel below the auth content to use the remaining space without crowding the form; respects reduced-motion accessibility settings.",
     "On phones, Signup and Login forms now appear first and the promotion frame moves below the form; desktop keeps the promotion beside the form.",
     "Homepage now has a separate branded advertisement frame with its own independent ON/OFF switch in Admin Platform Settings; turning it off hides the homepage card without disabling Signup/Login promotion.",
