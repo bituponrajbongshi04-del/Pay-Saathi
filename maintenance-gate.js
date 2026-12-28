@@ -6,7 +6,8 @@
   "use strict";
   const root = document.documentElement;
   const path = location.pathname.toLowerCase();
-  const isAdminLogin = /\/admin-login\.html$/.test(path);
+  const next = new URLSearchParams(location.search).get("next") || "";
+  const isAdminLogin = /\/admin-login\.html$/.test(path) || /admin\.html$/i.test(next);
   const isAdminPanel = /\/admin\.html$/.test(path);
   if (isAdminLogin || isAdminPanel) return;
 
@@ -41,7 +42,9 @@
   (document.head || root).appendChild(style);
   root.classList.add("ps-access-pending");
 
+  let gateVisible = false;
   function showGate(title, message, statusText, retry) {
+    gateVisible = true;
     root.classList.remove("ps-access-pending");
     const render = () => {
     document.body.innerHTML = "";
@@ -65,10 +68,10 @@
     dot.className = "psm-dot";
     status.append(dot, document.createTextNode(statusText));
     card.append(mark, kicker, heading, copy, status);
-    if (retry) {
+    if (retry || statusText === "Scheduled maintenance in progress") {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = "Try again";
+      button.textContent = retry ? "Try again" : "Refresh PaySaathi";
       button.addEventListener("click", () => location.reload());
       card.append(button);
     }
@@ -79,22 +82,41 @@
     else document.addEventListener("DOMContentLoaded", render, { once: true });
   }
 
-  fetch(STATUS_URL, {
-    method: "POST",
-    headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
-    body: "{}",
-    cache: "no-store",
-    credentials: "omit"
-  }).then(async response => {
-    if (!response.ok) throw new Error("Site availability could not be verified.");
-    const data = await response.json();
-    if (!data || typeof data !== "object") throw new Error("Invalid site status response.");
-    if (data.maintenance_mode === true) {
-      showGate("We’ll be back shortly", String(data.maintenance_message || "PaySaathi is undergoing scheduled maintenance. Please check back soon."), "Scheduled maintenance in progress", false);
-      return;
+  async function checkAvailability() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(STATUS_URL, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: "{}",
+        cache: "no-store",
+        credentials: "omit",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Site availability could not be verified.");
+      const data = await response.json();
+      if (!data || typeof data !== "object") throw new Error("Invalid site status response.");
+      if (data.maintenance_mode === true) {
+        showGate("We’ll be back shortly", String(data.maintenance_message || "PaySaathi is undergoing scheduled maintenance. Please check back soon."), "Scheduled maintenance in progress", false);
+        return;
+      }
+      if (gateVisible) {
+        location.reload();
+        return;
+      }
+      root.classList.remove("ps-access-pending");
+    } catch (_) {
+      showGate("We’re checking things", "PaySaathi could not verify that the service is available right now. For your security, this page is temporarily paused. Please try again.", "Unable to verify service status", true);
+    } finally {
+      clearTimeout(timeout);
     }
-    root.classList.remove("ps-access-pending");
-  }).catch(() => {
-    showGate("We’re checking things", "PaySaathi could not verify that the service is available right now. For your security, this page is temporarily paused. Please try again.", "Unable to verify service status", true);
-  });
+  }
+
+  checkAvailability();
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") checkAvailability();
+  }, 15000);
+  window.addEventListener("focus", checkAvailability, { passive: true });
+  window.addEventListener("pageshow", checkAvailability, { passive: true });
 })();
