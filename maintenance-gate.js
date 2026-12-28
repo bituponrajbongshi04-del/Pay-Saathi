@@ -7,7 +7,7 @@
   const root = document.documentElement;
   const path = location.pathname.toLowerCase();
   const next = new URLSearchParams(location.search).get("next") || "";
-  const isAdminLogin = /\/admin-login\.html$/.test(path) || /admin\.html$/i.test(next);
+  const isAdminLogin = /\/admin-login\.html$/.test(path) || (/\/login\.html$/.test(path) && /admin\.html$/i.test(next));
   const isAdminPanel = /\/admin\.html$/.test(path);
   if (isAdminLogin || isAdminPanel) { root.classList.remove("ps-access-pending"); return; }
 
