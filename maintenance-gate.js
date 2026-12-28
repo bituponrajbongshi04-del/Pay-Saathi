@@ -34,7 +34,7 @@
       padding:11px 13px;border-radius:12px;background:#f0f8fd;color:#42647d;font-size:11px;font-weight:800; }
     #psMaintenanceGate .psm-dot { width:8px;height:8px;border-radius:50%;background:#e3a52d;box-shadow:0 0 0 4px #e3a52d20; }
     #psMaintenanceGate button { margin-top:18px;min-height:44px;padding:0 20px;border:0;border-radius:12px;
-      background:linear-gradient(110deg,#139de0,#07528d);color:#fff;font:800 12px/1.2 inherit;cursor:pointer; }
+      background:linear-gradient(110deg,#139de0,#07528d);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer; }
     #psMaintenanceGate button:focus-visible { outline:3px solid #51bce7;outline-offset:3px; }
     @media(prefers-reduced-motion:reduce){#psMaintenanceGate *{animation:none!important;transition:none!important}}
   `;
@@ -43,6 +43,7 @@
 
   function showGate(title, message, statusText, retry) {
     root.classList.remove("ps-access-pending");
+    const render = () => {
     document.body.innerHTML = "";
     const panel = document.createElement("main");
     panel.id = "psMaintenanceGate";
@@ -73,6 +74,9 @@
     }
     panel.append(card);
     document.body.append(panel);
+    };
+    if (document.body) render();
+    else document.addEventListener("DOMContentLoaded", render, { once: true });
   }
 
   fetch(STATUS_URL, {
