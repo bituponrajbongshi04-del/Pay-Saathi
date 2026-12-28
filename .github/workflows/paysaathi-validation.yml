@@ -32,7 +32,7 @@ jobs:
           ]
           for filename in gated_pages:
               source = pathlib.Path(filename).read_text(encoding="utf-8")
-              match = re.search(r'<script[^>]+src=["\\'][^"\\']*maintenance-gate\\.js(?:[?#][^"\\']*)?["\\']', source, re.I)
+              match = re.search(r"<script\\b[^>]*\\bsrc\\s*=\\s*['\\\"][^'\\\"]*maintenance-gate\\.js(?:[?#][^'\\\"]*)?['\\\"]", source, re.I)
               if not match:
                   raise SystemExit(f"{filename} is missing maintenance-gate.js")
 
@@ -40,7 +40,7 @@ jobs:
           for filename in ["admin.html", "admin-login.html", "admin-kyc.html",
                            "privacy-policy.html", "refund-policy.html", "terms.html"]:
               source = pathlib.Path(filename).read_text(encoding="utf-8")
-              if re.search(r'maintenance-gate\\.js', source, re.I):
+              if re.search(r"maintenance-gate\\.js", source, re.I):
                   raise SystemExit(f"{filename} must not load maintenance-gate.js")
 
           syntax_pages = gated_pages + [
