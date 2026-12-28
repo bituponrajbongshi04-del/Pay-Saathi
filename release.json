@@ -3,6 +3,8 @@
   "title": "PaySaathi 1.9.1 — Maintenance & customer-first promotion",
   "date": "2026-12-28",
   "notes": [
+    "Removed a legacy permissive customer ticket INSERT policy; new customer tickets must belong to the signed-in user, start open, and remain central (not assigned to another tenant).",
+    "Removed redundant permissive read policies where the same administrator access was already included by a broader, correctly scoped policy.",
     "Added an early central maintenance gate to customer and business routes so the page is not displayed until service availability is verified.",
     "Maintenance status is rechecked while the page is open; active customer pages switch to the maintenance screen when maintenance is enabled.",
     "Maintenance checks fail closed when Supabase availability cannot be verified, and the admin login route remains available for recovery.",
