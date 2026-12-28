@@ -45,9 +45,9 @@
   let gateVisible = false;
   function showGate(title, message, statusText, retry) {
     gateVisible = true;
-    root.classList.remove("ps-access-pending");
     const render = () => {
     document.body.innerHTML = "";
+    root.classList.remove("ps-access-pending");
     const panel = document.createElement("main");
     panel.id = "psMaintenanceGate";
     const card = document.createElement("section");
