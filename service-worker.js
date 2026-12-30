@@ -1,6 +1,6 @@
-/* PaySaathi PWA service worker. Bump APP_VERSION for every app release. */
-const APP_VERSION = "1.9.0";;;;;;
-const CACHE_NAME = "paysaathi-shell-" + APP_VERSION;
+/* Veqrivo PWA service worker. Bump APP_VERSION for every app release. */
+const APP_VERSION = "1.9.1";;;;;;
+const CACHE_NAME = "veqrivo-shell-" + APP_VERSION;
 const BASE_URL = new URL("./", self.location.href);
 const HOME_URL = new URL("./index.html", BASE_URL).href;
 const DASHBOARD_URL = new URL("./dashboard.html", BASE_URL).href;
@@ -21,7 +21,7 @@ const CORE_FILES = [
   new URL("./support.html", BASE_URL).href,
   new URL("./contact-support.html", BASE_URL).href,
   new URL("./manifest.webmanifest", BASE_URL).href,
-  new URL("./assets/paysaathi-app.svg", BASE_URL).href,
+  new URL("./assets/veqrivo-app.svg", BASE_URL).href,
   new URL("./release.json", BASE_URL).href,
   new URL("./pwa.js", BASE_URL).href,
   new URL("./tenant-branding.js", BASE_URL).href,
@@ -56,7 +56,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("paysaathi-shell-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith("veqrivo-shell-") && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
