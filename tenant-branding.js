@@ -29,12 +29,12 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
       if (node.nodeValue && /PaySaathi/i.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/PaySaathi/gi, brand);
+        node.nodeValue = node.nodeValue.replace(/Veqrivo/gi, brand);
       }
     }
-    if (document.title) document.title = document.title.replace(/PaySaathi/gi, brand);
+    if (document.title) document.title = document.title.replace(/Veqrivo/gi, brand);
     document.querySelectorAll('meta[name="description"]').forEach(meta => {
-      if (meta.content) meta.content = meta.content.replace(/PaySaathi/gi, brand);
+      if (meta.content) meta.content = meta.content.replace(/Veqrivo/gi, brand);
     });
     document.querySelectorAll("[data-brand-name]").forEach(el => { el.textContent = brand; });
     document.querySelectorAll("[data-brand-tagline]").forEach(el => { el.textContent = data.tagline || ""; });
@@ -111,6 +111,6 @@
     const { data, error } = await publicClient.rpc("ps_tenant_get_public_branding", { p_hostname: host });
     if (!error) applyBrand(data);
   } catch (error) {
-    console.warn("Tenant branding could not be applied; keeping the default PaySaathi appearance.", error);
+    console.warn("Tenant branding could not be applied; keeping the default Veqrivo appearance.", error);
   }
 })();
