@@ -1,4 +1,4 @@
-/* PaySaathi shared brand system — aligned with the original index.html PS mark. */
+/* Veqrivo shared brand system — aligned with the original index.html PS mark. */
 .brand{display:inline-flex;align-items:center;gap:11px}
 .ps-logo:not([style*="background-image"]),.brand .logo:not([style*="background-image"]),.brand .mark:not([style*="background-image"]),.desktop-sidebar .ps-logo:not([style*="background-image"]){
   width:43px!important;height:43px!important;min-width:43px;flex:0 0 43px;
