@@ -560,8 +560,20 @@ async function reviewTestCredit(transactionId,action){const verb=action==='verif
 async function loadTransactions(){const data=await rpc('admin_list_transactions');transactions=Array.isArray(data)?data:[];renderTransactions();}
 async function loadRefundRequests(){const data=await rpc('admin_list_refund_requests');renderRefundRequests(Array.isArray(data)?data:[]);}
 function renderRefundRequests(rows){const body=$('refundsBody');if(!body)return;const labels={pending:'Pending',under_review:'Under review',approved:'Approved · provider pending',rejected:'Rejected',processed:'Processed'};body.innerHTML=rows.length?rows.map(r=>{let actions='—';if(['pending','under_review'].includes(r.status)){actions=`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-refund-action="approve" data-refund-id="${esc(r.id)}">Approve</button><button class="btn small danger" data-refund-action="reject" data-refund-id="${esc(r.id)}">Reject</button></div>`;}else if(r.status==='approved'&&r.refund_method==='provider'){actions=`<button class="btn small primary" data-refund-process="${esc(r.id)}">Confirm provider refund</button>`;}return `<tr><td>${dateTime(r.created_at)}</td><td>${esc(r.user_id)}</td><td>${esc(r.transaction_id)}</td><td>${money(r.amount)}</td><td style="white-space:normal;min-width:180px">${esc(r.reason)}</td><td><span class="pill ${r.status==='processed'?'success':r.status==='rejected'?'danger':'warning'}">${esc(labels[r.status]||r.status)}</span></td><td style="white-space:normal;min-width:150px">${esc(r.support_note||'—')}</td><td>${actions}${r.admin_note?`<div class="muted" style="font-size:.68rem;margin-top:5px">${esc(r.admin_note)}</div>`:''}${r.refund_reference?`<div class="muted" style="font-size:.68rem;margin-top:5px">Ref: ${esc(r.refund_reference)}</div>`:''}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">No refund requests found.</td></tr>';body.querySelectorAll('[data-refund-action]').forEach(b=>b.addEventListener('click',async()=>{const action=b.dataset.refundAction;const note=prompt(action==='approve'?'Optional admin note. For external payments, refund must still be completed with the provider.':'Reason for rejecting this refund request:');if(note===null)return;b.disabled=true;try{const result=await rpc('admin_review_refund_request',{p_request_id:b.dataset.refundId,p_action:action,p_admin_note:note});notify(result==='processed'?'Wallet refund processed and credited once.':'Refund decision saved: '+result,'ok','refundNotice');await loadRefundRequests();}catch(e){notify(e.message,'error','refundNotice');b.disabled=false;}}));body.querySelectorAll('[data-refund-process]').forEach(b=>b.addEventListener('click',async()=>{const ref=prompt('Enter the verified refund reference from the payment provider:');if(!ref?.trim())return;b.disabled=true;try{await rpc('admin_mark_refund_processed',{p_request_id:b.dataset.refundProcess,p_refund_reference:ref.trim()});notify('Provider refund marked processed. No duplicate wallet credit was created.','ok','refundNotice');await loadRefundRequests();}catch(e){notify(e.message,'error','refundNotice');b.disabled=false;}}));}
-function renderUsers(){const q=($('userSearch')?.value||'').toLowerCase();const rows=users.filter(u=>(u.email||'').toLowerCase().includes(q)||(u.user_id||'').toLowerCase().includes(q));const recipient=$('personalNoticeRecipient');if(recipient){const selected=recipient.value;recipient.innerHTML='<option value="">All customers</option>'+users.filter(u=>u.user_id!==currentUser?.id).map(u=>'<option value="'+esc(u.user_id)+'">'+esc(u.email||u.user_id)+'</option>').join('');if(selected)recipient.value=selected;}
-$('usersBody').innerHTML=rows.length?rows.map(u=>{const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();return `<tr><td><strong>${esc(u.email||'No email')}</strong><div class="muted" style="font-size:.68rem">${esc(u.user_id)}</div></td><td>${date(u.created_at)}</td><td>${dateTime(u.last_sign_in_at)}</td><td><span class="pill ${banned?'danger':'success'}">${banned?'Restricted':'Active'}</span></td><td><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn small primary" data-wallet-adjust="${esc(u.user_id)}" data-wallet-email="${esc(u.email||'No email')}">Adjust wallet</button><button class="btn small ${banned?'':'danger'}" data-ban="${esc(u.user_id)}" data-state="${banned?'unban':'ban'}">${banned?'Restore access':'Restrict'}</button><button class="btn small danger" data-delete="${esc(u.user_id)}" data-email="${esc(u.email||'')}">Delete</button></div></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No matching users found.</td></tr>';document.querySelectorAll('[data-wallet-adjust]').forEach(b=>b.addEventListener('click',()=>selectWalletAdjustmentUser(b.dataset.walletAdjust,b.dataset.walletEmail)));document.querySelectorAll('[data-ban]').forEach(b=>b.addEventListener('click',()=>changeUserAccess(b.dataset.ban,b.dataset.state)));document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteCustomerAccount(b.dataset.delete,b.dataset.email)));}
+function renderUsers(){
+ const q=($('userSearch')?.value||'').toLowerCase();
+ const rows=users.filter(u=>(u.email||'').toLowerCase().includes(q)||(u.user_id||'').toLowerCase().includes(q));
+ const recipient=$('personalNoticeRecipient');
+ if(recipient){const selected=recipient.value;recipient.innerHTML='<option value="">All customers</option>'+users.filter(u=>u.user_id!==currentUser?.id).map(u=>'<option value="'+esc(u.user_id)+'">'+esc(u.email||u.user_id)+'</option>').join('');if(selected)recipient.value=selected;}
+ $('usersBody').innerHTML=rows.length?rows.map(u=>{
+  const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();
+  return `<tr><td><strong>${esc(u.email||'No email')}</strong><div class="muted" style="font-size:.68rem">${esc(u.user_id)}</div></td><td>${date(u.created_at)}</td><td>${dateTime(u.last_sign_in_at)}</td><td><span class="pill ${banned?'danger':'success'}">${banned?'Restricted':'Active'}</span>${banned?`<div class="muted" style="font-size:.68rem;margin-top:4px">Until ${dateTime(u.banned_until)}</div>`:''}</td><td><div class="user-row-actions"><button class="btn small primary" data-wallet-adjust="${esc(u.user_id)}" data-wallet-email="${esc(u.email||'No email')}">Adjust</button><div class="user-menu-wrap"><button class="btn small user-menu-trigger" type="button" aria-label="More user actions" aria-expanded="false" data-user-menu="${esc(u.user_id)}">⋮</button><div class="user-menu"><button type="button" data-ban="${esc(u.user_id)}" data-state="${banned?'unban':'ban'}">${banned?'Restore access':'Restrict user'}</button><button type="button" class="danger-text" data-delete="${esc(u.user_id)}" data-email="${esc(u.email||'') }">Delete user</button></div></div></div></td></tr>`;
+ }).join(''):'<tr><td colspan="5" class="empty">No matching users found.</td></tr>';
+ document.querySelectorAll('[data-wallet-adjust]').forEach(b=>b.addEventListener('click',()=>selectWalletAdjustmentUser(b.dataset.walletAdjust,b.dataset.walletEmail)));
+ document.querySelectorAll('[data-user-menu]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const wrap=b.closest('.user-menu-wrap');document.querySelectorAll('.user-menu-wrap.open').forEach(x=>{if(x!==wrap)x.classList.remove('open');});wrap.classList.toggle('open');b.setAttribute('aria-expanded',String(wrap.classList.contains('open')));}));
+ document.querySelectorAll('[data-ban]').forEach(b=>b.addEventListener('click',()=>{b.closest('.user-menu-wrap')?.classList.remove('open');changeUserAccess(b.dataset.ban,b.dataset.state);}));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{b.closest('.user-menu-wrap')?.classList.remove('open');deleteCustomerAccount(b.dataset.delete,b.dataset.email);}));
+}
 function selectWalletAdjustmentUser(userId,email){$('walletAdjustUserId').value=userId;$('walletAdjustCustomer').innerHTML='<b>'+esc(email)+'</b><div class="muted" style="font-size:.72rem;word-break:break-all">'+esc(userId)+'</div>';$('walletAdjustSubmit').disabled=false;$('walletAdjustAmount').focus();$('walletAdjustmentPanel').scrollIntoView({behavior:'smooth',block:'center'});}
 async function loadWalletAdjustmentHistory(){const rows=await rpc('admin_list_wallet_adjustments');const body=$('walletAdjustHistoryBody');body.innerHTML=rows?.length?rows.map(x=>`<tr><td>${dateTime(x.created_at)}</td><td style="font-size:.72rem">${esc(x.user_id)}</td><td>${money(x.old_balance)}</td><td>${money(x.adjustment_amount)}</td><td><b>${money(x.new_balance)}</b></td><td style="white-space:normal;min-width:160px">${esc(x.reason)}</td><td>${esc(x.transaction_reference)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">No wallet adjustments recorded yet.</td></tr>';}
 async function submitWalletAdjustment(){const userId=$('walletAdjustUserId').value,amount=Number($('walletAdjustAmount').value),reason=$('walletAdjustReason').value.trim();if(!userId)throw new Error('Select a customer using the Adjust wallet button.');if(!Number.isFinite(amount)||amount<=0)throw new Error('Enter a valid deduction amount.');if(reason.length<3)throw new Error('Enter a reason of at least 3 characters.');if(!confirm('Confirm wallet deduction of '+money(amount)+' from this customer? This action cannot be undone automatically.'))return;const btn=$('walletAdjustSubmit');btn.disabled=true;btn.textContent='Processing…';try{const result=await rpc('admin_adjust_wallet_balance',{p_user_id:userId,p_amount:amount,p_reason:reason});notify('Wallet adjusted. Previous balance: '+money(result.old_balance)+' · Deducted: '+money(result.deducted)+' · New balance: '+money(result.new_balance),'ok','walletAdjustNotice');$('walletAdjustAmount').value='';$('walletAdjustReason').value='';await loadWalletAdjustmentHistory();}finally{btn.disabled=false;btn.textContent='Adjust balance';}}
@@ -569,25 +581,50 @@ function renderTransactions(){if(!$('transactionsBody'))return;const q=($('txSea
 function statusClass(s){s=String(s||'').toLowerCase();return s==='success'?'success':s==='pending'?'warning':s==='failed'?'danger':''}
 function renderChart(el,list){if(!el)return;const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return d});const counts=days.map(d=>list.filter(t=>{const x=new Date(t.created_at);return x.toDateString()===d.toDateString()}).length);const max=Math.max(1,...counts);el.innerHTML=days.map((d,i)=>`<div class="bar-col"><div class="bar" title="${counts[i]} transactions" style="height:${Math.max(2,counts[i]/max*155)}px"></div><span class="bar-label">${d.toLocaleDateString('en-IN',{weekday:'short'})}</span></div>`).join('');if(!list.length)el.innerHTML='<div class="empty-chart">No transaction activity recorded yet.</div>';}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openRestrictionModal(userId,email){
+ const modal=$('restrictionModal');if(!modal)return;
+ $('restrictionCustomer').textContent='Customer: '+(email||userId);
+ $('restrictionMode').value='temporary';
+ const d=new Date(Date.now()+24*60*60*1000);d.setSeconds(0,0);
+ $('restrictionEndsAt').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+ $('restrictionReason').value='';
+ $('restrictionExpiryWrap').style.display='';
+ modal.dataset.userId=userId;modal.classList.add('open');
+ $('restrictionMode').focus();
+}
+$('restrictionMode')?.addEventListener('change',()=>{$('restrictionExpiryWrap').style.display=$('restrictionMode').value==='temporary'?'':'none';});
+$('restrictionCancel')?.addEventListener('click',()=>{$('restrictionModal').classList.remove('open');});
+$('restrictionModal')?.addEventListener('click',e=>{if(e.target===$('restrictionModal'))$('restrictionModal').classList.remove('open');});
+document.addEventListener('click',e=>{if(!e.target.closest('.user-menu-wrap'))document.querySelectorAll('.user-menu-wrap.open').forEach(x=>x.classList.remove('open'));});
+$('restrictionConfirm')?.addEventListener('click',async()=>{
+ const userId=$('restrictionModal').dataset.userId,mode=$('restrictionMode').value,reason=$('restrictionReason').value.trim();
+ if(!reason){notify('Enter a reason for this restriction.','error');$('restrictionReason').focus();return;}
+ let endsAt=null;
+ if(mode==='temporary'){const raw=$('restrictionEndsAt').value;endsAt=raw?new Date(raw).toISOString():null;if(!endsAt||!Number.isFinite(new Date(endsAt).getTime())||new Date(endsAt)<=new Date()){notify('Choose a future end date and time.','error');return;}}
+ const button=$('restrictionConfirm');button.disabled=true;button.textContent='Applying…';
+ try{
+  const {data,error}=await supabase.functions.invoke('bright-service',{body:{userId,action:'ban',restrictionMode:mode,endsAt,reason}});
+  if(error)throw new Error(error.message||'Could not reach the admin user action service.');
+  if(data?.error)throw new Error(data.error);
+  $('restrictionModal').classList.remove('open');
+  notify(mode==='permanent'?'Permanent restriction applied.':'Temporary restriction applied until '+dateTime(endsAt)+'.');
+  await loadUsers();
+ }catch(e){notify('Restriction failed: '+String(e?.message||e),'error');}
+ finally{button.disabled=false;button.textContent='Confirm restriction';}
+});
 async function changeUserAccess(userId,action){
  if(userId===currentUser.id){notify('You cannot restrict your own admin account from this page.','error');return;}
- if(!confirm(action==='ban'?'Restrict this user from signing in?':'Restore this user’s sign-in access?'))return;
+ if(action==='ban'){const user=users.find(x=>x.user_id===userId);openRestrictionModal(userId,user?.email||'');return;}
+ if(!confirm('Restore this user’s sign-in access?'))return;
  const button=document.querySelector(`[data-ban="${CSS.escape(userId)}"]`);
- if(button){button.disabled=true;button.textContent=action==='ban'?'Restricting…':'Restoring…';}
+ if(button){button.disabled=true;button.textContent='Restoring…';}
  try{
-   // Supabase Functions client supplies the current session token and apikey consistently.
-   const {data,error}=await supabase.functions.invoke('bright-service',{body:{userId,action}});
-   if(error)throw new Error(error.message||'The admin-user-action Edge Function could not be reached.');
-   if(data?.error)throw new Error(data.error);
-   notify(action==='ban'?'User access restricted successfully.':'User access restored successfully.');
-   await loadUsers();
- }catch(e){
-   const message=String(e?.message||e);
-   notify(message.includes('Failed to fetch')||message.includes('fetch failed')
-     ?'Could not reach admin-user-action. Check that the Edge Function is deployed, CORS allows this admin page origin, and the network is available.'
-     :'User access update failed: '+message,'error');
-   if(button){button.disabled=false;button.textContent=action==='ban'?'Restrict':'Restore access';}
- }
+  const {data,error}=await supabase.functions.invoke('bright-service',{body:{userId,action:'unban'}});
+  if(error)throw new Error(error.message||'The admin-user-action Edge Function could not be reached.');
+  if(data?.error)throw new Error(data.error);
+  notify('User access restored successfully.');
+  await loadUsers();
+ }catch(e){notify('User access restore failed: '+String(e?.message||e),'error');if(button){button.disabled=false;button.textContent='Restore access';}}
 }
 
 async function deleteCustomerAccount(userId,email){
@@ -1416,4 +1453,34 @@ supabase.auth.onAuthStateChange((event)=>{authDiag('auth-event',{authEvent:event
 </script>
 <script src="./tenant-branding.js" defer></script>
 <script src="./pwa.js" defer></script>
+<style>
+.user-row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.user-menu-wrap{position:relative}
+.user-menu-trigger{min-width:36px;padding:0 10px;font-size:20px;line-height:1}
+.user-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:165px;padding:6px;background:#fff;border:1px solid #dfe8f0;border-radius:12px;box-shadow:0 14px 34px #09243d22}
+.user-menu-wrap.open .user-menu{display:grid;animation:popIn .16s ease}
+.user-menu button{border:0;background:transparent;text-align:left;padding:10px;border-radius:8px;font:600 12px inherit;color:#24394d;cursor:pointer}
+.user-menu button:hover{background:#f1f6fa}.user-menu .danger-text{color:#c83d48}
+.restriction-backdrop{display:none;position:fixed;inset:0;z-index:1000;background:#061a2dcc;backdrop-filter:blur(5px);padding:18px;align-items:center;justify-content:center}
+.restriction-backdrop.open{display:flex}
+.restriction-dialog{width:min(100%,470px);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e4edf5;border-radius:20px;padding:22px;box-shadow:0 30px 90px #00142666;animation:popIn .2s ease}
+.restriction-dialog h3{margin:0 0 5px;color:#10243a}.restriction-dialog p{margin:0 0 16px;color:#687d90;font-size:12px}
+.restriction-dialog label{display:block;font-size:12px;font-weight:700;color:#344d62;margin:12px 0 6px}
+.restriction-dialog input,.restriction-dialog select,.restriction-dialog textarea{width:100%;min-height:43px;border:1px solid #dce6ef;border-radius:10px;padding:10px 12px;font:500 13px inherit;color:#1b344a;background:#fff}
+.restriction-dialog textarea{min-height:80px;resize:vertical}
+.restriction-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.restriction-help{font-size:11px;color:#74889a;margin-top:6px}
+@media(max-width:560px){.user-row-actions{gap:4px}.user-row-actions .btn{min-height:36px;padding:0 10px}.restriction-dialog{padding:18px}}
+</style><div class="restriction-backdrop" id="restrictionModal" role="dialog" aria-modal="true" aria-labelledby="restrictionTitle">
+ <div class="restriction-dialog">
+  <h3 id="restrictionTitle">Restrict customer access</h3>
+  <p id="restrictionCustomer">Choose how long this customer should be restricted.</p>
+  <label for="restrictionMode">Restriction type</label>
+  <select id="restrictionMode"><option value="temporary">Temporary restriction</option><option value="permanent">Permanent restriction</option></select>
+  <div id="restrictionExpiryWrap"><label for="restrictionEndsAt">Restriction ends on (date & time)</label><input id="restrictionEndsAt" type="datetime-local"><div class="restriction-help">Access will be restored automatically when this time is reached.</div></div>
+  <label for="restrictionReason">Reason for restriction</label>
+  <textarea id="restrictionReason" maxlength="500" placeholder="Enter the reason (required)"></textarea>
+  <div class="restriction-actions"><button class="btn" type="button" id="restrictionCancel">Cancel</button><button class="btn danger" type="button" id="restrictionConfirm">Confirm restriction</button></div>
+ </div>
+</div>
 </body></html>
