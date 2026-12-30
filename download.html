@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071d35"><meta name="description" content="Install the latest PaySaathi app on Android or desktop.">
-<title>Install PaySaathi · Latest App</title>
+<meta name="theme-color" content="#071d35"><meta name="description" content="Install the latest Veqrivo app on Android or desktop.">
+<title>Install Veqrivo · Latest App</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="./assets/paysaathi-app.svg">
+<link rel="icon" type="image/svg+xml" href="./assets/veqrivo-app.svg">
 <link rel="stylesheet" href="./brand-system.css">
 <style>
 :root{color-scheme:light;--navy:#071d35;--blue:#087fca;--cyan:#36c5ed;--ink:#10243a;--muted:#61778c}
@@ -15,23 +15,23 @@
 </style>
 </head>
 <body>
-<header class="wrap top"><a class="brand" href="./index.html"><span class="ps-logo">PS</span><span>PaySaathi</span></a></header>
+<header class="wrap top"><a class="brand" href="./index.html"><span class="ps-logo" >VQ</span><span>Veqrivo</span></a></header>
 <main class="wrap">
 <section class="hero">
-<div><div class="eyebrow">Official app · Android & desktop</div><h1>Your everyday services, one Saathi.</h1><p>Install PaySaathi as an app for a clean, standalone experience. The latest website and installable app shell are version 1.3.8.</p><span class="version">Latest web app · v1.3.8</span><div class="actions"><a class="btn primary" id="latestApkDownload" href="https://github.com/bituponrajbongshi04-del/Pay-Saathi/releases/latest/download/app-release.apk">Download latest Android APK</a><a class="btn secondary" href="./index.html">Open PaySaathi</a><button class="btn secondary" id="installHelp" type="button">PWA install help</button></div><p id="nativeReleaseMeta"><strong>Native Android app:</strong> Checking latest official release…</p><p id="installMessage" aria-live="polite"></p></div>
-<div class="art" aria-hidden="true"><div class="appmark">PS</div></div>
+<div><div class="eyebrow">Official app · Android & desktop</div><h1>Your everyday services, one Saathi.</h1><p>Install Veqrivo as an app for a clean, standalone experience. The latest website and installable app shell are version 1.3.8.</p><span class="version">Latest web app · v1.3.8</span><div class="actions"><a class="btn primary" id="latestApkDownload" href="https://github.com/bituponrajbongshi04-del/Pay-Saathi/releases/latest/download/app-release.apk">Download latest Android APK</a><a class="btn secondary" href="./index.html">Open Veqrivo</a><button class="btn secondary" id="installHelp" type="button">PWA install help</button></div><p id="nativeReleaseMeta"><strong>Native Android app:</strong> Checking latest official release…</p><p id="installMessage" aria-live="polite"></p></div>
+<div class="art" aria-hidden="true"><div class="appmark" >VQ</div></div>
 </section>
 <section class="steps" id="steps">
-<article class="step"><b>1 · Open in Chrome</b><p>Use Android Chrome and open this official PaySaathi page over HTTPS.</p></article>
+<article class="step"><b>1 · Open in Chrome</b><p>Use Android Chrome and open this official Veqrivo page over HTTPS.</p></article>
 <article class="step"><b>2 · Choose Install app</b><p>Tap the Install app prompt when it appears, or open Chrome menu ⋮ and choose Install app / Add to Home screen.</p></article>
-<article class="step"><b>3 · Launch from your home screen</b><p>PaySaathi opens in its own app window. Sign in with your existing account.</p></article>
+<article class="step"><b>3 · Launch from your home screen</b><p>Veqrivo opens in its own app window. Sign in with your existing account.</p></article>
 </section>
-<div class="note"><b>Installing the Android APK:</b> Download the official signed v1.1.1 APK above, open it on your Android phone, and approve the Android installer prompt. If Android asks, allow your browser to install unknown apps. Existing PaySaathi native app users can receive this same-signed update in the app. Keep automatic updates enabled for future releases. The web/PWA app shell is version 1.3.8.</div>
+<div class="note"><b>Installing the Android APK:</b> Download the official signed v1.1.1 APK above, open it on your Android phone, and approve the Android installer prompt. If Android asks, allow your browser to install unknown apps. Existing Veqrivo native app users can receive this same-signed update in the app. Keep automatic updates enabled for future releases. The web/PWA app shell is version 1.3.8.</div>
 </main>
 <script src="./pwa.js" defer></script>
 <script>
 (async()=>{try{const r=await fetch('https://api.github.com/repos/bituponrajbongshi04-del/Pay-Saathi/releases/latest',{headers:{'Accept':'application/vnd.github+json'}});if(!r.ok)throw new Error();const release=await r.json(),apk=(release.assets||[]).find(a=>a.name==='app-release.apk');if(apk){document.getElementById('latestApkDownload').href=apk.browser_download_url;document.getElementById('nativeReleaseMeta').textContent='Native Android app: '+(release.tag_name||release.name)+' · signed APK · '+(apk.size/1048576).toFixed(1)+' MB · '+new Date(release.published_at).toLocaleDateString();}}catch(_){document.getElementById('nativeReleaseMeta').textContent='Native Android app: official latest-release link; release details temporarily unavailable.';}})();
-document.getElementById('installHelp').addEventListener('click',()=>{document.getElementById('installMessage').textContent='Look for the PaySaathi install card near the bottom of this page. If it does not appear, use Chrome menu ⋮ → Install app / Add to Home screen.';document.getElementById('steps').scrollIntoView({behavior:'smooth',block:'center'});});
+document.getElementById('installHelp').addEventListener('click',()=>{document.getElementById('installMessage').textContent='Look for the Veqrivo install card near the bottom of this page. If it does not appear, use Chrome menu ⋮ → Install app / Add to Home screen.';document.getElementById('steps').scrollIntoView({behavior:'smooth',block:'center'});});
 </script>
 </body>
 </html>
