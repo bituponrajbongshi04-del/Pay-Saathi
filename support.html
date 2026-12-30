@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071d35"><title>PaySaathi Support Desk</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071d35"><title>Veqrivo Support Desk</title>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"></script>
 <style>
 :root{font-family:Inter,system-ui,Arial,sans-serif;color:#17243b;background:#f4f7fc}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#1456d9;color:#fff;font-weight:700}.secondary{background:#eef3ff;color:#1456d9}.danger{background:#fff0ef;color:#b42318}.shell{max-width:1100px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #e5ebf4;border-radius:16px;padding:16px;margin-bottom:16px}.brand{font-size:20px;font-weight:900;color:#1456d9}.muted{color:#6b7890;font-size:13px}.panel,.ticket{background:#fff;border:1px solid #e5ebf4;border-radius:15px;padding:16px;margin:12px 0}.ticket-head{display:flex;justify-content:space-between;gap:10px}.status{font-size:12px;font-weight:800;color:#9a6700}.messages{display:grid;gap:8px;margin:14px 0}.msg{background:#f4f7fc;padding:10px;border-radius:10px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.reply{display:flex;gap:8px}.reply input{flex:1;min-width:0}input{width:100%;border:1px solid #dce4f0;border-radius:10px;padding:11px}#login{max-width:390px;margin:12vh auto}.error{color:#b42318}.empty{padding:28px;text-align:center;color:#6b7890}@media(max-width:600px){.shell{padding:12px}.top{align-items:flex-start;flex-direction:column}.reply{flex-direction:column}.reply button{width:100%}}
@@ -19,7 +19,7 @@ body{overflow-x:hidden}
 .ticket table{min-width:560px}
 .ticket section[style*="overflow-x:auto"]{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 @media(max-width:650px){.messages{max-height:34vh}.ticket{padding:13px}}
-/* Shared PaySaathi branding */
+/* Shared Veqrivo branding */
 :root{--brand-navy:#071d35;--brand-blue:#087fca;--brand-cyan:#36c5ed}
 .brand{color:var(--brand-navy)}
 .top{border-color:#e4edf5;box-shadow:0 10px 30px #0b2e5008}
@@ -29,12 +29,12 @@ button{background:linear-gradient(135deg,var(--brand-blue),var(--brand-navy))}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PaySaathi">
-<link rel="icon" type="image/svg+xml" href="./assets/paysaathi-app.svg">
+<meta name="apple-mobile-web-app-title" content="Veqrivo">
+<link rel="icon" type="image/svg+xml" href="./assets/veqrivo-app.svg">
 <link rel="stylesheet" href="./brand-system.css">
 </head><body>
-<div id="login" class="panel" style="display:none"><div class="brand"><span class="ps-logo">PS</span><span>PaySaathi Support</span></div><h2>Agent sign in</h2><p class="muted">Use the email and password created for your agent account.</p><form id="loginForm"><input id="email" type="email" placeholder="Email" required><br><br><input id="password" type="password" placeholder="Password" required><br><br><button style="width:100%">Sign in</button></form><p id="loginError" class="error"></p></div>
-<div id="app" class="shell" style="display:none"><header class="top"><div><div class="brand"><span class="ps-logo">PS</span><span>PaySaathi Support Desk</span></div><div id="agentEmail" class="muted"></div><div id="supportEmailInfo" class="muted" style="display:none;margin-top:7px">Customer contact: <a id="supportEmailLink" href="#" style="color:#2463eb;font-weight:700"></a></div></div><div style="display:flex;gap:8px"><button id="refresh" class="secondary">Refresh</button><button id="logout" class="danger">Log out</button></div></header><section class="support-hero"><div><span>PAYSAATHI SERVICE TEAM</span><h1>Every conversation matters.</h1><p>Review assigned requests, understand the customer history and resolve each ticket with care.</p></div><svg viewBox="0 0 220 150" role="img" aria-label="Support agent illustration"><circle cx="110" cy="70" r="55" fill="#dbeafe"/><rect x="68" y="47" width="84" height="64" rx="18" fill="#fff"/><path d="M82 67h56M82 80h38" stroke="#7da8e9" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="42" r="22" fill="#2463eb"/><path d="M140 42h20M150 32v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M72 110q38 30 76 0" fill="none" stroke="#8eb7f3" stroke-width="8" stroke-linecap="round"/></svg></section><section class="panel" id="workPayPanel" style="margin:16px 0;border-color:#d7e5f4">
+<div id="login" class="panel" style="display:none"><div class="brand"><span class="ps-logo" >VQ</span><span>Veqrivo Support</span></div><h2>Agent sign in</h2><p class="muted">Use the email and password created for your agent account.</p><form id="loginForm"><input id="email" type="email" placeholder="Email" required><br><br><input id="password" type="password" placeholder="Password" required><br><br><button style="width:100%">Sign in</button></form><p id="loginError" class="error"></p></div>
+<div id="app" class="shell" style="display:none"><header class="top"><div><div class="brand"><span class="ps-logo" >VQ</span><span>Veqrivo Support Desk</span></div><div id="agentEmail" class="muted"></div><div id="supportEmailInfo" class="muted" style="display:none;margin-top:7px">Customer contact: <a id="supportEmailLink" href="#" style="color:#2463eb;font-weight:700"></a></div></div><div style="display:flex;gap:8px"><button id="refresh" class="secondary">Refresh</button><button id="logout" class="danger">Log out</button></div></header><section class="support-hero"><div><span>VEQRIVO SERVICE TEAM</span><h1>Every conversation matters.</h1><p>Review assigned requests, understand the customer history and resolve each ticket with care.</p></div><svg viewBox="0 0 220 150" role="img" aria-label="Support agent illustration"><circle cx="110" cy="70" r="55" fill="#dbeafe"/><rect x="68" y="47" width="84" height="64" rx="18" fill="#fff"/><path d="M82 67h56M82 80h38" stroke="#7da8e9" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="42" r="22" fill="#2463eb"/><path d="M140 42h20M150 32v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M72 110q38 30 76 0" fill="none" stroke="#8eb7f3" stroke-width="8" stroke-linecap="round"/></svg></section><section class="panel" id="workPayPanel" style="margin:16px 0;border-color:#d7e5f4">
 <h2 style="margin:0 0 6px">My Work & Earnings</h2><p class="muted">Work time counts only while you are clocked in and the Support Desk tab is active. Idle/background time is paused.</p>
 <div id="workPayNotice" class="muted" style="margin:10px 0">Loading your work plan…</div>
 <div class="work-grid">
@@ -71,7 +71,7 @@ async function updatePresence(status){
 }
 function psSupportRandomUUID(){
  if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();
- if(!window.crypto||typeof window.crypto.getRandomValues!=='function')throw new Error('Secure random ID generation is unavailable. Open PaySaathi over HTTPS.');
+ if(!window.crypto||typeof window.crypto.getRandomValues!=='function')throw new Error('Secure random ID generation is unavailable. Open Veqrivo over HTTPS.');
  const b=new Uint8Array(16);window.crypto.getRandomValues(b);b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
  const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
@@ -87,7 +87,7 @@ function startAgentMonitoring(){
  };
  pulse();heartbeatTimer=setInterval(pulse,15000);
  document.addEventListener('visibilitychange',pulse);
- // pagehide also fires on normal navigation between PaySaathi pages.
+ // pagehide also fires on normal navigation between Veqrivo pages.
  // Never mark an agent OFFLINE here; the next page resumes heartbeat.
  window.addEventListener('pagehide',()=>{
   if(heartbeatTimer)clearInterval(heartbeatTimer);
@@ -128,7 +128,7 @@ async function loadMyPayslips(){
  if(!monthly.error)(monthly.data||[]).forEach(x=>rows.push({period:'Month '+x.pay_month,hours:x.active_hours,amount:x.net_amount,status:x.payment_status,ref:x.payment_reference,cycle:'Monthly'}));
  rows.sort((a,b)=>b.period.localeCompare(a.period));
  box.innerHTML=rows.length?rows.map((x,i)=>'<div class="slip-row"><div><b>'+esc(x.period)+'</b><div class="muted">'+fmtHours(x.hours)+' · '+esc(x.status)+(x.ref?' · Ref: '+esc(x.ref):'')+'</div></div><div><b>'+money(x.amount)+'</b> <button class="secondary" data-slip="'+i+'">Print bill</button></div></div>').join(''):'<div class="empty">No payslips generated yet. Admin will publish them after payroll processing.</div>';
- box.querySelectorAll('[data-slip]').forEach(b=>b.onclick=()=>{const x=rows[Number(b.dataset.slip)];const w=window.open('','_blank','width=700,height=800');if(!w)return;w.document.write('<!doctype html><title>PaySaathi Payslip</title><style>body{font:15px Arial;padding:36px;color:#14243a}h1{color:#087fca}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:12px;border-bottom:1px solid #ddd}b{font-size:18px}</style><h1>PaySaathi · Salary Statement</h1><p>Period: '+esc(x.period)+'</p><table><tr><td>Work type</td><td>'+esc(x.cycle)+'</td></tr><tr><td>Tracked hours</td><td>'+esc(fmtHours(x.hours))+'</td></tr><tr><td>Net payable</td><td><b>'+money(x.amount)+'</b></td></tr><tr><td>Payment status</td><td>'+esc(x.status)+'</td></tr><tr><td>Reference</td><td>'+esc(x.ref||'—')+'</td></tr></table><p>Generated by PaySaathi</p><script>window.onload=()=>window.print()<\/script>');w.document.close();});
+ box.querySelectorAll('[data-slip]').forEach(b=>b.onclick=()=>{const x=rows[Number(b.dataset.slip)];const w=window.open('','_blank','width=700,height=800');if(!w)return;w.document.write('<!doctype html><title>Veqrivo Payslip</title><style>body{font:15px Arial;padding:36px;color:#14243a}h1{color:#087fca}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:12px;border-bottom:1px solid #ddd}b{font-size:18px}</style><h1>Veqrivo · Salary Statement</h1><p>Period: '+esc(x.period)+'</p><table><tr><td>Work type</td><td>'+esc(x.cycle)+'</td></tr><tr><td>Tracked hours</td><td>'+esc(fmtHours(x.hours))+'</td></tr><tr><td>Net payable</td><td><b>'+money(x.amount)+'</b></td></tr><tr><td>Payment status</td><td>'+esc(x.status)+'</td></tr><tr><td>Reference</td><td>'+esc(x.ref||'—')+'</td></tr></table><p>Generated by Veqrivo</p><script>window.onload=()=>window.print()<\/script>');w.document.close();});
 }
 async function beginWork(){lastWorkActivity=Date.now();const {error}=await db.rpc('paysaathi_staff_work_start');if(error)throw error;await loadWorkSummary();}
 async function finishWork(){if(!confirm('End your work shift now?'))return;const {error}=await db.rpc('paysaathi_staff_work_end');if(error)throw error;stopWorkHeartbeat();await loadWorkSummary();}
