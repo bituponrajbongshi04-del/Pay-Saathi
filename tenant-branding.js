@@ -28,7 +28,7 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
-      if (node.nodeValue && /PaySaathi/i.test(node.nodeValue)) {
+      if (node.nodeValue && /Veqrivo/i.test(node.nodeValue)) {
         node.nodeValue = node.nodeValue.replace(/Veqrivo/gi, brand);
       }
     }
