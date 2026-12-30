@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Veqrivo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b2442"/><stop offset="1" stop-color="#07152a"/></linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55e2ff"/><stop offset=".52" stop-color="#2b91ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#3ba8ed" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M112 154h74l70 170 70-170h74L286 370h-60z" fill="url(#mark)" filter="url(#glow)"/>
+  <path d="M306 124c51 9 91 52 96 105" fill="none" stroke="#a4f2ff" stroke-width="13" stroke-linecap="round"/>
+  <path d="m385 202 18 29 24-24" fill="none" stroke="#a4f2ff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="129" cy="380" r="9" fill="#55e2ff"/><circle cx="383" cy="382" r="6" fill="#8b7bff"/>
+</svg>
