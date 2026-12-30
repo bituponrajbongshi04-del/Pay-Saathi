@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<title>Login | PaySaathi</title>
+<title>Login | Veqrivo</title>
 <style>
 
 :root{--navy:#071d35;--navy2:#0d3154;--blue:#087fca;--cyan:#36c5ed;--ink:#10243a;--muted:#62768b;--line:#e4edf5;--shadow:0 28px 85px rgba(7,35,60,.16)}
@@ -163,7 +163,7 @@ main{padding:42px 20px 54px}
 .intro.has-promo .auth-promo img{object-fit:cover!important;object-position:center!important;background:transparent!important;border-radius:14px!important}
 @media(max-width:850px){.intro.has-promo .auth-promo picture{aspect-ratio:16/9!important}.intro.has-promo .auth-promo img{object-fit:cover!important}}
 
-/* Shared PaySaathi ad display frame: same canvas on Signup and Login. */
+/* Shared Veqrivo ad display frame: same canvas on Signup and Login. */
 .auth-promo:not([hidden]){
  display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
  justify-content:stretch!important;align-items:stretch!important;
@@ -239,26 +239,26 @@ main{padding:42px 20px 54px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PaySaathi">
-<link rel="icon" type="image/svg+xml" href="./assets/paysaathi-app.svg">
+<meta name="apple-mobile-web-app-title" content="Veqrivo">
+<link rel="icon" type="image/svg+xml" href="./assets/veqrivo-app.svg">
 <link rel="stylesheet" href="./brand-system.css">
 </head>
 <body>
 <header><div class="nav">
-<a class="brand" href="index.html" aria-label="PaySaathi home"><span class="mark ps-logo">PS</span><span>Pay<span>Saathi</span></span></a>
+<a class="brand" href="index.html" aria-label="Veqrivo home"><span class="mark ps-logo" >VQ</span><span>Pay<span>Saathi</span></span></a>
 <a href="index.html">← Back to home</a>
 </div></header>
 <main><div class="layout">
 <section class="intro">
-<div class="intro-content"><span class="tag">Welcome back</span><h1>Your services,<br>one Saathi away.</h1>
-<p>Sign in to your PaySaathi account to continue to the services available to you.</p>
+<div class="intro-content"><span class="tag">Welcome back</span><h1>Your services,<br>one platform away.</h1>
+<p>Sign in to your Veqrivo account to continue to the services available to you.</p>
 <div class="benefits">
 <div class="benefit"><span class="check">✓</span><span>Simple account access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Services in one place</span></div>
 <div class="benefit"><span class="check">✓</span><span>Account-based access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Mobile-friendly design</span></div>
-</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">PAYSAATHI · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="PaySaathi promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">PAYSAATHI FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
-<div class="intro-foot">PaySaathi · A simpler way to access services</div>
+</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">VEQRIVO · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="Veqrivo promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">VEQRIVO FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
+<div class="intro-foot">Veqrivo · A simpler way to access services</div>
 </section>
 <section class="form-panel">
 <h2 id="loginHeading">Customer login</h2><p class="sub" id="loginSub">Choose how you want to sign in. Your existing email login will continue to work.</p>
@@ -269,7 +269,7 @@ main{padding:42px 20px 54px}
 <button class="login-method" id="phoneMethod" type="button" aria-pressed="false" disabled title="Mobile OTP login will be enabled after SMS setup">📱 Mobile login · Soon</button>
 </div>
 <form id="passwordForm">
-  <div class="field"><label for="email" id="identifierLabel">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username" required><small class="phone-help" id="identifierHelp" hidden>Use the email address registered with your PaySaathi account.</small></div>
+  <div class="field"><label for="email" id="identifierLabel">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="username" required><small class="phone-help" id="identifierHelp" hidden>Use the email address registered with your Veqrivo account.</small></div>
   <div class="field"><label for="passwordInput">Password</label><div class="pass"><input id="passwordInput" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="toggle" id="togglePassword" type="button">Show</button></div></div>
   <button class="submit" id="passwordLoginButton" type="submit">Continue securely</button>
 </form>
@@ -279,16 +279,16 @@ main{padding:42px 20px 54px}
   <button class="submit" id="verifyButton" type="button">Verify OTP and login</button>
   <div class="otp-actions"><button class="text-button" id="resendOtp" type="button" disabled>Resend code in 30s</button><button class="text-button" id="changeEmail" type="button">Back to login</button></div>
 </div>
-<div class="sep">NEW TO PAYSAATHI?</div>
+<div class="sep">NEW TO VEQRIVO?</div>
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
-<p class="signup" id="roleLoginLink">Are you a PaySaathi administrator? <a href="admin-login.html?force=1">Admin Login</a></p>
+<p class="signup" id="roleLoginLink">Are you a Veqrivo administrator? <a href="admin-login.html?force=1">Admin Login</a></p>
 <div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
-</section></div><section class="auth-afterglow" aria-label="PaySaathi service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section></main>
-<footer>© <span id="year"></span> PaySaathi. All rights reserved.</footer>
+</section></div><section class="auth-afterglow" aria-label="Veqrivo service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section></main>
+<footer>© <span id="year"></span> Veqrivo. All rights reserved.</footer>
 <script type="module">
 function psRandomUUID() {
   if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-  if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random ID generation is unavailable. Please open PaySaathi over HTTPS and update your browser.');
+  if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random ID generation is unavailable. Please open Veqrivo over HTTPS and update your browser.');
   const bytes = new Uint8Array(16);
   window.crypto.getRandomValues(bytes);
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -313,14 +313,14 @@ const loginHeading = document.getElementById('loginHeading');
 const roleLoginLink = document.getElementById('roleLoginLink');
 if (requestedRole === 'admin') {
   loginHeading.textContent = 'Administrator login';
-  document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi administrator account.';
+  document.getElementById('loginSub').textContent = 'Sign in with your authorised Veqrivo administrator account.';
   roleLoginLink.innerHTML = 'Need customer access? <a href="login.html?force=1">Customer Login</a>';
 } else if (requestedRole === 'support') {
   loginHeading.textContent = 'Support team login';
-  document.getElementById('loginSub').textContent = 'Sign in with your authorised PaySaathi support account.';
+  document.getElementById('loginSub').textContent = 'Sign in with your authorised Veqrivo support account.';
   roleLoginLink.innerHTML = 'Administrator? <a href="admin-login.html?force=1">Admin Login</a> · Customer? <a href="login.html?force=1">Customer Login</a>';
 } else {
-  roleLoginLink.innerHTML = 'PaySaathi agent? <a href="login.html?next=support&force=1">Agent Login</a> · Administrator? <a href="admin-login.html?force=1">Admin Login</a>';
+  roleLoginLink.innerHTML = 'Veqrivo agent? <a href="login.html?next=support&force=1">Agent Login</a> · Administrator? <a href="admin-login.html?force=1">Admin Login</a>';
 }
 const authStorageKey = requestedRole === 'admin' ? 'paysaathi.admin.auth' : requestedRole === 'support' ? 'paysaathi.support.auth' : 'paysaathi.customer.auth';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -372,7 +372,7 @@ function renderAuthPromo(status,placement){
  img.dataset.promo_mobileCropY=String(status.promo_mobile_crop_y||'50');
  applyAuthPromoDisplay();
  document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
- document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with PaySaathi.');
+ document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with Veqrivo.');
  const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
  host.hidden=false;document.querySelector('.intro')?.classList.add('has-promo');document.documentElement.classList.remove('auth-promo-pending');
@@ -443,8 +443,8 @@ function setLoginMethod(method) {
   identifierInput.placeholder = isPhone ? '+91 98765 43210' : 'you@example.com';
   identifierHelp.hidden = !isPhone;
   identifierHelp.textContent = isPhone
-    ? 'Use the verified mobile number linked to your PaySaathi account, including country code (for example +91).'
-    : 'Use the email address registered with your PaySaathi account.';
+    ? 'Use the verified mobile number linked to your Veqrivo account, including country code (for example +91).'
+    : 'Use the email address registered with your Veqrivo account.';
   loginSub.textContent = isPhone
     ? 'Enter your registered mobile number and password. We will send a verification code by SMS.'
     : 'Enter your Gmail and password. If the password is correct, we will send an OTP to the same email.';
@@ -494,20 +494,20 @@ async function routeAuthenticatedUser(session) {
   ]);
   if (adminError) throw new Error('Admin permission check is temporarily unavailable. Your login is still saved; please retry.');
   if (profileError) throw new Error('Your account role could not be checked right now. Your login is still saved; please retry.');
-  if (!profile) throw new Error('Your PaySaathi profile is not ready yet. Please contact support so we can link your account safely.');
+  if (!profile) throw new Error('Your Veqrivo profile is not ready yet. Please contact support so we can link your account safely.');
 
   // The account must match the page being signed into. This prevents an admin
   // test login from replacing the separately saved customer session (and vice versa).
   const expectedRole = requestedRole === 'admin' ? 'admin' : requestedRole === 'support' ? 'agent' : 'customer';
   if (profile.role !== expectedRole) {
     const targetLabel = requestedRole === 'admin' ? 'administrator' : requestedRole === 'support' ? 'support-agent' : 'customer';
-    throw new Error(profile.role === 'admin' && requestedRole === 'customer' ? 'This is an administrator account. Please open Admin Login below the form. Your saved admin session has not been changed.' : 'This is the ' + targetLabel + ' sign-in. Please use the matching account. Your other PaySaathi session remains saved.');
+    throw new Error(profile.role === 'admin' && requestedRole === 'customer' ? 'This is an administrator account. Please open Admin Login below the form. Your saved admin session has not been changed.' : 'This is the ' + targetLabel + ' sign-in. Please use the matching account. Your other Veqrivo session remains saved.');
   }
 
   // Resolve the route from this exact user's protected profile. A stale admin
   // permission result must never redirect a customer into the Admin Panel.
   if (profile.status !== 'active') {
-    throw new Error('Your account is currently ' + String(profile.status || 'inactive') + '. Please contact PaySaathi support.');
+    throw new Error('Your account is currently ' + String(profile.status || 'inactive') + '. Please contact Veqrivo support.');
   }
 
   if (profile.role === 'admin') {
@@ -553,7 +553,7 @@ async function routeAuthenticatedUser(session) {
   }
 
   if (profile.role !== 'customer') {
-    throw new Error('This account does not have an active customer role. Please contact PaySaathi support.');
+    throw new Error('This account does not have an active customer role. Please contact Veqrivo support.');
   }
 
   const { data: siteStatus, error: statusError } = await supabase.rpc('paysaathi_get_public_site_status');
@@ -562,7 +562,7 @@ async function routeAuthenticatedUser(session) {
     throw new Error(siteStatus.login_message || 'Customer login is temporarily unavailable. Please try again shortly.');
   }
   if (siteStatus?.maintenance_mode === true) {
-    throw new Error(siteStatus.maintenance_message || 'PaySaathi is under maintenance. Please try again later. Your login remains saved.');
+    throw new Error(siteStatus.maintenance_message || 'Veqrivo is under maintenance. Please try again later. Your login remains saved.');
   }
 
   await saveRoleSession('customer', session);
@@ -583,7 +583,7 @@ async function requestPasswordOtp() {
   await passwordCheck.auth.signOut({ scope: 'local' }).catch(() => {});
   if (passwordError || !checked?.user) {
     throw new Error(passwordError?.message || (loginMethod === 'phone'
-      ? 'Mobile number or password is incorrect. Ensure this number is verified and linked to your PaySaathi account.'
+      ? 'Mobile number or password is incorrect. Ensure this number is verified and linked to your Veqrivo account.'
       : 'Email or password is incorrect.'));
   }
   // Phone OTP requires the Supabase Auth SMS provider and a verified phone identity.
@@ -643,7 +643,7 @@ passwordForm.addEventListener('submit', async (event) => {
         /user is banned|user banned|account banned|banned until/i.test(msg)
     ) {
         showMessage(
-            'BANNED: Your PaySaathi account has been restricted. Please contact Customer Support for assistance.'
+            'BANNED: Your Veqrivo account has been restricted. Please contact Customer Support for assistance.'
         );
     }
     else if (/invalid login credentials/i.test(msg)) {
