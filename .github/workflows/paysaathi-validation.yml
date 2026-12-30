@@ -19,7 +19,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, pathlib, re, subprocess, tempfile
-          files = ["index.html", "login.html", "signup.html", "register.html", "forgot-password.html", "reset-password.html", "dashboard.html", "admin.html", "white-label.html", "business-admin.html", "business-staff.html", "business.html", "platform-businesses.html", "business-leads.html", "tutorials.html", "support.html", "contact-support.html", "privacy-policy.html", "refund-policy.html", "terms.html"]
+          files = ["index.html", "login.html", "signup.html", "register.html", "forgot-password.html", "reset-password.html", "dashboard.html", "admin.html", "business-admin.html", "business-staff.html", "platform-businesses.html", "business-leads.html", "tutorials.html", "support.html", "contact-support.html", "privacy-policy.html", "refund-policy.html", "terms.html"]
           with tempfile.TemporaryDirectory() as tmp:
               targets = []
               for filename in files:
@@ -31,7 +31,7 @@ jobs:
                       target = pathlib.Path(tmp) / f"{pathlib.Path(filename).stem}-{number}.mjs"
                       target.write_text(script, encoding="utf-8")
                       targets.append(target)
-              for filename in ["pwa.js", "service-worker.js", "tenant-branding.js"]:
+              for filename in ["pwa.js", "service-worker.js"]:
                   target = pathlib.Path(tmp) / filename
                   target.write_text(pathlib.Path(filename).read_text(encoding="utf-8"), encoding="utf-8")
                   targets.append(target)
