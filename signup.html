@@ -272,7 +272,7 @@ html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd
           <div class="benefit"><span class="check">✓</span><span>Secure authentication</span></div>
         </div>
       </div>
-      <div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">VEQRIVO · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="Veqrivo promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">VEQRIVO FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
+      <div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">VEQRIVO · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="Veqrivo promotion"></picture><div class="promo-frame-bottom">YOUR BUSINESS · EVERY DIGITAL SERVICE</div><div class="auth-promo-copy"><span class="auth-promo-label">VEQRIVO FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
       <div class="intro-foot"><span class="foot-mark" >VQ</span> Veqrivo · Your business. Every digital service.</div>
     </section>
     <section class="form-panel">
@@ -312,7 +312,7 @@ html.auth-promo-pending .intro{background:linear-gradient(120deg,#0b3153,#087fbd
       <div class="note"><span>🔒</span><span>Your account is protected by Supabase authentication. Never share your email verification code with anyone.</span></div>
     </section>
   </div>
-<section class="auth-afterglow" aria-label="Veqrivo service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section>
+<section class="auth-afterglow" aria-label="Veqrivo service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one platform.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section>
 </main>
 <footer class="site-footer">© <span id="year"></span> <strong>Veqrivo</strong>. All rights reserved.</footer>
 <script type="module">
@@ -358,7 +358,7 @@ function renderAuthPromo(status,placement){
  img.dataset.promo_mobileCropX=String(status.promo_mobile_crop_x||'50');
  img.dataset.promo_mobileCropY=String(status.promo_mobile_crop_y||'50');
  applyAuthPromoDisplay();
- document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
+ document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Every service. One platform.');
  document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with Veqrivo.');
  const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
