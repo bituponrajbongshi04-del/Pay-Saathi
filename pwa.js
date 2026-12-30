@@ -1,4 +1,4 @@
-/* PaySaathi install prompt and automatic app updates. */
+/* Veqrivo install prompt and automatic app updates. */
 (() => {
   "use strict";
   const base = new URL("./", location.href);
@@ -48,8 +48,8 @@
   dock.innerHTML = `
     <div class="ps-card">
       <div class="ps-head">
-        <img class="ps-icon" src="${url("assets/paysaathi-app.svg")}" alt="">
-        <div style="flex:1;min-width:0"><div class="ps-title" id="psPwaTitle">PaySaathi</div><div class="ps-sub" id="psPwaSub">Install the app for quick access</div></div>
+        <img class="ps-icon" src="${url("assets/veqrivo-app.svg")}" alt="">
+        <div style="flex:1;min-width:0"><div class="ps-title" id="psPwaTitle">Veqrivo</div><div class="ps-sub" id="psPwaSub">Install the app for quick access</div></div>
         <button class="ps-close" id="psPwaClose" aria-label="Close">✕</button>
       </div>
       <ul class="ps-notes" id="psPwaNotes" hidden></ul>
@@ -71,8 +71,8 @@
   function showInstall() {
     if (localStorage.getItem(KEY) === "1" || window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
     mode = "install";
-    title.textContent = "Install PaySaathi";
-    sub.textContent = "Add PaySaathi to your phone like a regular app.";
+    title.textContent = "Install Veqrivo";
+    sub.textContent = "Add Veqrivo to your phone like a regular app.";
     notes.hidden = true;
     action.textContent = installPrompt ? "Install app" : "How to install";
     later.textContent = "Not now";
@@ -120,7 +120,7 @@
         reg.update().catch(() => {});
         setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
       })
-      .catch(error => console.warn("PaySaathi app update check:", error));
+      .catch(error => console.warn("Veqrivo app update check:", error));
   }
 
   setTimeout(showInstall, 1800);
