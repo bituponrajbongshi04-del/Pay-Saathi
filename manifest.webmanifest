@@ -1,7 +1,7 @@
 {
-  "name": "PaySaathi — Your money. Your services. One Saathi.",
-  "short_name": "PaySaathi",
-  "description": "PaySaathi digital services platform",
+  "name": "Veqrivo — Your business. Every digital service.",
+  "short_name": "Veqrivo",
+  "description": "Veqrivo business services platform",
   "id": "./",
   "start_url": "./dashboard.html?source=pwa",
   "scope": "./",
@@ -19,7 +19,7 @@
   ],
   "icons": [
     {
-      "src": "./assets/paysaathi-app.svg",
+      "src": "./assets/veqrivo-app.svg",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
