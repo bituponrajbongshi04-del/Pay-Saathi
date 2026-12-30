@@ -257,7 +257,7 @@ main{padding:42px 20px 54px}
 <div class="benefit"><span class="check">✓</span><span>Services in one place</span></div>
 <div class="benefit"><span class="check">✓</span><span>Account-based access</span></div>
 <div class="benefit"><span class="check">✓</span><span>Mobile-friendly design</span></div>
-</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">VEQRIVO · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="Veqrivo promotion"></picture><div class="promo-frame-bottom">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div><div class="auth-promo-copy"><span class="auth-promo-label">VEQRIVO FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
+</div></div><div class="auth-promo" id="authPromo" hidden><div class="promo-frame-top">VEQRIVO · FEATURED</div><picture><source id="authPromoMobileSource" media="(max-width:850px)"><img id="authPromoImage" alt="Veqrivo promotion"></picture><div class="promo-frame-bottom">YOUR BUSINESS · EVERY DIGITAL SERVICE</div><div class="auth-promo-copy"><span class="auth-promo-label">VEQRIVO FEATURE</span><h2 id="authPromoHeadline"></h2><p id="authPromoDescription"></p><a id="authPromoCta" href="index.html#services" hidden></a></div></div>
 <div class="intro-foot">Veqrivo · A simpler way to access services</div>
 </section>
 <section class="form-panel">
@@ -283,7 +283,7 @@ main{padding:42px 20px 54px}
 <p class="signup">Don't have an account? <a href="signup.html">Create account</a></p>
 <p class="signup" id="roleLoginLink">Are you a Veqrivo administrator? <a href="admin-login.html?force=1">Admin Login</a></p>
 <div class="note"><span>🔒</span><span>Secure sign-in: enter your registered email and password, then verify the code sent to your email. Mobile login will be enabled after SMS verification is configured. Never share your OTP.</span></div>
-</section></div><section class="auth-afterglow" aria-label="Veqrivo service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one Saathi.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section></main>
+</section></div><section class="auth-afterglow" aria-label="Veqrivo service highlights"><div class="auth-afterglow-copy"><small>One platform, everyday convenience</small><strong>Everything you need, in one platform.</strong><p>Explore supported digital services through a simple, mobile-friendly experience.</p></div><div class="auth-afterglow-items"><div class="auth-afterglow-item"><span>▣</span>Recharge</div><div class="auth-afterglow-item"><span>ϟ</span>Bill payments</div><div class="auth-afterglow-item"><span>⇄</span>Digital services</div></div></section></main>
 <footer>© <span id="year"></span> Veqrivo. All rights reserved.</footer>
 <script type="module">
 function psRandomUUID() {
@@ -371,7 +371,7 @@ function renderAuthPromo(status,placement){
  img.dataset.promo_mobileCropX=String(status.promo_mobile_crop_x||'50');
  img.dataset.promo_mobileCropY=String(status.promo_mobile_crop_y||'50');
  applyAuthPromoDisplay();
- document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Your services. One Saathi.');
+ document.getElementById('authPromoHeadline').textContent=String(status.promo_headline||'Your business. Every service. One platform.');
  document.getElementById('authPromoDescription').textContent=String(status.promo_description||'Discover convenient digital services with Veqrivo.');
  const cta=document.getElementById('authPromoCta'),label=String(status.promo_cta_text||'Explore services'),raw=String(status.promo_cta_url||'index.html#services');
  try{const u=new URL(raw,location.href);if(u.protocol==='https:'||u.origin===location.origin){cta.href=u.href;cta.textContent=label;cta.hidden=false;}else cta.hidden=true;}catch{cta.hidden=true;}
