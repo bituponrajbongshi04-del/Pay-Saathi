@@ -288,7 +288,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
 <label class="checkline"><input id="promoEnabled" type="checkbox"> Enable promotional banner</label>
 <div class="color-grid"><label class="checkline"><input id="promoShowSignup" type="checkbox" checked> Show on Signup</label><label class="checkline"><input id="promoShowLogin" type="checkbox" checked> Show on Login</label></div>
 <div class="promo-home-switch"><div><strong>Homepage advertisement frame</strong><p>This placement is independent of Signup and Login. Turn it on to show the framed promotion card on the public homepage, or turn it off to hide the card completely.</p><label class="checkline"><input id="promoShowHome" type="checkbox"> Enable homepage promotion</label></div><button class="btn primary" id="saveHomePromoToggle" type="button">Save homepage ON/OFF</button></div>
-<label for="promoHeadline">Headline</label><input id="promoHeadline" maxlength="120" placeholder="Your business. Your services. One Saathi.">
+<label for="promoHeadline">Headline</label><input id="promoHeadline" maxlength="120" placeholder="Your business. Every service. One platform.">
 <label for="promoDescription">Description</label><textarea id="promoDescription" maxlength="300" placeholder="Describe your offer or feature in a short line."></textarea>
 <div class="color-grid"><div><label for="promoCtaText">Button text</label><input id="promoCtaText" maxlength="35" placeholder="Explore services"></div><div><label for="promoCtaUrl">Button destination</label><input id="promoCtaUrl" maxlength="500" placeholder="index.html#services"></div></div>
 <div class="promo-upload-grid">
@@ -298,7 +298,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <input id="promoDesktopFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoDesktopFit">Desktop image display</label><select id="promoDesktopFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop" selected>Crop — adjust image framing</option></select>
   <div class="promo-crop-controls" id="promoDesktopCropControls"><label for="promoDesktopZoom">Zoom <span id="promoDesktopZoomValue">100%</span></label><input id="promoDesktopZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoDesktopCropX">Horizontal framing <span id="promoDesktopCropXValue">50%</span></label><input id="promoDesktopCropX" type="range" min="0" max="100" value="50"><label for="promoDesktopCropY">Vertical framing <span id="promoDesktopCropYValue">50%</span></label><input id="promoDesktopCropY" type="range" min="0" max="100" value="50"></div>
-  <div class="promo-exact-preview desktop"><div class="promo-preview-kicker">VEQRIVO · FEATURED</div><div class="promo-preview-art"><img id="promoDesktopPreview" alt="Exact desktop advertisement preview"></div><div class="promo-preview-footer">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div></div>
+  <div class="promo-exact-preview desktop"><div class="promo-preview-kicker">VEQRIVO · FEATURED</div><div class="promo-preview-art"><img id="promoDesktopPreview" alt="Exact desktop advertisement preview"></div><div class="promo-preview-footer">YOUR BUSINESS · EVERY DIGITAL SERVICE</div></div>
   <div class="promo-image-meta" id="promoDesktopMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
  <section class="promo-upload-card">
@@ -307,7 +307,7 @@ body{font-family:'Plus Jakarta Sans',Inter,ui-sans-serif,system-ui,sans-serif}
   <input id="promoMobileFile" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="promoMobileFit">Phone image display</label><select id="promoMobileFit"><option value="fit">Fit — show the complete image</option><option value="fill">Fill — cover the full panel</option><option value="crop">Crop — adjust image framing</option></select>
   <div class="promo-crop-controls" id="promoMobileCropControls"><label for="promoMobileZoom">Zoom <span id="promoMobileZoomValue">100%</span></label><input id="promoMobileZoom" type="range" min="100" max="200" step="5" value="100"><label for="promoMobileCropX">Horizontal framing <span id="promoMobileCropXValue">50%</span></label><input id="promoMobileCropX" type="range" min="0" max="100" value="50"><label for="promoMobileCropY">Vertical framing <span id="promoMobileCropYValue">50%</span></label><input id="promoMobileCropY" type="range" min="0" max="100" value="50"></div>
-  <div class="promo-phone-stage"><div class="promo-exact-preview mobile"><div class="promo-preview-kicker">VEQRIVO · FEATURED</div><div class="promo-preview-art"><img id="promoMobilePreview" alt="Exact phone advertisement preview"></div><div class="promo-preview-footer">YOUR EVERYDAY SERVICES · ONE SMART SAATHI</div></div></div>
+  <div class="promo-phone-stage"><div class="promo-exact-preview mobile"><div class="promo-preview-kicker">VEQRIVO · FEATURED</div><div class="promo-preview-art"><img id="promoMobilePreview" alt="Exact phone advertisement preview"></div><div class="promo-preview-footer">YOUR BUSINESS · EVERY DIGITAL SERVICE</div></div></div>
   <div class="promo-image-meta" id="promoMobileMeta" aria-live="polite">No new image selected. The currently published image will remain active.</div>
  </section>
 </div>
@@ -904,7 +904,7 @@ async function loadSettings(){
   $('promoShowSignup').checked=site.promo_show_signup!==false;
   $('promoShowLogin').checked=site.promo_show_login!==false;
   $('promoShowHome').checked=site.promo_show_home===true;
-  $('promoHeadline').value=String(site.promo_headline??'Your business. Your services. One Saathi.');
+  $('promoHeadline').value=String(site.promo_headline??'Your business. Every service. One platform.');
   $('promoDescription').value=String(site.promo_description??'Discover convenient digital services with Veqrivo.');
   $('promoCtaText').value=String(site.promo_cta_text??'Explore services');
   $('promoCtaUrl').value=String(site.promo_cta_url??'index.html#services');
@@ -1011,7 +1011,7 @@ function updatePromoFramePreview(variant){
  [p+'Fit',p+'CropX',p+'CropY'].forEach(id=>$(id)?.addEventListener('input',()=>updatePromoFramePreview(v)));
 });
 function updatePromoPreviewCopy(){
- document.querySelectorAll('.promo-preview-title').forEach(el=>el.textContent=$('promoHeadline').value.trim()||'Your business. Your services. One Saathi.');
+ document.querySelectorAll('.promo-preview-title').forEach(el=>el.textContent=$('promoHeadline').value.trim()||'Your business. Every service. One platform.');
  document.querySelectorAll('.promo-preview-description').forEach(el=>el.textContent=$('promoDescription').value.trim()||'Discover convenient digital services with Veqrivo.');
  document.querySelectorAll('.promo-preview-cta').forEach(el=>el.textContent=$('promoCtaText').value.trim()||'Explore services');
 }
