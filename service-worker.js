@@ -24,13 +24,13 @@ const CORE_FILES = [
   new URL("./assets/veqrivo-app.svg", BASE_URL).href,
   new URL("./release.json", BASE_URL).href,
   new URL("./pwa.js", BASE_URL).href,
-  new URL("./tenant-branding.js", BASE_URL).href,
+  
   new URL("./kyc.html", BASE_URL).href,
   new URL("./admin-kyc.html", BASE_URL).href,
-  new URL("./white-label.html", BASE_URL).href,
+  
   new URL("./business-admin.html", BASE_URL).href,
   new URL("./business-staff.html", BASE_URL).href,
-  new URL("./business.html", BASE_URL).href,
+  
   new URL("./platform-businesses.html", BASE_URL).href,
   new URL("./business-leads.html", BASE_URL).href,
   new URL("./tutorials.html", BASE_URL).href,
