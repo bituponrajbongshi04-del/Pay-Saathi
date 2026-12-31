@@ -26,6 +26,10 @@ footer{background:#061626;color:#fff;padding:48px 0 22px}.foot{display:grid;grid
 @media(max-width:600px){.wrap{width:calc(100% - 30px)}header{height:68px}.brand{font-size:19px}.actions .ghost{display:none}.hero{padding:55px 0 45px}.hero h1{font-size:42px;letter-spacing:-2.3px}.lead{font-size:14px}.visual{min-height:350px}.halo{width:310px;height:310px}.device{width:100%;padding:8px;border-radius:18px;transform:none;animation:none}.dash{grid-template-columns:78px 1fr;min-height:255px}.side{padding:12px 6px}.side-link{font-size:7px;padding:7px 4px}.dash-main{padding:11px}.stat{padding:7px}.stat b{font-size:10px}.panel{padding:8px}.float-card{font-size:8px;padding:9px 10px}.float-a{left:-4px;top:22px}.float-b{right:-3px;bottom:20px}section{padding:62px 0}.services,.benefit-grid,.steps{grid-template-columns:1fr}.service{padding:20px}.preview-shell{padding:16px}.preview-top{align-items:flex-start;flex-direction:column}.preview-stage{min-height:380px;padding:14px}.desktop-preview .dash{min-height:240px}.desktop-preview .side{padding:8px 5px}.desktop-preview .dash-main{padding:9px}.banner{padding:29px 23px}.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none;filter:none}}
 
+/* Dismissible public update popup */
+@keyframes veqrivoPopupFade{from{opacity:0}to{opacity:1}}
+@keyframes veqrivoPopupIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#veqrivo-update-panel,#veqrivo-update-popup{animation:none!important}}
 /* Veqrivo premium glass refresh */
 :root{--glass:rgba(255,255,255,.72);--glass-border:rgba(255,255,255,.78);--glass-shadow:0 18px 55px rgba(7,45,77,.11)}
 body{background:linear-gradient(145deg,#f8fcff 0%,#eef8ff 48%,#fff 100%)}
@@ -319,7 +323,33 @@ async function loadHomeSiteUpdates(){
   else document.getElementById('paysaathi-home-maintenance')?.remove();
   const enabled=window.__paysaathiHomeShowAnnouncements!==false;
   addBar('paysaathi-home-announcement',enabled?String(status.site_announcement||'').trim():'','#eaf7ff','#123d5c','#c9e9fb');
-  addBar('paysaathi-home-notification',enabled?String(status.site_notification||'').trim():'','#fff7e6','#805300','#f4dfb1');
+  const updateText=enabled?String(status.site_notification||'').trim():'';
+  document.getElementById('paysaathi-home-notification')?.remove();
+  const updateKey='veqrivo-update-'+encodeURIComponent(updateText);
+  let dismissed=false;
+  try{dismissed=localStorage.getItem('veqrivo-dismissed-update')===updateKey;}catch{}
+  let updateLayer=document.getElementById('veqrivo-update-popup');
+  if(updateText&&!dismissed){
+   if(!updateLayer){
+    updateLayer=document.createElement('div');updateLayer.id='veqrivo-update-popup';
+    updateLayer.style.cssText='position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(4,20,37,.62);backdrop-filter:blur(7px);animation:veqrivoPopupFade .22s ease';
+    const panel=document.createElement('section');panel.id='veqrivo-update-panel';
+    panel.style.cssText='position:relative;width:min(100%,460px);max-height:min(82vh,680px);overflow:auto;margin:0;padding:30px 26px 24px;border:1px solid #dcecf7;border-radius:25px;background:linear-gradient(155deg,#fff 0%,#f2f9ff 100%);box-shadow:0 28px 90px #00182c66;color:#10243a;animation:veqrivoPopupIn .32s cubic-bezier(.2,.75,.2,1)';
+    const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Close update');close.textContent='×';close.style.cssText='position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid #dce8f1;border-radius:50%;background:#fff;color:#526b80;font-size:25px;line-height:1;cursor:pointer';
+    const mark=document.createElement('div');mark.textContent='✦  VEQRIVO UPDATE';mark.style.cssText='display:inline-flex;padding:8px 12px;border-radius:999px;background:#e5f6ff;color:#0878ba;font-size:10px;font-weight:900;letter-spacing:1.2px';
+    const heading=document.createElement('h2');heading.id='veqrivo-update-title';heading.style.cssText='margin:18px 42px 10px 0;font-size:clamp(23px,5vw,30px);line-height:1.2;letter-spacing:-.8px;color:#071d35';
+    const copy=document.createElement('p');copy.id='veqrivo-update-copy';copy.style.cssText='margin:0;color:#5e7488;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere';
+    const action=document.createElement('a');action.href='#services';action.textContent='Explore Veqrivo';action.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-top:22px;padding:12px 20px;border-radius:12px;background:linear-gradient(110deg,#139de0,#075b98);color:#fff;font-size:13px;font-weight:800;text-decoration:none';
+    close.addEventListener('click',()=>{try{localStorage.setItem('veqrivo-dismissed-update',updateKey);}catch{}updateLayer.remove();});
+    updateLayer.addEventListener('click',e=>{if(e.target===updateLayer)close.click();});
+    panel.append(close,mark,heading,copy,action);updateLayer.append(panel);document.body.append(updateLayer);
+   }
+   const split=updateText.indexOf(' — ');
+   const title=split>=0?updateText.slice(0,split):'Important update from Veqrivo';
+   const message=split>=0?updateText.slice(split+3):updateText;
+   document.getElementById('veqrivo-update-title').textContent=title;
+   document.getElementById('veqrivo-update-copy').textContent=message;
+  }else updateLayer?.remove();
  }catch(e){console.warn('Public homepage updates unavailable:',e.message);}
 }
 async function loadHomeControlSettings(){
