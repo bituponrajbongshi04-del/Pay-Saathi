@@ -1144,9 +1144,6 @@ async function saveSetting(key){
   if(key==='signup_message')value=$('signupMessage').value.trim();
   if(key==='support_email')value=$('supportEmail').value.trim();
   if(key==='site_announcement')value=$('siteAnnouncement').value.trim();
-  if(key==='notification_enabled')value=$('notificationEnabled').value==='true';
-  if(key==='notification_title')value=$('notificationTitle').value.trim();
-  if(key==='notification_message')value=$('notificationMessage').value.trim();
   if(key==='support_email'&&value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
     notify('Enter a valid support email address.','error','settingsNotice');return;
   }
