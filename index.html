@@ -341,6 +341,7 @@ async function loadHomeSiteUpdates(){
     const copy=document.createElement('p');copy.id='veqrivo-update-copy';copy.style.cssText='margin:0;color:#5e7488;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere';
     const action=document.createElement('a');action.href='#services';action.textContent='Explore Veqrivo';action.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-top:22px;padding:12px 20px;border-radius:12px;background:linear-gradient(110deg,#139de0,#075b98);color:#fff;font-size:13px;font-weight:800;text-decoration:none';
     close.addEventListener('click',()=>{try{localStorage.setItem('veqrivo-dismissed-update',updateKey);}catch{}updateLayer.remove();});
+    action.addEventListener('click',()=>close.click());
     updateLayer.addEventListener('click',e=>{if(e.target===updateLayer)close.click();});
     panel.append(close,mark,heading,copy,action);updateLayer.append(panel);document.body.append(updateLayer);
    }
