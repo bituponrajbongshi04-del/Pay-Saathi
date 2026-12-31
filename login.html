@@ -234,6 +234,27 @@ main{padding:42px 20px 54px}
 @media(max-width:850px){.auth-afterglow{grid-template-columns:1fr;gap:13px;margin-top:16px;padding:17px 15px;border-radius:18px}.auth-afterglow-copy strong{font-size:14px}.auth-afterglow-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.auth-afterglow-item{min-width:0;padding:9px 5px;font-size:8px}.auth-afterglow-item span{width:27px;height:27px}}
 @media(prefers-reduced-motion:reduce){.auth-afterglow:before,.auth-afterglow:after,.auth-afterglow-item{animation:none!important}}
 
+
+/* Final auth promotion layout: image edge-to-edge, no decorative frame or blue letterbox. */
+.layout{width:min(1120px,100%);min-height:660px;grid-template-columns:.92fr 1.08fr}
+.intro.has-promo{position:relative!important;display:block!important;min-width:0!important;min-height:660px!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+.intro.has-promo .intro-content,.intro.has-promo .intro-foot{display:none!important}
+.intro.has-promo .auth-promo:not([hidden]){position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:hidden!important}
+.intro.has-promo .auth-promo .promo-frame-top,.intro.has-promo .auth-promo .promo-frame-bottom,.intro.has-promo .auth-promo-copy{display:none!important}
+.intro.has-promo .auth-promo picture{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;aspect-ratio:auto!important;background:#fff!important;overflow:hidden!important}
+.intro.has-promo .auth-promo img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important;background:#fff!important}
+@media(max-width:850px){
+ main{padding:15px 11px 24px!important}
+ .layout{width:100%!important;max-width:560px!important;min-height:0!important;grid-template-columns:minmax(0,1fr)!important}
+ .layout>.form-panel{order:1!important}
+ .layout>.intro{order:2!important;min-height:0!important;border-radius:0 0 20px 20px!important}
+ .intro.has-promo{height:auto!important;min-height:0!important;aspect-ratio:16/9!important;border-radius:0 0 20px 20px!important}
+ .intro.has-promo .auth-promo:not([hidden]){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
+ .intro.has-promo .auth-promo picture{height:100%!important}
+ .intro.has-promo .auth-promo img{height:100%!important;object-fit:cover!important}
+}
+@media(prefers-reduced-motion:reduce){.intro.has-promo .auth-promo img{transition:none!important}}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
