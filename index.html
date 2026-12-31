@@ -329,18 +329,18 @@ async function loadHomeSiteUpdates(){
    let dismissed=false;try{dismissed=localStorage.getItem('veqrivo-dismissed-update')===updateKey;}catch{}
    let updateLayer=document.getElementById('veqrivo-update-popup');
    if(safePoster&&!dismissed){
-    if(!updateLayer){
+    window.setTimeout(()=>{
+     let alreadyDismissed=false;try{alreadyDismissed=localStorage.getItem('veqrivo-dismissed-update')===updateKey;}catch{}
+     if(alreadyDismissed||document.getElementById('veqrivo-update-popup'))return;
      updateLayer=document.createElement('div');updateLayer.id='veqrivo-update-popup';
      updateLayer.style.cssText='position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(4,20,37,.68);backdrop-filter:blur(7px);animation:veqrivoPopupFade .22s ease';
      const panel=document.createElement('div');panel.id='veqrivo-update-panel';panel.style.cssText='position:relative;width:min(100%,560px);max-height:calc(100dvh - 32px);margin:0;padding:0;overflow:hidden;border:1px solid #ffffffb8;border-radius:20px;background:#071d35;box-shadow:0 28px 90px #00182c80;animation:veqrivoPopupIn .32s cubic-bezier(.2,.75,.2,1)';
      const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Close poster');close.textContent='×';close.style.cssText='position:absolute;z-index:2;right:10px;top:10px;width:42px;height:42px;border:1px solid #ffffffb8;border-radius:50%;background:rgba(5,24,43,.82);color:#fff;font-size:27px;line-height:1;cursor:pointer';
-     const image=document.createElement('img');image.id='veqrivo-update-poster';image.alt='Veqrivo announcement poster';image.style.cssText='display:block;width:100%;height:auto;max-height:calc(100dvh - 32px);object-fit:contain;background:#071d35';
+     const image=document.createElement('img');image.id='veqrivo-update-poster';image.alt='Veqrivo announcement poster';image.style.cssText='display:block;width:100%;height:auto;max-height:calc(100dvh - 32px);object-fit:contain;background:#071d35';image.src=safePoster;
      const closePopup=()=>{try{localStorage.setItem('veqrivo-dismissed-update',updateKey);}catch{}updateLayer.remove();document.body.style.overflow='';};
      close.addEventListener('click',closePopup);updateLayer.addEventListener('click',e=>{if(e.target===updateLayer)closePopup();});
      panel.append(image,close);updateLayer.append(panel);document.body.append(updateLayer);document.body.style.overflow='hidden';
-     window.setTimeout(()=>{if(document.getElementById('veqrivo-update-popup')===updateLayer)closePopup();},12000);
-    }
-    document.getElementById('veqrivo-update-poster').src=safePoster;
+    },1800);
    }else{updateLayer?.remove();document.body.style.overflow='';}
 catch(e){console.warn('Public homepage updates unavailable:',e.message);}
 }
