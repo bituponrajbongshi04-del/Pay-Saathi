@@ -1029,11 +1029,9 @@ async function preparePromoCreative(file,variant){
  try{
   const originalWidth=bitmap.width||bitmap.naturalWidth,originalHeight=bitmap.height||bitmap.naturalHeight;
   if(!originalWidth||!originalHeight)throw new Error('Image dimensions could not be detected.');
-  // Keep the uploaded aspect ratio exactly. Limit the longest edge for
-  // efficient mobile loading while retaining the original composition.
-  const maxWidth=1200,maxHeight=2400;
-  const scale=Math.min(1,maxWidth/originalWidth,maxHeight/originalHeight);
-  const target={width:Math.max(1,Math.round(originalWidth*scale)),height:Math.max(1,Math.round(originalHeight*scale))};
+  // Render to the exact responsive panel canvases so Crop/Zoom genuinely
+  // fills the visible area on both desktop and phone.
+  const target=variant==='desktop'?{width:1200,height:1400}:{width:1080,height:608};
   const canvas=document.createElement('canvas');canvas.width=target.width;canvas.height=target.height;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image preview is unavailable in this browser.');
   ctx.fillStyle='#061b30';ctx.fillRect(0,0,target.width,target.height);
@@ -1070,8 +1068,8 @@ async function previewPromoFile(inputId,previewId,metaId,variant){
   meta.textContent='Original: '+prepared.width+' × '+prepared.height+' px · ratio '+prepared.ratio+' · '+(file.size/1024).toFixed(0)+' KB. Published output: '+prepared.outputWidth+' × '+prepared.outputHeight+' px WebP · '+(prepared.bytes/1024).toFixed(0)+' KB. The crop preview matches the final uploaded image.';
  }catch(error){input.value='';promoPreparedFiles[variant]=null;meta.textContent='Image could not be prepared.';notify(error.message||'Could not prepare image.','error','promoNotice');}
 }
-$('promoDesktopFile')?.addEventListener('change',()=>{if($('promoDesktopFile').files?.length)$('promoDesktopFit').value='fit';previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop');});
-$('promoMobileFile')?.addEventListener('change',()=>{if($('promoMobileFile').files?.length)$('promoMobileFit').value='fit';previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile');});
+$('promoDesktopFile')?.addEventListener('change',()=>{if($('promoDesktopFile').files?.length)$('promoDesktopFit').value='crop';previewPromoFile('promoDesktopFile','promoDesktopPreview','promoDesktopMeta','desktop');});
+$('promoMobileFile')?.addEventListener('change',()=>{if($('promoMobileFile').files?.length)$('promoMobileFit').value='crop';previewPromoFile('promoMobileFile','promoMobilePreview','promoMobileMeta','mobile');});
 function refreshPromoCrop(variant){
  const prefix=variant==='desktop'?'promoDesktop':'promoMobile';
  const x=$(prefix+'CropX'),y=$(prefix+'CropY');
