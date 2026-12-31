@@ -324,34 +324,25 @@ async function loadHomeSiteUpdates(){
   const enabled=window.__paysaathiHomeShowAnnouncements!==false;
   addBar('paysaathi-home-announcement',enabled?String(status.site_announcement||'').trim():'','#eaf7ff','#123d5c','#c9e9fb');
   const updateText=enabled?String(status.site_notification||'').trim():'';
-  document.getElementById('paysaathi-home-notification')?.remove();
-  const updateKey='veqrivo-update-'+encodeURIComponent(updateText);
-  let dismissed=false;
-  try{dismissed=localStorage.getItem('veqrivo-dismissed-update')===updateKey;}catch{}
-  let updateLayer=document.getElementById('veqrivo-update-popup');
-  if(updateText&&!dismissed){
-   if(!updateLayer){
-    updateLayer=document.createElement('div');updateLayer.id='veqrivo-update-popup';
-    updateLayer.style.cssText='position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px;background:rgba(4,20,37,.62);backdrop-filter:blur(7px);animation:veqrivoPopupFade .22s ease';
-    const panel=document.createElement('section');panel.id='veqrivo-update-panel';
-    panel.style.cssText='position:relative;width:min(100%,460px);max-height:min(82vh,680px);overflow:auto;margin:0;padding:30px 26px 24px;border:1px solid #dcecf7;border-radius:25px;background:linear-gradient(155deg,#fff 0%,#f2f9ff 100%);box-shadow:0 28px 90px #00182c66;color:#10243a;animation:veqrivoPopupIn .32s cubic-bezier(.2,.75,.2,1)';
-    const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Close update');close.textContent='×';close.style.cssText='position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid #dce8f1;border-radius:50%;background:#fff;color:#526b80;font-size:25px;line-height:1;cursor:pointer';
-    const mark=document.createElement('div');mark.textContent='✦  VEQRIVO UPDATE';mark.style.cssText='display:inline-flex;padding:8px 12px;border-radius:999px;background:#e5f6ff;color:#0878ba;font-size:10px;font-weight:900;letter-spacing:1.2px';
-    const heading=document.createElement('h2');heading.id='veqrivo-update-title';heading.style.cssText='margin:18px 42px 10px 0;font-size:clamp(23px,5vw,30px);line-height:1.2;letter-spacing:-.8px;color:#071d35';
-    const copy=document.createElement('p');copy.id='veqrivo-update-copy';copy.style.cssText='margin:0;color:#5e7488;font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere';
-    const action=document.createElement('a');action.href='#services';action.textContent='Explore Veqrivo';action.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-top:22px;padding:12px 20px;border-radius:12px;background:linear-gradient(110deg,#139de0,#075b98);color:#fff;font-size:13px;font-weight:800;text-decoration:none';
-    close.addEventListener('click',()=>{try{localStorage.setItem('veqrivo-dismissed-update',updateKey);}catch{}updateLayer.remove();});
-    action.addEventListener('click',()=>close.click());
-    updateLayer.addEventListener('click',e=>{if(e.target===updateLayer)close.click();});
-    panel.append(close,mark,heading,copy,action);updateLayer.append(panel);document.body.append(updateLayer);
-   }
-   const split=updateText.indexOf(' — ');
-   const title=split>=0?updateText.slice(0,split):'Important update from Veqrivo';
-   const message=split>=0?updateText.slice(split+3):updateText;
-   document.getElementById('veqrivo-update-title').textContent=title;
-   document.getElementById('veqrivo-update-copy').textContent=message;
-  }else updateLayer?.remove();
- }catch(e){console.warn('Public homepage updates unavailable:',e.message);}
+   const safePoster=(()=>{try{const u=new URL(updateText,location.href);return u.protocol==='https:'&&/\\.(png|jpe?g|webp)(\\?|$)/i.test(u.href)?u.href:'';}catch{return '';}})();
+   const updateKey='veqrivo-poster-'+encodeURIComponent(safePoster);
+   let dismissed=false;try{dismissed=localStorage.getItem('veqrivo-dismissed-update')===updateKey;}catch{}
+   let updateLayer=document.getElementById('veqrivo-update-popup');
+   if(safePoster&&!dismissed){
+    if(!updateLayer){
+     updateLayer=document.createElement('div');updateLayer.id='veqrivo-update-popup';
+     updateLayer.style.cssText='position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(4,20,37,.68);backdrop-filter:blur(7px);animation:veqrivoPopupFade .22s ease';
+     const panel=document.createElement('div');panel.id='veqrivo-update-panel';panel.style.cssText='position:relative;width:min(100%,560px);max-height:calc(100dvh - 32px);margin:0;padding:0;overflow:hidden;border:1px solid #ffffffb8;border-radius:20px;background:#071d35;box-shadow:0 28px 90px #00182c80;animation:veqrivoPopupIn .32s cubic-bezier(.2,.75,.2,1)';
+     const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Close poster');close.textContent='×';close.style.cssText='position:absolute;z-index:2;right:10px;top:10px;width:42px;height:42px;border:1px solid #ffffffb8;border-radius:50%;background:rgba(5,24,43,.82);color:#fff;font-size:27px;line-height:1;cursor:pointer';
+     const image=document.createElement('img');image.id='veqrivo-update-poster';image.alt='Veqrivo announcement poster';image.style.cssText='display:block;width:100%;height:auto;max-height:calc(100dvh - 32px);object-fit:contain;background:#071d35';
+     const closePopup=()=>{try{localStorage.setItem('veqrivo-dismissed-update',updateKey);}catch{}updateLayer.remove();document.body.style.overflow='';};
+     close.addEventListener('click',closePopup);updateLayer.addEventListener('click',e=>{if(e.target===updateLayer)closePopup();});
+     panel.append(image,close);updateLayer.append(panel);document.body.append(updateLayer);document.body.style.overflow='hidden';
+     window.setTimeout(()=>{if(document.getElementById('veqrivo-update-popup')===updateLayer)closePopup();},12000);
+    }
+    document.getElementById('veqrivo-update-poster').src=safePoster;
+   }else{updateLayer?.remove();document.body.style.overflow='';}
+catch(e){console.warn('Public homepage updates unavailable:',e.message);}
 }
 async function loadHomeControlSettings(){
  // Keep the original homepage layout and copy fixed. Admin can still manage
