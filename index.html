@@ -324,7 +324,7 @@ async function loadHomeSiteUpdates(){
   const enabled=window.__paysaathiHomeShowAnnouncements!==false;
   addBar('paysaathi-home-announcement',enabled?String(status.site_announcement||'').trim():'','#eaf7ff','#123d5c','#c9e9fb');
   const updateText=enabled?String(status.site_notification||'').trim():'';
-   const safePoster=(()=>{try{const u=new URL(updateText,location.href);return u.protocol==='https:'&&/\\.(png|jpe?g|webp)(\\?|$)/i.test(u.href)?u.href:'';}catch{return '';}})();
+   const safePoster=(()=>{try{const u=new URL(updateText,location.href);return u.protocol==='https:'&&/\.(png|jpe?g|webp)(\?|$)/i.test(u.href)?u.href:'';}catch{return '';}})();
    const updateKey='veqrivo-poster-'+encodeURIComponent(safePoster);
    let dismissed=false;try{dismissed=localStorage.getItem('veqrivo-dismissed-update')===updateKey;}catch{}
    let updateLayer=document.getElementById('veqrivo-update-popup');
