@@ -342,7 +342,7 @@ async function loadHomeSiteUpdates(){
      panel.append(image,close);updateLayer.append(panel);document.body.append(updateLayer);document.body.style.overflow='hidden';
     },1800);
    }else{updateLayer?.remove();document.body.style.overflow='';}
-catch(e){console.warn('Public homepage updates unavailable:',e.message);}
+  }catch(e){console.warn('Public homepage updates unavailable:',e.message);}
 }
 async function loadHomeControlSettings(){
  // Keep the original homepage layout and copy fixed. Admin can still manage
