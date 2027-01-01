@@ -34,11 +34,15 @@ jobs:
         with:
           deno-version: v2.x
 
+      - name: Install Support Worker dependencies
+        working-directory: services/support
+        run: deno install --config deno.json
+
       - name: Type-check and test Support Worker
         working-directory: services/support
         run: |
-          deno check index.ts index_test.ts
-          deno test index_test.ts
+          deno check --config deno.json index.ts index_test.ts
+          deno test --config deno.json index_test.ts
 
       - name: Validate deployment secrets are present
         env:
