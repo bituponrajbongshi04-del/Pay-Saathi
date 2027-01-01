@@ -34,7 +34,7 @@ Deno.test("rejects unapproved browser origins and preflights", async () => {
 
 Deno.test("rejects unsupported methods", async () => {
   const response = await handleRequest(new Request("https://gateway.example/api/support/tickets", {
-    method: "TRACE",
+    method: "FOO",
     headers: { authorization: "Bearer test" },
   }), baseEnv);
   assertEquals(response.status, 405);
