@@ -26,3 +26,5 @@ jobs:
         run: deno check services/gateway/src/index.ts services/gateway/src/index_test.ts
       - name: Run gateway security and forwarding tests
         run: deno test --allow-net services/gateway/src/index_test.ts
+      - name: Validate preview deployment config renderer
+        run: node --test services/gateway/scripts/render-wrangler-config.test.mjs
