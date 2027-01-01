@@ -28,6 +28,8 @@ jobs:
         run: deno test --allow-net services/gateway/src/index_test.ts
       - name: Validate preview deployment config renderer
         run: node --test services/gateway/scripts/render-wrangler-config.test.mjs
+      - name: Install Support preview dependencies
+        run: deno install --config services/support/deno.json
       - name: Type-check Support preview service
         run: deno check --config services/support/deno.json services/support/index.ts services/support/index_test.ts
       - name: Test Support preview service
