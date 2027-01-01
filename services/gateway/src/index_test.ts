@@ -8,6 +8,24 @@ const baseEnv: Env = {
   ALLOWED_ORIGINS: "https://preview.veqrivo.example",
 };
 
+Deno.test("serves a liveness endpoint without exposing configuration", async () => {
+  const response = await handleRequest(new Request("https://gateway.example/healthz"), {});
+  assertEquals(response.status, 200);
+  assertEquals((await response.json()).ok, true);
+});
+
+Deno.test("readiness fails closed until all required settings exist", async () => {
+  const response = await handleRequest(new Request("https://gateway.example/readyz"), {});
+  assertEquals(response.status, 503);
+  assertEquals((await response.json()).ready, false);
+});
+
+Deno.test("readiness succeeds with valid preview configuration", async () => {
+  const response = await handleRequest(new Request("https://gateway.example/readyz"), baseEnv);
+  assertEquals(response.status, 200);
+  assertEquals((await response.json()).ready, true);
+});
+
 Deno.test("rejects requests without a bearer authorization header", async () => {
   const response = await handleRequest(new Request("https://gateway.example/api/support/tickets"), baseEnv);
   assertEquals(response.status, 401);
