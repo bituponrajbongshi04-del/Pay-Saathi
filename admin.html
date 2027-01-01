@@ -800,7 +800,7 @@ async function loadSupport(){
   loadSupportAutomationSettings();
   tb.innerHTML='<tr><td colspan="6" class="empty">Loading tickets…</td></tr>';
   const [ticketsResult,agentsResult]=await Promise.all([
-    supabase.from('ps_tickets').select('id,user_id,assigned_agent,subject,message,status,created_at').order('created_at',{ascending:false}).limit(200),
+    supabase.from('ps_tickets').select('id,user_id,assigned_agent,subject,message,status,created_at,triage_category,triage_priority,triage_status,triage_response').order('created_at',{ascending:false}).limit(200),
     supabase.from('ps_profiles').select('id,full_name,phone,email,role,status').eq('role','agent').order('created_at',{ascending:false})
   ]);
   if(ticketsResult.error)tb.innerHTML='<tr><td colspan="6" class="empty">Ticket error: '+esc(ticketsResult.error.message)+'</td></tr>';
