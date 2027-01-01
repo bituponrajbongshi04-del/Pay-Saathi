@@ -22,5 +22,8 @@ Each directory under this folder is intended to be deployed independently.
 5. Notification delivery must be idempotent and retryable. Payment operations require provider signature verification and idempotency. KYC objects remain private.
 6. Add health/readiness endpoints, metrics, alerting, rate limits, structured redacted logs and rollback instructions before cutover.
 
+## Service map
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full domain split, ownership rules, migration sequence and production safety gates. Search is deliberately a separate read-oriented service; payment and wallet/ledger workloads are isolated from support and discovery traffic.
+
 ## Current status
-Gateway foundation is source-only. Support and notification service implementations still need adapter extraction and preview deployment. Existing Supabase Edge Functions remain live and unchanged. No production traffic is routed through this gateway.
+Gateway foundation is source-only. Support preview currently contains the triage slice only; complete ticket, reply, agent, admin and tenant adapters remain pending. Notification extraction and preview deployment remain pending. Existing Supabase Edge Functions remain live and unchanged. No production traffic is routed through this gateway.
