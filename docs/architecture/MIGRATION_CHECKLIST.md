@@ -34,8 +34,9 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 ## Stage 2 — Support and notifications
 - [ ] Map ticket create/reply/triage/assignment paths.
 - [ ] Add contract tests for current behavior.
-- [ ] Extract support API without moving ticket tables.
-- [ ] Extract notification worker with idempotent delivery.
+- [x] Port the existing owner-checked ticket triage function into a separate Support preview Worker with gateway-secret validation and health endpoints.
+- [ ] Complete customer/agent/admin/tenant Support API adapters without moving ticket tables.
+- [ ] Extract notification worker with durable idempotency, atomic claims, retries and dead-letter handling.
 - [ ] Test notification provider outage and retry/dead-letter behavior.
 - [ ] Test customer and agent flows end to end.
 - [ ] Canary route in preview; verify rollback.
@@ -79,7 +80,7 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 
 ## Current implementation checkpoint (2027-01-01)
 
-The gateway source and test suite are committed on `architecture/veqrivo-service-separation`. GitHub Actions run #28 for the pull request completed successfully, including Deno type-checking and gateway security/forwarding tests. The owner has connected the GitHub repository to a Cloudflare Workers & Pages project named `pay-saathi`; a dashboard screenshot shows successful builds/deployments for that project. This does not prove that the separate `veqrivo-api-gateway-preview` Worker has been deployed or that its upstream services/secrets are configured. No production route, DNS, frontend call, Supabase schema, or live function has been changed.
+The gateway source, isolated Support preview Worker and their test suites are committed on `architecture/veqrivo-service-separation`. GitHub Actions run #28 for the pull request completed successfully, including Deno type-checking and gateway security/forwarding tests. The owner has connected the GitHub repository to a Cloudflare Workers & Pages project named `pay-saathi`; a dashboard screenshot shows successful builds/deployments for that project. This does not prove that the separate `veqrivo-api-gateway-preview` Worker has been deployed or that its upstream services/secrets are configured. No production route, DNS, frontend call, Supabase schema, or live function has been changed.
 
 Production cutover remains blocked until preview services exist, end-to-end parity tests pass, CI is green on the latest commit, and rollback is demonstrated.
 
@@ -91,3 +92,12 @@ Production cutover remains blocked until preview services exist, end-to-end pari
 - Required variables: `VEQRIVO_SUPPORT_SERVICE_URL`, `VEQRIVO_NOTIFICATION_SERVICE_URL`, `VEQRIVO_ALLOWED_ORIGINS`.
 - Required secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GATEWAY_SHARED_SECRET`.
 - The two upstream preview Workers must be implemented and deployed before their URLs can be configured. Production remains unchanged.
+
+
+## Support preview implementation checkpoint (2027-01-01)
+
+- Added `services/support`, porting the current `paysaathi-ticket-triage` behavior into a separate Cloudflare Worker entrypoint. The service requires a matching 32+ character gateway secret before accepting the triage route and continues to validate the caller with Supabase Auth and ticket ownership checks.
+- Added liveness/readiness endpoints and tests for health, missing server configuration, invalid gateway secret and unknown paths.
+- Gateway/renderer validation passed in run #37; earlier Support test run #45 passed. A newer combined validation run #51 is queued and must be confirmed before calling the latest Support code green.
+- Added a Support-only preview deployment workflow. It will stop before Wrangler if Cloudflare and Supabase secrets are not configured. No production function has been replaced and no production traffic is routed to the new Worker.
+- This is only the triage slice of Support. Customer ticket CRUD, replies, agent desk, admin tools and tenant workspace adapter remain to be extracted and parity-tested.
