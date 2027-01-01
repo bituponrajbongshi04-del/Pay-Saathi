@@ -1,0 +1,46 @@
+version: 1
+status: blueprint
+environment: preview-first
+gateway:
+  responsibility: routing-auth-rate-limits-request-id
+  owns_business_data: false
+services:
+  web:
+    runtime: github-pages-initially
+    owns: [static-assets, pwa-shell]
+  identity:
+    runtime: supabase-auth-initially
+    owns: [authentication, sessions]
+  business:
+    runtime: independent-edge-service
+    owns: [workspaces, memberships, staff]
+  payments:
+    runtime: isolated-server-side-service
+    owns: [payment-orders, callbacks, reconciliation]
+    constraints: [verified-provider-signatures, idempotency, audit-log]
+  kyc:
+    runtime: isolated-server-side-service
+    owns: [kyc-workflow, document-access]
+    constraints: [private-storage, signed-access, ownership-checks]
+  support:
+    runtime: independent-edge-service
+    owns: [tickets, triage, agent-workflow]
+  notifications:
+    runtime: independent-worker
+    owns: [email-delivery, notification-retries]
+    constraints: [outbox, deduplication, dead-letter]
+  files:
+    runtime: storage-plus-upload-api
+    owns: [upload-authorization, file-metadata]
+  analytics:
+    runtime: read-only-pipeline
+    owns: [aggregated-events, service-metrics]
+  backup:
+    runtime: independent-backup-destination
+    owns: [backup-catalog, restore-drills]
+shared_dependencies_initially:
+  - supabase-postgres
+  - supabase-auth
+  - supabase-storage
+  note: transitional shared dependencies; not full database fault isolation
+production_cutover_allowed: false
