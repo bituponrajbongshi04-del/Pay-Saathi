@@ -1,0 +1,67 @@
+# Veqrivo Multi-Service Migration Checklist
+
+This checklist is intentionally preview-first. Do not cut over production traffic until all relevant checks pass.
+
+## Stage 0 — Baseline
+- [x] Confirm GitHub repository and default branch.
+- [x] Confirm Supabase project status, region and database major version.
+- [x] Inventory active Edge Functions and public tables.
+- [x] Run Supabase project issue checks.
+- [x] Record existing security warnings for review.
+- [x] Create a dedicated architecture branch.
+- [ ] Review and merge architecture documents after owner review.
+
+## Stage 1 — Service foundation
+- [ ] Map every frontend call to its current Edge Function/RPC/table.
+- [ ] Define OpenAPI contracts and shared error format.
+- [ ] Define service-to-service authentication and secret rotation.
+- [ ] Add request IDs and structured, redacted logs.
+- [ ] Create preview-only deployment environments.
+- [ ] Add per-service health and readiness checks.
+- [ ] Add CI contract and security tests.
+
+## Stage 2 — Support and notifications
+- [ ] Map ticket create/reply/triage/assignment paths.
+- [ ] Add contract tests for current behavior.
+- [ ] Extract support API without moving ticket tables.
+- [ ] Extract notification worker with idempotent delivery.
+- [ ] Test notification provider outage and retry/dead-letter behavior.
+- [ ] Test customer and agent flows end to end.
+- [ ] Canary route in preview; verify rollback.
+
+## Stage 3 — Files and KYC
+- [ ] Inventory all storage buckets and policies.
+- [ ] Separate public poster assets from private KYC documents.
+- [ ] Verify object ownership and admin authorization.
+- [ ] Test signed URL expiry and denied cross-user access.
+- [ ] Test backup and restore of required object metadata.
+
+## Stage 4 — Business workspace
+- [ ] Map tenant-scoped RPCs, triggers, RLS policies and frontend calls.
+- [ ] Add cross-tenant read/write regression tests.
+- [ ] Extract workspace API behind an adapter.
+- [ ] Test owner, admin, staff and customer roles.
+- [ ] Verify old and new paths return consistent results.
+
+## Stage 5 — Payments
+- [ ] Map payment order, callback, wallet and transaction flows.
+- [ ] Verify provider signature and webhook replay protections.
+- [ ] Add idempotency and reconciliation tests.
+- [ ] Run sandbox-only end-to-end tests.
+- [ ] Confirm ledger consistency and audit trail.
+- [ ] Require explicit production readiness review.
+
+## Stage 6 — Data resilience
+- [ ] Choose per-domain schema/database boundaries based on measured need.
+- [ ] Document RPO and RTO targets.
+- [ ] Configure independent backup destination.
+- [ ] Run and record restore drill.
+- [ ] Evaluate database HA/failover cost and operational burden.
+- [ ] Run load and failure-injection tests.
+
+## Do not do
+- Do not delete or rename existing tables during initial extraction.
+- Do not expose service-role keys in frontend or Git.
+- Do not move real payment or KYC data to preview.
+- Do not turn on production routing before rollback is proven.
+- Do not claim full independence while the shared Supabase database remains a dependency.
