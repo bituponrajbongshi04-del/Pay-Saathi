@@ -29,6 +29,6 @@ jobs:
       - name: Validate preview deployment config renderer
         run: node --test services/gateway/scripts/render-wrangler-config.test.mjs
       - name: Type-check Support preview service
-        run: deno check services/support/index.ts services/support/index_test.ts
+        run: deno check --config services/support/deno.json services/support/index.ts services/support/index_test.ts
       - name: Test Support preview service
-        run: deno test services/support/index_test.ts
+        run: deno test --config services/support/deno.json services/support/index_test.ts
