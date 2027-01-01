@@ -8,6 +8,13 @@ Baseline inspected: `main` branch, 2027-01-01. This is a read-only inventory; pr
 | `paysaathi-ticket-notify` | Authenticates the caller, checks active profile and ticket state, resolves recipients, reads support branding, and sends ticket-related email through Resend. | Notification worker, invoked by Support service | Preserve event authorization and recipient rules. Add durable event/outbox + idempotency before asynchronous extraction; do not send duplicate emails on retries. |
 | `create-payment-order` | Currently fails closed with `PAYMENT_PROVIDER_NOT_CONFIGURED`; it does not initiate checkout or credit a wallet. | Payments service | Keep disabled until provider credentials, signed callbacks, replay protection, reconciliation and sandbox tests exist. |
 | `super-endpoint` | Retired legacy wallet mutation endpoint; returns 410 and does not change balances. | Do not migrate; keep retired | Never restore caller-supplied user/amount wallet mutation. |
+| `paysaathi-create-agent` | Admin-only agent invitation and support-staff registration. | Support identity/admin operations | Keep in Supabase until admin role and invitation flows have a tested adapter. |
+| `paysaathi-publish-notice` | Tenant-scoped notice publishing and image upload to Supabase Storage. | Business / Notifications | Requires storage ownership, tenant role and cleanup parity tests. |
+| `paysaathi-verify-tenant-domain` | Verifies tenant owner/admin and DNS TXT ownership, then updates domain and audit log. | Business / Domains | Requires tenant-isolation and DNS timeout tests. |
+| `password-email-otp` | Password/email OTP flow using Supabase Auth and challenge records. | Identity | Keep on Supabase Auth boundary initially. |
+| `send-email` | Generic Resend email sender. | Notifications | Must not become an open email relay; restrict trusted callers/templates. |
+| `bright-service` | Large admin operations function including account/profile operations and protected deletion checks. | Admin / Account operations | High-risk; requires per-operation authorization and audit parity. |
+| `paysaathi-ai` (deployed slug `supabase-functions-deploy-paysaathi-ai`) | AI function; full prompt/provider/data-access audit remains required. | AI / Automation | Do not move until prompts, secrets and abuse controls are mapped. |
 
 ## Initial extraction order
 
