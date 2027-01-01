@@ -19,13 +19,17 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 - [x] Add gateway liveness/readiness endpoints.
 - [x] Add Deno security/forwarding tests and wire them into CI; latest pull-request run completed successfully.
 - [x] Record the current customer, agent, admin and tenant support frontend dependencies.
+- [x] Inventory all 11 active Edge Functions and document service boundaries in `COMPLETE_SERVICE_INVENTORY.md`.
+- [x] Add a preview deployment runbook and secure GitHub Actions configuration requirements.
 - [ ] Complete the remaining frontend call-site map for dashboard, admin, business workspace and all other service domains.
 - [ ] Define OpenAPI contracts and shared error format.
 - [ ] Define service-to-service authentication and secret rotation.
 - [ ] Add request IDs and structured, redacted logs.
-- [ ] Create preview-only deployment environments.
+- [x] Add a preview-only Cloudflare gateway deployment workflow (deployment is safely gated on missing secrets/variables).
+- [ ] Create preview-only Support and Notification upstream Workers and configure their secrets.
 - [ ] Add per-service health and readiness checks.
-- [ ] Add CI contract and security tests.
+- [x] Add and pass gateway security/forwarding tests and preview config-renderer tests.
+- [ ] Add service contract tests and end-to-end tenant/role regression tests.
 
 ## Stage 2 — Support and notifications
 - [ ] Map ticket create/reply/triage/assignment paths.
@@ -78,3 +82,12 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 The gateway source and test suite are committed on `architecture/veqrivo-service-separation`. GitHub Actions run #28 for the pull request completed successfully, including Deno type-checking and gateway security/forwarding tests. The owner has connected the GitHub repository to a Cloudflare Workers & Pages project named `pay-saathi`; a dashboard screenshot shows successful builds/deployments for that project. This does not prove that the separate `veqrivo-api-gateway-preview` Worker has been deployed or that its upstream services/secrets are configured. No production route, DNS, frontend call, Supabase schema, or live function has been changed.
 
 Production cutover remains blocked until preview services exist, end-to-end parity tests pass, CI is green on the latest commit, and rollback is demonstrated.
+
+
+## Latest CI/deployment attempt (2027-01-01)
+
+- Gateway validation workflow run #37 passed: Deno type-check, gateway security/forwarding tests, and 5/5 preview config-renderer tests.
+- Preview deployment workflow run #1 stopped at prerequisite validation before invoking Wrangler. GitHub Actions logs show the required repository variables and secrets are empty/unconfigured. No Worker was deployed.
+- Required variables: `VEQRIVO_SUPPORT_SERVICE_URL`, `VEQRIVO_NOTIFICATION_SERVICE_URL`, `VEQRIVO_ALLOWED_ORIGINS`.
+- Required secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GATEWAY_SHARED_SECRET`.
+- The two upstream preview Workers must be implemented and deployed before their URLs can be configured. Production remains unchanged.
