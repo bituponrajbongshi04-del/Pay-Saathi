@@ -73,9 +73,11 @@ jobs:
           fi
           exit "$missing"
 
-      - name: Install pinned Support Worker dependencies
+      - name: Pin npm and install Support Worker dependencies
         working-directory: services/support
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --global npm@10.9.4
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false
 
       - name: Deploy Support preview Worker only
         uses: cloudflare/wrangler-action@v4
