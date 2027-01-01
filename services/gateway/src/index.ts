@@ -34,6 +34,26 @@ function resolveTarget(pathname: string, env: Env): string | null {
 
 export async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname === "/healthz" && request.method === "GET") {
+    return json({ ok: true, service: "veqrivo-api-gateway" });
+  }
+  if (url.pathname === "/readyz" && request.method === "GET") {
+    const validUpstream = (value?: string) => {
+      try {
+        const parsed = new URL(value || "");
+        return parsed.protocol === "https:" && !parsed.username && !parsed.password && !parsed.search && !parsed.hash;
+      } catch {
+        return false;
+      }
+    };
+    const ready = Boolean(
+      env.GATEWAY_SHARED_SECRET && env.GATEWAY_SHARED_SECRET.length >= 32 &&
+      allowedOrigins(env).size > 0 &&
+      validUpstream(env.SUPPORT_SERVICE_URL) &&
+      validUpstream(env.NOTIFICATION_SERVICE_URL)
+    );
+    return json({ ready }, ready ? 200 : 503);
+  }
   const origin = request.headers.get("origin");
   const origins = allowedOrigins(env);
   const corsOrigin = origin && origins.has(origin) ? origin : null;
