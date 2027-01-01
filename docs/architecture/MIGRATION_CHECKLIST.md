@@ -12,7 +12,14 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 - [ ] Review and merge architecture documents after owner review.
 
 ## Stage 1 — Service foundation
-- [ ] Map every frontend call to its current Edge Function/RPC/table.
+- [x] Add preview gateway route allowlist for Support and Notifications.
+- [x] Add strict HTTPS upstream validation and same-origin path resolution.
+- [x] Require a 32+ character gateway secret and explicit CORS origin allowlist.
+- [x] Add method allowlist, request correlation ID, bounded upstream timeout and no-store responses.
+- [x] Add gateway liveness/readiness endpoints.
+- [x] Add Deno security/forwarding tests and wire them into CI (execution result still pending).
+- [x] Record the current customer, agent, admin and tenant support frontend dependencies.
+- [ ] Complete the remaining frontend call-site map for dashboard, admin, business workspace and all other service domains.
 - [ ] Define OpenAPI contracts and shared error format.
 - [ ] Define service-to-service authentication and secret rotation.
 - [ ] Add request IDs and structured, redacted logs.
@@ -65,3 +72,9 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 - Do not move real payment or KYC data to preview.
 - Do not turn on production routing before rollback is proven.
 - Do not claim full independence while the shared Supabase database remains a dependency.
+
+## Current implementation checkpoint (2027-01-01)
+
+The gateway source and test suite are committed on `architecture/veqrivo-service-separation`. The last confirmed successful GitHub Actions run predates the new security test suite; the current test suite has not yet been confirmed green. No Cloudflare Worker has been deployed because the Cloudflare account/deployment connection and preview service secrets are not available in this workspace. No production route, DNS, frontend call, Supabase schema, or live function has been changed.
+
+Production cutover remains blocked until preview services exist, end-to-end parity tests pass, CI is green on the latest commit, and rollback is demonstrated.
