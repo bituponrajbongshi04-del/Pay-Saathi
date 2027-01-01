@@ -40,6 +40,25 @@ Deno.test("rejects unsupported methods", async () => {
   assertEquals(response.status, 405);
 });
 
+Deno.test("blocks an upstream-origin escape attempt", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => {
+    called = true;
+    return new Response("unexpected");
+  };
+  try {
+    const response = await handleRequest(new Request("https://gateway.example/api/support///attacker.example", {
+      headers: { authorization: "Bearer test" },
+    }), baseEnv);
+    assertEquals(response.status, 400);
+    assertEquals((await response.json()).code, "INVALID_UPSTREAM_PATH");
+    assertEquals(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 Deno.test("does not forward to non-HTTPS upstreams", async () => {
   const response = await handleRequest(new Request("https://gateway.example/api/support/tickets", {
     headers: { authorization: "Bearer test" },
