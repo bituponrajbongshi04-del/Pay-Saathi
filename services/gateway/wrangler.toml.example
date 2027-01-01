@@ -2,8 +2,10 @@ name = "veqrivo-api-gateway-preview"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-# Configure these as Worker environment variables/secrets in the Cloudflare dashboard.
-# Do not commit production service URLs or GATEWAY_SHARED_SECRET.
+# Set actual preview URLs and browser origins in the Cloudflare dashboard.
+# Store GATEWAY_SHARED_SECRET with: wrangler secret put GATEWAY_SHARED_SECRET
+# Never commit real URLs, origin lists, or secrets to the repository.
 [vars]
-# SUPPORT_SERVICE_URL = "https://support-preview.example.workers.dev/"
-# NOTIFICATION_SERVICE_URL = "https://notifications-preview.example.workers.dev/"
+SUPPORT_SERVICE_URL = "https://support-preview.example.workers.dev/"
+NOTIFICATION_SERVICE_URL = "https://notifications-preview.example.workers.dev/"
+ALLOWED_ORIGINS = "https://preview.veqrivo.example"
