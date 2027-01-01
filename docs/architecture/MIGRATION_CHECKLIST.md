@@ -98,6 +98,14 @@ Production cutover remains blocked until preview services exist, end-to-end pari
 
 - Added `services/support`, porting the current `paysaathi-ticket-triage` behavior into a separate Cloudflare Worker entrypoint. The service requires a matching 32+ character gateway secret before accepting the triage route and continues to validate the caller with Supabase Auth and ticket ownership checks.
 - Added liveness/readiness endpoints and tests for health, missing server configuration, invalid gateway secret and unknown paths.
-- Gateway/renderer validation passed in run #37; earlier Support test run #45 passed. A newer combined validation run #51 is queued and must be confirmed before calling the latest Support code green.
+- Latest combined validation run #57 passed: gateway type-check, all 10 gateway tests, all 5 deployment-config tests, Support Worker type-check and all 4 Support Worker tests. PR validation run #58 and the main PaySaathi code validation run #751 also passed.
 - Added a Support-only preview deployment workflow. It will stop before Wrangler if Cloudflare and Supabase secrets are not configured. No production function has been replaced and no production traffic is routed to the new Worker.
 - This is only the triage slice of Support. Customer ticket CRUD, replies, agent desk, admin tools and tenant workspace adapter remain to be extracted and parity-tested.
+
+
+## Latest verified checkpoint (2027-01-01)
+
+- GitHub Actions run #57: success for gateway + Support preview source, including 10 gateway tests, 5 deployment-config tests and 4 Support tests.
+- GitHub Actions PR run #58: success. Main repository validation run #751: success.
+- The first Support deployment attempt stopped at the Support source test step because Deno dependencies were not installed in that workflow. The workflow has since been corrected to install dependencies before checks; no subsequent deployment attempt is confirmed yet.
+- The gateway deployment attempt stopped before Wrangler because the required GitHub Actions variables and secrets were empty. No Cloudflare Worker was deployed.
