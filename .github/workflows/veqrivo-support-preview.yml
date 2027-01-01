@@ -53,13 +53,25 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
-          test -n "$SUPABASE_URL"
-          test -n "$SUPABASE_ANON_KEY"
-          test -n "$SUPABASE_SERVICE_ROLE_KEY"
-          test -n "$GATEWAY_SHARED_SECRET"
-          test "${#GATEWAY_SHARED_SECRET}" -ge 32
+          missing=0
+          require_secret() {
+            local name="$1"
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              missing=1
+            fi
+          }
+          require_secret CLOUDFLARE_API_TOKEN
+          require_secret CLOUDFLARE_ACCOUNT_ID
+          require_secret SUPABASE_URL
+          require_secret SUPABASE_ANON_KEY
+          require_secret SUPABASE_SERVICE_ROLE_KEY
+          require_secret GATEWAY_SHARED_SECRET
+          if [ -n "$GATEWAY_SHARED_SECRET" ] && [ "${#GATEWAY_SHARED_SECRET}" -lt 32 ]; then
+            echo "::error::GATEWAY_SHARED_SECRET must contain at least 32 characters"
+            missing=1
+          fi
+          exit "$missing"
 
       - name: Install pinned Support Worker dependencies
         working-directory: services/support
