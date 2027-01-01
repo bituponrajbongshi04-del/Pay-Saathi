@@ -38,28 +38,45 @@ export default {
       });
     }
 
+    const route = routes.find((item) => url.pathname.startsWith(item.prefix));
     const target = resolveTarget(url.pathname, env);
-    if (!target) return json({ error: "Route not found", code: "GATEWAY_ROUTE_NOT_FOUND" }, 404);
+    if (!route || !target) return json({ error: "Route not found", code: "GATEWAY_ROUTE_NOT_FOUND" }, 404);
     if (!request.headers.get("authorization")) {
       return json({ error: "Authentication required", code: "AUTH_REQUIRED" }, 401);
+    }
+    if (!env.GATEWAY_SHARED_SECRET) {
+      return json({ error: "Gateway authentication is not configured", code: "GATEWAY_AUTH_NOT_CONFIGURED" }, 503);
     }
 
     let targetUrl: URL;
     try {
       targetUrl = new URL(target);
-      if (targetUrl.protocol !== "https:") throw new Error("HTTPS required");
+      if (targetUrl.protocol !== "https:" || targetUrl.username || targetUrl.password) {
+        throw new Error("A credential-free HTTPS upstream is required");
+      }
     } catch {
       return json({ error: "Service is not configured", code: "SERVICE_UNAVAILABLE" }, 503);
     }
 
-    const prefix = routes.find((item) => url.pathname.startsWith(item.prefix))!.prefix;
-    const suffix = url.pathname.slice(prefix.length);
-    const upstream = new URL(suffix + url.search, targetUrl);
+    const suffix = url.pathname.slice(route.prefix.length);
+    let upstream: URL;
+    try {
+      // Resolve against a fixed trailing-slash base, then reject any origin escape
+      // (including //host and backslash URL-normalization tricks).
+      const base = new URL(targetUrl.href.endsWith("/") ? targetUrl.href : targetUrl.href + "/");
+      upstream = new URL(suffix + url.search, base);
+      if (upstream.origin !== targetUrl.origin || upstream.protocol !== "https:") {
+        return json({ error: "Invalid upstream path", code: "INVALID_UPSTREAM_PATH" }, 400);
+      }
+    } catch {
+      return json({ error: "Invalid upstream path", code: "INVALID_UPSTREAM_PATH" }, 400);
+    }
+
     const headers = new Headers(request.headers);
     headers.set("x-veqrivo-request-id", request.headers.get("x-request-id") || crypto.randomUUID());
     headers.delete("host");
     headers.delete("content-length");
-    if (env.GATEWAY_SHARED_SECRET) headers.set("x-veqrivo-gateway-secret", env.GATEWAY_SHARED_SECRET);
+    headers.set("x-veqrivo-gateway-secret", env.GATEWAY_SHARED_SECRET);
 
     try {
       const response = await fetch(upstream, {
