@@ -7,8 +7,9 @@ Each directory under this folder is intended to be deployed independently.
 - Routes only the allowlisted `/api/support/*` and `/api/notifications/*` paths.
 - Requires a bearer authorization header but does not itself validate Supabase JWT claims. Every upstream service MUST validate the JWT and authorize the user independently.
 - Uses HTTPS upstreams, a 12-second timeout, no-store responses and a correlation ID.
+- Requires `GATEWAY_SHARED_SECRET`; the gateway fails closed with 503 if it is missing. Configure the same high-entropy secret in the gateway and each upstream secret store. Upstreams must reject requests without the expected secret.
+- Rejects any resolved upstream URL whose origin differs from the configured service origin, preventing path-based origin escape/SSRF.
 - If an upstream is absent or unavailable, returns a controlled 503. It never silently falls back to another service.
-- `GATEWAY_SHARED_SECRET` is optional in the code scaffold but should be configured as a secret on both gateway and upstream before deployment. Upstreams must reject requests without the expected secret.
 - This gateway is not yet wired into the production frontend and must not be deployed to production until service origins, secrets, CORS policy and end-to-end tests are configured.
 
 ## Service extraction rules
