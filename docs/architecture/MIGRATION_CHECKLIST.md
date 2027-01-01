@@ -17,7 +17,7 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 - [x] Require a 32+ character gateway secret and explicit CORS origin allowlist.
 - [x] Add method allowlist, request correlation ID, bounded upstream timeout and no-store responses.
 - [x] Add gateway liveness/readiness endpoints.
-- [x] Add Deno security/forwarding tests and wire them into CI (execution result still pending).
+- [x] Add Deno security/forwarding tests and wire them into CI; latest pull-request run completed successfully.
 - [x] Record the current customer, agent, admin and tenant support frontend dependencies.
 - [ ] Complete the remaining frontend call-site map for dashboard, admin, business workspace and all other service domains.
 - [ ] Define OpenAPI contracts and shared error format.
@@ -75,6 +75,6 @@ This checklist is intentionally preview-first. Do not cut over production traffi
 
 ## Current implementation checkpoint (2027-01-01)
 
-The gateway source and test suite are committed on `architecture/veqrivo-service-separation`. The last confirmed successful GitHub Actions run predates the new security test suite; the current test suite has not yet been confirmed green. No Cloudflare Worker has been deployed because the Cloudflare account/deployment connection and preview service secrets are not available in this workspace. No production route, DNS, frontend call, Supabase schema, or live function has been changed.
+The gateway source and test suite are committed on `architecture/veqrivo-service-separation`. GitHub Actions run #28 for the pull request completed successfully, including Deno type-checking and gateway security/forwarding tests. The owner has connected the GitHub repository to a Cloudflare Workers & Pages project named `pay-saathi`; a dashboard screenshot shows successful builds/deployments for that project. This does not prove that the separate `veqrivo-api-gateway-preview` Worker has been deployed or that its upstream services/secrets are configured. No production route, DNS, frontend call, Supabase schema, or live function has been changed.
 
 Production cutover remains blocked until preview services exist, end-to-end parity tests pass, CI is green on the latest commit, and rollback is demonstrated.
