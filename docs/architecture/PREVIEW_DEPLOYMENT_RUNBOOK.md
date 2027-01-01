@@ -46,3 +46,8 @@ Stop deployment if any required variable or secret is missing, if an upstream is
 ## Current blocker
 
 The ChatGPT workspace has GitHub and Supabase access but no Cloudflare account-management/deployment tool. GitHub-to-Cloudflare repository integration is not the same as granting this workspace Cloudflare deployment credentials. The user must configure the listed encrypted GitHub secrets/variables or use Cloudflare's secure GitHub integration; credentials must never be pasted into chat.
+
+
+## First automated deployment attempt
+
+GitHub Actions run #1 executed the renderer tests successfully (5/5) and then stopped at prerequisite validation because the required repository variables and secrets were empty. Wrangler was not invoked. This is an intentional fail-closed result, not a Cloudflare deployment failure.
