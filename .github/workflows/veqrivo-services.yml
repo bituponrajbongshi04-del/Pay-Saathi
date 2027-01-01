@@ -15,7 +15,7 @@ on:
       - ".github/workflows/veqrivo-services.yml"
 
 jobs:
-  gateway-typecheck:
+  gateway-checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,4 +23,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check preview gateway
-        run: deno check services/gateway/src/index.ts
+        run: deno check services/gateway/src/index.ts services/gateway/src/index_test.ts
+      - name: Run gateway security and forwarding tests
+        run: deno test --allow-net services/gateway/src/index_test.ts
