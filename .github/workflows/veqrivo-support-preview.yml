@@ -98,3 +98,12 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}
+
+      - name: Smoke-test deployed Support preview
+        env:
+          SUPPORT_PREVIEW_URL: https://veqrivo-support-preview.bituponrajbongshi04.workers.dev
+        run: |
+          health="$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$SUPPORT_PREVIEW_URL/healthz")"
+          printf '%s' "$health" | jq -e '.ok == true and .service == "veqrivo-support-preview"'
+          readiness="$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$SUPPORT_PREVIEW_URL/readyz")"
+          printf '%s' "$readiness" | jq -e '.ready == true'
