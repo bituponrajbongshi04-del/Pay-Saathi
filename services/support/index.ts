@@ -110,14 +110,16 @@ async fetch(req: Request, env: Env): Promise<Response> {
         selectedCount = count ?? 0;
       }
     }
-    const { error: updateError } = await admin.from("ps_tickets").update({
+    const { data: claimed, error: updateError } = await admin.from("ps_tickets").update({
       assigned_agent: selected,
       triage_status: "escalated",
       triage_priority: "normal",
       triage_response: null,
       triage_processed_at: new Date().toISOString(),
-    }).eq("id", ticketId);
+    }).eq("id", ticketId).eq("triage_status", "self_service").neq("status", "closed")
+      .select("id").maybeSingle();
     if (updateError) return json({ error: "Ticket reply saved, but escalation update failed" }, 500);
+    if (!claimed) return json({ escalated: false, duplicate: true, reason: "Ticket was already escalated or closed" });
     return json({ escalated: true, assigned: Boolean(selected) });
   }
 
@@ -138,8 +140,14 @@ async fetch(req: Request, env: Env): Promise<Response> {
     triage_processed_at: new Date().toISOString(),
   };
   if (result.status === "self_service") patch.assigned_agent = null;
-  const { error: updateError } = await admin.from("ps_tickets").update(patch).eq("id", ticketId);
+  const { data: claimed, error: updateError } = await admin.from("ps_tickets").update(patch)
+    .eq("id", ticketId).is("triage_processed_at", null).select("id").maybeSingle();
   if (updateError) return json({ error: "Ticket saved, but automatic triage could not be recorded" }, 500);
+  if (!claimed) {
+    const { data: current } = await admin.from("ps_tickets").select("triage_status")
+      .eq("id", ticketId).maybeSingle();
+    return json({ enabled: true, duplicate: true, triage: current?.triage_status ?? "already_processed" });
+  }
   return json({ enabled: true, ...result });
 }
 };
