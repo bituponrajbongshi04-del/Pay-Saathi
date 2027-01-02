@@ -1,0 +1,68 @@
+name: Veqrivo preview gateway deployment
+
+on:
+  push:
+    branches:
+      - architecture/veqrivo-service-separation
+    paths:
+      - "services/gateway/**"
+      - ".github/workflows/veqrivo-gateway-preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veqrivo-preview-gateway
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    name: Deploy isolated preview gateway
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate preview configuration renderer
+        working-directory: services/gateway
+        run: node --test scripts/render-wrangler-config.test.mjs
+
+      - name: Validate deployment prerequisites
+        env:
+          VEQRIVO_SUPPORT_SERVICE_URL: ${{ vars.VEQRIVO_SUPPORT_SERVICE_URL }}
+          VEQRIVO_NOTIFICATION_SERVICE_URL: ${{ vars.VEQRIVO_NOTIFICATION_SERVICE_URL }}
+          VEQRIVO_ALLOWED_ORIGINS: ${{ vars.VEQRIVO_ALLOWED_ORIGINS }}
+          GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}
+        run: |
+          test -n "$VEQRIVO_SUPPORT_SERVICE_URL"
+          test -n "$VEQRIVO_NOTIFICATION_SERVICE_URL"
+          test -n "$VEQRIVO_ALLOWED_ORIGINS"
+          test -n "$GATEWAY_SHARED_SECRET"
+          test "${#GATEWAY_SHARED_SECRET}" -ge 32
+
+      - name: Generate preview-only Wrangler config
+        working-directory: services/gateway
+        env:
+          VEQRIVO_SUPPORT_SERVICE_URL: ${{ vars.VEQRIVO_SUPPORT_SERVICE_URL }}
+          VEQRIVO_NOTIFICATION_SERVICE_URL: ${{ vars.VEQRIVO_NOTIFICATION_SERVICE_URL }}
+          VEQRIVO_ALLOWED_ORIGINS: ${{ vars.VEQRIVO_ALLOWED_ORIGINS }}
+        run: node scripts/render-wrangler-config.mjs
+
+      - name: Deploy preview Worker only
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.136.3"
+          workingDirectory: services/gateway
+          command: deploy
+          secrets: |
+            GATEWAY_SHARED_SECRET
+        env:
+          GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}

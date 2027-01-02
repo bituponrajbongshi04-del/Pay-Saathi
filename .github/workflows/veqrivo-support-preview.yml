@@ -1,0 +1,109 @@
+name: Veqrivo support preview deployment
+
+on:
+  push:
+    branches:
+      - architecture/veqrivo-service-separation
+    paths:
+      - "services/support/**"
+      - ".github/workflows/veqrivo-support-preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veqrivo-support-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-support-preview:
+    name: Deploy isolated Support Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install Node dependencies for Wrangler
+        working-directory: services/support
+        run: |
+          npm install --global npm@10.9.4
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+
+      - name: Install Support Worker dependencies
+        working-directory: services/support
+        run: deno install --config deno.json
+
+      - name: Type-check and test Support Worker
+        working-directory: services/support
+        run: |
+          deno check --config deno.json index.ts index_test.ts
+          deno test --config deno.json index_test.ts
+
+      - name: Validate deployment secrets are present
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}
+        run: |
+          missing=0
+          require_secret() {
+            local name="$1"
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              missing=1
+            fi
+          }
+          require_secret CLOUDFLARE_API_TOKEN
+          require_secret CLOUDFLARE_ACCOUNT_ID
+          require_secret SUPABASE_URL
+          require_secret SUPABASE_ANON_KEY
+          require_secret SUPABASE_SERVICE_ROLE_KEY
+          require_secret GATEWAY_SHARED_SECRET
+          if [ -n "$GATEWAY_SHARED_SECRET" ] && [ "${#GATEWAY_SHARED_SECRET}" -lt 32 ]; then
+            echo "::error::GATEWAY_SHARED_SECRET must contain at least 32 characters"
+            missing=1
+          fi
+          exit "$missing"
+
+
+      - name: Deploy Support preview Worker only
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.136.3"
+          workingDirectory: services/support
+          command: deploy
+          secrets: |
+            SUPABASE_URL
+            SUPABASE_ANON_KEY
+            SUPABASE_SERVICE_ROLE_KEY
+            GATEWAY_SHARED_SECRET
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GATEWAY_SHARED_SECRET: ${{ secrets.GATEWAY_SHARED_SECRET }}
+
+      - name: Smoke-test deployed Support preview
+        env:
+          SUPPORT_PREVIEW_URL: https://veqrivo-support-preview.bituponrajbongshi04.workers.dev
+        run: |
+          health="$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$SUPPORT_PREVIEW_URL/healthz")"
+          printf '%s' "$health" | jq -e '.ok == true and .service == "veqrivo-support-preview"'
+          readiness="$(curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 "$SUPPORT_PREVIEW_URL/readyz")"
+          printf '%s' "$readiness" | jq -e '.ready == true'

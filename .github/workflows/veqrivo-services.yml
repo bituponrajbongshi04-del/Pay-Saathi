@@ -1,0 +1,36 @@
+name: Veqrivo service gateway validation
+
+on:
+  pull_request:
+    paths:
+      - "services/**"
+      - "docs/architecture/**"
+      - ".github/workflows/veqrivo-services.yml"
+  push:
+    branches:
+      - architecture/veqrivo-service-separation
+    paths:
+      - "services/**"
+      - "docs/architecture/**"
+      - ".github/workflows/veqrivo-services.yml"
+
+jobs:
+  gateway-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check preview gateway
+        run: deno check services/gateway/src/index.ts services/gateway/src/index_test.ts
+      - name: Run gateway security and forwarding tests
+        run: deno test --allow-net services/gateway/src/index_test.ts
+      - name: Validate preview deployment config renderer
+        run: node --test services/gateway/scripts/render-wrangler-config.test.mjs
+      - name: Install Support preview dependencies
+        run: deno install --config services/support/deno.json
+      - name: Type-check Support preview service
+        run: deno check --config services/support/deno.json services/support/index.ts services/support/index_test.ts
+      - name: Test Support preview service
+        run: deno test --config services/support/deno.json services/support/index_test.ts

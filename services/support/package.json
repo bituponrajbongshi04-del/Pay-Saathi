@@ -1,0 +1,8 @@
+{
+  "name": "@veqrivo/support-preview",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  }
+}
