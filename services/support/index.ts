@@ -31,7 +31,7 @@ type Ticket = {
   triage_status?: string; triage_processed_at?: string | null;
 };
 
-function classify(text: string) {
+export function classify(text: string) {
   const t = text.toLowerCase();
   // Safety, money movement, identity and account-compromise issues always go to a human.
   if (/(fraud|hacked|hack(ed)?|stolen|unauthori[sz]ed|phish|account compromise|duplicate debit|charged twice|money (was )?deducted|wrong (upi|bank|account|recipient|amount)|refund|chargeback|payment|transaction|wallet|upi|kyc|blocked account|account blocked|identity verification|data breach|security)/i.test(t)) {
